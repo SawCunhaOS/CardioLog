@@ -11,10 +11,15 @@ export interface Reading extends Measure {
   /** a series of 2–3 readings one minute apart; sys/dia/bpm then hold its average (seriesAverage) */
   series?: Measure[];
 }
+/** Chosen by the person (with their doctor); the app never infers either. SBD, Metas de controle glicêmico, Tabela 2. */
+export type DiabetesMode = 'monitoring' | 'treatment';
+export type ElderlyCare = 'healthy' | 'compromised' | 'veryCompromised';
+
 /** A medicine as the person copied it from the prescription; the app never suggests doses or changes. */
 export interface Med { id: string; name: string; dose: string; times: string[] }
 /** `mrpa`: an MRPA record in progress or done (day 0 and its length); see mrpa.ts. `meds`: medicines and dose times. */
-export interface Profile { id: string; name: string; birth: string; records: Reading[]; mrpa?: { start: string; days: 4 | 5 | 6 }; meds?: Med[] }
+export interface Profile { id: string; name: string; birth: string; records: Reading[]; mrpa?: { start: string; days: 4 | 5 | 6 }; meds?: Med[];
+  heightCm?: number; diabetesMode?: DiabetesMode; elderlyCare?: ElderlyCare }
 export interface Filters { periodo: string; turno: string; sentimento: string; faixa: string; busca: string }
 
 export const DEFAULT_FILTERS: Filters = { periodo: '30', turno: '', sentimento: '', faixa: '', busca: '' };
@@ -92,13 +97,20 @@ export function cleanProfile(p: unknown, fallbackName = 'Perfil'): Profile | nul
   const birth = text(p.birth), m = isObject(p.mrpa) ? p.mrpa : null;
   const mrpa = m && /^\d{4}-\d\d-\d\d$/.test(text(m.start)) && [4, 5, 6].includes(Number(m.days))
     ? { start: text(m.start), days: Number(m.days) as 4 | 5 | 6 } : null;
-  const meds = cleanMeds(p.meds);
+  const meds = cleanMeds(p.meds), h = Number(p.heightCm);
+  const mode: DiabetesMode | null = p.diabetesMode === 'monitoring' || p.diabetesMode === 'treatment' ? p.diabetesMode : null;
+  const extra = {
+    ...(Number.isInteger(h) && h >= 50 && h <= 250 ? { heightCm: h } : {}),
+    ...(mode ? { diabetesMode: mode } : {}),
+    ...(['healthy', 'compromised', 'veryCompromised'].includes(text(p.elderlyCare)) ? { elderlyCare: text(p.elderlyCare) as ElderlyCare } : {}),
+  };
   return {
     id: text(p.id) || uid(), name: text(p.name).slice(0, 40) || fallbackName,
     birth: /^\d{4}-\d\d-\d\d$/.test(birth) ? birth : '',
     records: p.records.filter(validRecord).map(cleanRecord),
     ...(mrpa ? { mrpa } : {}),
     ...(meds.length ? { meds } : {}),
+    ...extra,
   };
 }
 

@@ -261,6 +261,10 @@ export const es: Messages = {
     offline: 'Sin conexión con Google Drive. Inténtalo de nuevo.',
   },
   profiles: {
+    more: 'Más datos de salud', height: 'Estatura (cm)',
+    diabetes: 'Glucosa', diabetesOpt: { '': 'No informado', monitoring: 'Seguimiento preventivo (sin diagnóstico de diabetes)', treatment: 'En tratamiento para diabetes' },
+    elderly: 'Estado clínico (adulto mayor)', elderlyOpt: { '': 'No informado', healthy: 'Saludable', compromised: 'Comprometido', veryCompromised: 'Muy comprometido' },
+    elderlyHelp: 'Elígelo con tu médico. Saludable: sin enfermedades crónicas, autonomía y memoria preservadas. Comprometido: varias enfermedades crónicas o pérdida leve a moderada de autonomía o memoria. Muy comprometido: enfermedad crónica grave o pérdida grave de autonomía o memoria (SBD). Cambia las metas de glucosa mostradas.',
     title: 'Perfiles', name: 'Nombre', birth: 'Nacimiento', del: 'Eliminar', create: 'Crear', newProfile: 'Nuevo perfil',
     placeholder: 'Ej.: Mamá', close: 'Cerrar', defaultName: 'Mi perfil',
     confirmDelete: (name, n) => `¿Eliminar el perfil "${name}" y sus ${n} ${n === 1 ? 'medición' : 'mediciones'}? Descarga una copia antes si quieres conservarlas.`,

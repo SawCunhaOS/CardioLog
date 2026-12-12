@@ -38,6 +38,7 @@ export function ProfilesDialog({ profiles, onChange, onDelete, onCreate, onClose
             </div>
             <button className="btn btn--text" type="button" disabled={profiles.length < 2}
               onClick={() => confirm(t.profiles.confirmDelete(p.name, p.records.length)) && onDelete(p.id)}>{t.profiles.del}</button>
+            <HealthDetails p={p} onChange={onChange} />
           </div>
         ))}
       </div>
@@ -48,5 +49,37 @@ export function ProfilesDialog({ profiles, onChange, onDelete, onCreate, onClose
       </form>
       <div className="dialog-actions"><button className="btn" type="button" onClick={onClose}>{t.profiles.close}</button></div>
     </>
+  );
+}
+
+/** Optional details that later screens use: height (BMI), glucose mode and, from 60, the SBD clinical status. */
+function HealthDetails({ p, onChange }: { p: Profile; onChange: Props['onChange'] }) {
+  const { t } = useI18n(), P = t.profiles, age = ageOf(p.birth);
+  return (
+    <details className="profile-more">
+      <summary>{P.more}</summary>
+      <div className="form-grid">
+        <div className="field">
+          <label htmlFor={`ph-${p.id}`}>{P.height}</label>
+          <input type="number" inputMode="numeric" id={`ph-${p.id}`} min={50} max={250} defaultValue={p.heightCm ?? ''}
+            onBlur={(e) => { const v = Number(e.target.value); onChange(p.id, { heightCm: Number.isInteger(v) && v >= 50 && v <= 250 ? v : undefined }); }} />
+        </div>
+        <div className="field span-2">
+          <label htmlFor={`pd-${p.id}`}>{P.diabetes}</label>
+          <select id={`pd-${p.id}`} value={p.diabetesMode ?? ''} onChange={(e) => onChange(p.id, { diabetesMode: (e.target.value || undefined) as Profile['diabetesMode'] })}>
+            {Object.entries(P.diabetesOpt).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+          </select>
+        </div>
+        {age && age.years >= 60 && p.diabetesMode === 'treatment' && (
+          <div className="field span-3">
+            <label htmlFor={`pe-${p.id}`}>{P.elderly}</label>
+            <select id={`pe-${p.id}`} aria-describedby={`peh-${p.id}`} value={p.elderlyCare ?? ''} onChange={(e) => onChange(p.id, { elderlyCare: (e.target.value || undefined) as Profile['elderlyCare'] })}>
+              {Object.entries(P.elderlyOpt).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+            </select>
+            <p className="help" id={`peh-${p.id}`}>{P.elderlyHelp}</p>
+          </div>
+        )}
+      </div>
+    </details>
   );
 }

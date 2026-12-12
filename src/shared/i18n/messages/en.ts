@@ -261,6 +261,10 @@ export const en: Messages = {
     offline: 'No connection to Google Drive. Try again.',
   },
   profiles: {
+    more: 'More health details', height: 'Height (cm)',
+    diabetes: 'Glucose', diabetesOpt: { '': 'Not stated', monitoring: 'Preventive tracking (no diabetes diagnosis)', treatment: 'Being treated for diabetes' },
+    elderly: 'Clinical status (older adult)', elderlyOpt: { '': 'Not stated', healthy: 'Healthy', compromised: 'Compromised', veryCompromised: 'Very compromised' },
+    elderlyHelp: 'Choose with your doctor. Healthy: no chronic illness, independence and memory preserved. Compromised: several chronic illnesses or mild to moderate loss of independence or memory. Very compromised: severe chronic illness or severe loss of independence or memory (SBD). It changes the glucose targets shown.',
     title: 'Profiles', name: 'Name', birth: 'Birth date', del: 'Delete', create: 'Create', newProfile: 'New profile',
     placeholder: 'E.g. Mom', close: 'Close', defaultName: 'My profile',
     confirmDelete: (name, n) => `Delete the profile "${name}" and its ${n} ${n === 1 ? 'reading' : 'readings'}? Download a backup first if you want to keep them.`,

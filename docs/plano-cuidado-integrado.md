@@ -91,13 +91,15 @@ escolher com o médico. O app não deduz a categoria.
   recarregar, nova gravação persistida.
 - O backup no formato novo fica para a F4, quando houver glicemia e peso para levar.
 
-### F2. Perfil ampliado e subtítulo 🔴
+### F2. Perfil ampliado ✅
 
-- `Profile`: `heightCm?`, `diabetesMode?: 'monitoring' | 'treatment'`,
-  `elderlyCareLevel?: 'healthy' | 'compromised' | 'veryCompromised'` (este último só aparece com 60 anos ou mais e modo tratamento).
-- Diálogo de perfis e tela de boas-vindas recebem esses campos opcionais.
-- Subtítulo *Acompanhamento pessoal de medicamentos, pressão e glicose* no manifest, no `index.html`, no README
-  e na tela de boas-vindas, nos três idiomas.
+- `Profile`: `heightCm?` (50–250), `diabetesMode?: 'monitoring' | 'treatment'` e `elderlyCare?: 'healthy' | 'compromised' | 'veryCompromised'`,
+  validados em `cleanProfile` e levados no backup.
+- No diálogo de perfis, em "Mais dados de saúde". O estado clínico aparece só com 60 anos ou mais **e** em tratamento,
+  com a descrição da Tabela 2 da SBD e "escolha com seu médico".
+- A tela de boas-vindas não pede esses dados: ficam para quando a pessoa usar glicemia ou peso.
+- O subtítulo *Acompanhamento pessoal de medicamentos, pressão e glicose* entra com a glicemia (F4), para não anunciar
+  o que ainda não existe.
 
 ### F3. Peso, altura e IMC 🟠
 

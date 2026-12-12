@@ -102,3 +102,15 @@ describe('medicamentos', async () => {
     expect(cleanMeds(null)).toEqual([]);
   });
 });
+
+describe('perfil ampliado', async () => {
+  const { cleanProfile } = await import('./readings');
+  it('aceita altura, modo de glicose e estado do idoso válidos e descarta o resto', () => {
+    const ok = cleanProfile({ name: 'A', records: [], heightCm: 168, diabetesMode: 'treatment', elderlyCare: 'compromised' }, 'X')!;
+    expect(ok).toMatchObject({ heightCm: 168, diabetesMode: 'treatment', elderlyCare: 'compromised' });
+    const bad = cleanProfile({ name: 'A', records: [], heightCm: 1.68, diabetesMode: 'sim', elderlyCare: 'frágil' }, 'X')!;
+    expect(bad.heightCm).toBeUndefined();
+    expect(bad.diabetesMode).toBeUndefined();
+    expect(bad.elderlyCare).toBeUndefined();
+  });
+});
