@@ -1,0 +1,174 @@
+# Plano: Cuidado Todo Dia integrado (glicemia, peso, adesão e relatório)
+
+Fonte: `docs/cuidado_todo_dia_especifica_o_cl_nica_e_de_produto_Melhorias.md` (a "especificação").
+Este plano cobre **só o que ainda não foi feito**. As regras transversais de `docs/plano-melhorias-clinicas.md`
+continuam valendo: o app não diagnostica, não prescreve e não sugere dose (ANVISA RDC 657/2022); dados de saúde
+são sensíveis e ficam no aparelho (LGPD); toda saída de dados exige ação explícita.
+
+## O que já está feito (não entra neste plano)
+
+| Item da especificação | Onde está |
+|---|---|
+| Slogan *Meu cuidado, minha vida*, nome Cuidado Todo Dia | Fase 0.1 |
+| Pressão pela DBHA 2025, faixa mais alta entre PAS e PAD, nota domiciliar ≥ 130/80 | `clinical.ts`, Fase 0.6 |
+| Fluxo guiado: checklist SBC, 1 ou 3 medidas com média das 2 últimas e cronômetro de 60 s | Fase 0.3 |
+| Indicador de batimento irregular | Fase 3 |
+| Cards de turno Manhã, Tarde e Noite | Fase 0.2 |
+| Cadastro básico de medicamento (nome, dose, horários) com aviso da receita | Fase 5 |
+| Exportação `.ics` (RRULE diária, VALARM, título genérico por padrão) | Fase 6 |
+| Link somente leitura com LZ-String, backup JSON, PDF médico | versão React + Fase 0.5 |
+| Medicamentos fora do link | Fase 5 (a especificação pede **opcional, desmarcado**: ver F8) |
+
+## Pontos da especificação que conflitam com as normas ou com o que já existe
+
+Ficam aqui para decisão antes de programar. Cada um tem uma recomendação.
+
+1. **Glicemia pós-prandial "pré-diabetes" (§3.3).** Os cortes 140 e 200 mg/dL de 2 h são do **TOTG**
+   (75 g de glicose em laboratório), não de uma refeição comum medida no dedo. Rotular uma medida pós-refeição como
+   "pré-diabetes" ou "critério de investigação" seria um diagnóstico sem base.
+   **Recomendação:** no modo rastreamento, classificar só o jejum (< 100 / 100–125 / ≥ 126, como **referência**,
+   com a nota obrigatória de que a medida capilar não confirma diagnóstico). Nos outros momentos, mostrar o valor e a
+   referência sem rótulo de doença, além dos alertas de hipoglicemia.
+2. **Hipoglicemia "seguir correção rápida e reavaliar em 15 min" (§3.2).** É conduta.
+   **Recomendação:** "Valor muito baixo. Siga a orientação que seu médico deu para hipoglicemia. Se não melhorar,
+   procure atendimento." Esta é a mesma linha do aviso de crise de pressão que já existe.
+3. **"Tempo no Alvo (TIR)" (§3.4).** TIR é métrica de sensor contínuo, não de medidas no dedo.
+   **Recomendação:** chamar de "% das medições entre 70 e 180 mg/dL", sem citar as metas de TIR (> 70%, < 4%).
+4. **Assinatura SHA-256 e "Inválida / Adulterada" (§6.2–6.4).** Sem uma chave secreta, quem altera o JSON
+   recalcula os hashes. O selo detecta corrupção ou edição descuidada, **não** adulteração deliberada. O selo
+   "Adulterada" e o "banner de verificação" no relatório dariam ao médico uma garantia que não existe.
+   **Recomendação:** implementar como "verificação de integridade", com a nota de limitação visível, e trocar
+   "Adulterada" por "Não confere". Alternativa: deixar para depois (ver Decisões).
+5. **Sem edição nem exclusão (append-only, §6.3).** Conflita com o direito de eliminação da LGPD (art. 18, VI).
+   Também muda o que existe hoje: excluir medição com "Desfazer".
+   **Recomendação:** "Anular com motivo" vira o padrão para medições. Excluir o **perfil inteiro**, ou todos os dados,
+   continua possível, com aviso de que a cadeia some junto.
+6. **PDF "1:1" com `html2pdf.js` (§7.2).** Gera PDF de imagem: arquivo grande, texto não selecionável nem lido
+   por leitor de tela. Também desfaz o ganho da Fase 0.5 (10 anos em 348 KB, em lotes, sem travar).
+   **Recomendação:** manter o jsPDF e fazer a página e o PDF saírem **do mesmo modelo de seções** (mesmos títulos,
+   KPIs, notas e tabelas, na mesma ordem). "Imprimir" usa `@media print` da própria página. Não entra dependência nova.
+7. **Sugestão de nomes de medicamentos (§4.1).** Uma lista fixa de nomes não sugere dose. Ela reduz erro de
+   digitação, mas exige manter a lista. **Recomendação:** `<datalist>` com os nomes que a própria pessoa já cadastrou,
+   sem lista embutida.
+8. **IndexedDB (§6.1).** Leitura assíncrona: a store hoje carrega de forma síncrona. As chaves `cardiolog:*` não podem
+   ser perdidas. **Recomendação:** migrar uma vez do `localStorage` para o IndexedDB, mantendo o `localStorage`
+   como fallback e sem apagá-lo até a primeira gravação bem-sucedida. Com 10 anos de pressão já em 1,84 MB, mais
+   glicemia (até 4 por dia) passa do limite de ~5 MB: a migração é necessária, não opcional.
+
+## Fases
+
+Ordem pensada para cada fase ser utilizável sozinha. 🔴 = alta prioridade, 🟠 = média.
+
+### F0. Conferir fontes antes de programar 🔴
+
+- SBD (diretriz vigente): metas glicêmicas por perfil, incluindo idoso saudável, comprometido e muito comprometido;
+  níveis de hipoglicemia; critérios diagnósticos.
+- SISVAN/MS: IMC adulto (20–59) e idoso (≥ 60, Lipschitz).
+- Fonte do corte de RCEst ≥ 0,50: a especificação não cita.
+- Protocolo de Segurança na Prescrição (MS/ANVISA): texto do aviso "não dobrar a dose".
+- Resultado: tabela de constantes e citações no topo de `clinical.ts` e em `docs/`.
+
+### F1. Armazenamento em IndexedDB e modelo de dados v2 🔴
+
+- `src/shared/lib/storage.ts`: banco `CuidadoTodoDiaDB`, stores `profiles`, `bpRecords`, `glucoseRecords`, `anthroRecords`,
+  `medications`, `medLogs`, `settings`. Fallback em `localStorage` quando o IndexedDB falhar (modo privado, Safari antigo).
+- Migração única de `cardiolog:v1` → IndexedDB. A chave antiga fica intacta até a gravação ser confirmada.
+- A store carrega de forma assíncrona, com a tela de carregamento que já existe (`LoadingFallback`).
+- Backup v6 no formato da §7.1. `parseBackup` continua aceitando os formatos antigos (CardioLog, v1–v5).
+  Toda entrada passa por `clean*`.
+- Rodapé: motor ativo (`IndexedDB` / `localStorage`). O aviso `storageNearFull` passa a valer só no fallback.
+- Testes: migração, fallback, backup antigo e novo, link antigo.
+
+### F2. Perfil ampliado e subtítulo 🔴
+
+- `Profile`: `heightCm?`, `diabetesMode?: 'monitoring' | 'treatment'`,
+  `elderlyCareLevel?: 'healthy' | 'compromised' | 'veryCompromised'` (este último só aparece com 60 anos ou mais e modo tratamento).
+- Diálogo de perfis e tela de boas-vindas recebem esses campos opcionais.
+- Subtítulo *Acompanhamento pessoal de medicamentos, pressão e glicose* no manifest, no `index.html`, no README
+  e na tela de boas-vindas, nos três idiomas.
+
+### F3. Peso, altura e IMC 🟠
+
+- `src/shared/lib/anthro.ts` (puro): IMC com 1 casa decimal, RCEst, classificação por idade
+  (adulto 20–59 OMS/SISVAN; 60+ Lipschitz; abaixo de 20 "não se aplica, usa curvas por idade e sexo").
+  As faixas vêm como **referência**, com as cores dos badges que já existem.
+- Registro: peso, altura (pré-preenchida com a última) e cintura opcional. Diferença desde a última pesagem;
+  faixa de peso para a altura.
+- Nota fixa: o IMC não separa músculo de gordura e não se aplica a gestantes.
+- Testes: limites de cada faixa, troca aos 60 anos, menor de 20.
+
+### F4. Glicemia capilar 🔴
+
+- `src/shared/lib/glucose.ts` (puro): valor inteiro 20–600 mg/dL, momento obrigatório (jejum, pré-prandial,
+  2 h pós-prandial, ao deitar, ao acaso), tags de contexto.
+- Alertas de hipoglicemia em qualquer perfil (< 54 nível 2, 54–69 nível 1), com o texto do conflito 2.
+- Modo rastreamento: só o jejum classificado (conflito 1) e a nota de que a medida capilar não confirma diagnóstico.
+- Modo tratamento: metas da SBD por momento e por perfil de idoso (conferidas na F0), mostradas como "na meta /
+  acima da meta / abaixo de 70".
+- "% das medições entre 70 e 180" no relatório (conflito 3).
+- Registrar: o botão "Registrar medição" pergunta o tipo (pressão, glicemia, peso). O fluxo de pressão não muda.
+- Histórico: filtro por tipo e tabelas separadas.
+- Testes: limites, troca de modo, idoso, alerta em qualquer modo.
+
+### F5. Medicamentos completos 🟠
+
+- `Med` ganha `strength`, `form`, `freq: 'daily' | 'weekdays' | 'term' | 'sos'`, `days?` (seg–dom),
+  `startDate?`/`endDate?`, `instructions[]` (tags), `purpose?` e `active`. Os cadastros da Fase 5 migram com `freq: 'daily'`.
+- Nome com `<datalist>` dos que a pessoa já cadastrou (conflito 7).
+- `.ics`: `BYDAY` para dias da semana, `UNTIL` para tempo determinado, nada para SOS.
+- Atalho "Abrir no Google Agenda" por horário (link `calendar.google.com/calendar/render?action=TEMPLATE`, sem OAuth),
+  título genérico por padrão.
+- Edição do medicamento: hoje só dá para remover e cadastrar de novo.
+
+### F6. Adesão: "Doses de hoje" 🟠
+
+- Painel na tela Hoje: doses previstas do dia, em ordem, com **Tomei** (hora real), **Pulei** (motivo: esqueci,
+  acabou, efeito colateral, orientação médica) e **Dose extra / SOS**.
+- `medLogs` com id `<med>_<data>_<hora>`.
+- Taxa de adesão = tomadas / previstas no período. Vai no relatório como dado, sem interpretação.
+- Aviso fixo: *"Esqueceu uma dose? Não dobre a próxima sem orientação do médico ou do farmacêutico."*
+- Teste: doses previstas por tipo de frequência, taxa, dia sem previsão.
+
+### F7. Integridade SHA-256 e anulação 🟠 (depende da decisão 4)
+
+- `crypto.subtle.digest('SHA-256')` sobre o payload canônico (§6.2), cadeia por categoria iniciando em `GENESIS`.
+  Assíncrono, em lotes para 10 anos de dados.
+- Anular com motivo: o registro fica riscado e sai das médias. Excluir medição deixa de existir. Perfil e dados
+  inteiros continuam apagáveis (conflito 5).
+- Selos ✅ Válida / 🚫 Anulada / ⚠️ Não confere, hash abreviado (`#8f3a1c`), com a nota de limitação.
+- Registros antigos, sem hash, recebem a cadeia na migração, marcados como "assinado na migração".
+
+### F8. Página Relatório Médico unificada 🔴
+
+- Nova rota `/relatorio`, sem gráficos, com seções separadas: 1. Pressão, 2. Glicemia, 3. Peso e IMC,
+  4. Medicamentos e adesão. Cada seção traz KPIs, nota de referência e tabela.
+- Filtros: Hoje, 7, 30, 90 dias, último ano, todo o período e datas personalizadas. "Hoje", "90" e
+  "personalizado" são novos e também servem ao Histórico.
+- Cabeçalho: app, período, idade, altura, regras ativas e, se a F7 entrar, o pacote `#xxxxxxxx`.
+- PDF pelo mesmo modelo de seções (conflito 6), Compartilhar (Web Share API) e Imprimir (`@media print`).
+- Link `#/relatorio?d=...` somente leitura, com `bundleHash`. A caixa "incluir medicamentos" vem desmarcada.
+  `#/compartilhado?d=` continua abrindo.
+- Rodapé legal da §7.2, nos três idiomas, sem citar ICP-Brasil se a F7 não entrar.
+
+### F9. Documentação e validação
+
+- `docs/`, README e CLAUDE.md com os módulos novos e as fontes da F0.
+- Revisão de textos: nenhum rótulo de doença fora das referências e nenhuma conduta.
+- Teste de desempenho com 10 anos de pressão + glicemia 4x/dia + adesão.
+- sloplint, `/impeccable audit`, lint, testes, build. PR para `develop`.
+
+## Decisões tomadas (12/12/2026)
+
+1. Glicemia pós-prandial sem rótulo de pré-diabetes no modo rastreamento; só o jejum é classificado.
+2. Assinatura SHA-256 entra (F7), chamada de "verificação de integridade", com a limitação visível e o selo "Não confere".
+3. Medições são anuladas com motivo, não excluídas; apagar o perfil inteiro continua possível (LGPD).
+4. PDF continua no jsPDF, com as mesmas seções da página; sem `html2pdf.js`.
+5. Tudo na mesma branch `feat/melhorias-clinicas`; o PR para `develop` sai no fim, com as duas etapas.
+
+## Riscos
+
+- A migração para IndexedDB é o passo com mais chance de perder dados: fazer com teste dos formatos antigos e sem
+  apagar a chave original.
+- Mais tipos de registro deixam a tela Hoje mais cheia: o tipo é escolhido dentro de "Registrar medição", sem
+  botões novos no topo.
+- Regras de glicemia mudam a cada edição da diretriz SBD: constantes só em `clinical.ts`, com a edição citada.
