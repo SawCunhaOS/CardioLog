@@ -3,8 +3,10 @@ import { useStore } from '@/app/store';
 import { useI18n } from '@/shared/i18n';
 import type { Reading } from '@/shared/lib/readings';
 import { ReadingForm, type MeasureCount } from './ReadingForm';
+import { GlucoseForm } from '@/features/glucose/GlucoseForm';
+import { AnthroForm } from '@/features/anthro/AnthroForm';
 
-type Step = 'start' | 'guide' | 'kind' | 'form';
+type Step = 'start' | 'guide' | 'kind' | 'form' | 'glucose' | 'anthro';
 interface Prefs { skipGuide: boolean; count: MeasureCount }
 interface Props { editing: Reading | null; message: string; onSave: (r: Reading) => void; onCancel: () => void }
 
@@ -29,6 +31,7 @@ export function MeasureFlow({ editing, message, onSave, onCancel }: Props) {
   const [prefs, setPrefs] = useState(loadPrefs);
   const [step, setStep] = useState<Step>(editing ? 'form' : 'start');
   const [count, setCount] = useState<MeasureCount>(editing ? (editing.series ? 3 : 1) : prefs.count);
+  const [own, setOwn] = useState<{ msg: string; alert: boolean } | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const first = useRef(true);
 
@@ -49,10 +52,15 @@ export function MeasureFlow({ editing, message, onSave, onCancel }: Props) {
           <h2 id="measureTitle" ref={heading} tabIndex={-1}>{M.start}</h2>
           <p className="muted">{M.intro}</p>
           <div className="form-actions">
-            <button className="btn btn--primary measure__go" id="measureStart" type="button" onClick={begin}>{M.start}</button>
+            <button className="btn btn--primary measure__go" id="measureStart" type="button" onClick={begin}>{M.startBp}</button>
             <button className="btn btn--text" type="button" onClick={() => setStep('guide')}>{M.howTo}</button>
           </div>
-          <p className="help" aria-live="polite">{message}</p>
+          <div className="form-actions measure__more">
+            <button className="btn" type="button" onClick={() => { setOwn(null); setStep('glucose'); }}>{t.glucose.start}</button>
+            <button className="btn" type="button" onClick={() => { setOwn(null); setStep('anthro'); }}>{t.anthro.start}</button>
+          </div>
+          {own?.alert && <p className="notice notice--alert" role="alert">{t.glucose.hypoAlert}</p>}
+          <p className="help" aria-live="polite">{own ? own.msg : message}</p>
         </>
       )}
 
@@ -96,6 +104,13 @@ export function MeasureFlow({ editing, message, onSave, onCancel }: Props) {
             <button className="btn btn--text" type="button" onClick={() => setStep(prefs.skipGuide ? 'start' : 'guide')}>{M.back}</button>
           </div>
         </form>
+      )}
+
+      {step === 'glucose' && (
+        <GlucoseForm onDone={(msg, alert) => { setOwn({ msg, alert }); setStep('start'); }} onCancel={() => setStep('start')} />
+      )}
+      {step === 'anthro' && (
+        <AnthroForm onDone={(msg) => { setOwn({ msg, alert: false }); setStep('start'); }} onCancel={() => setStep('start')} />
       )}
 
       {step === 'form' && (

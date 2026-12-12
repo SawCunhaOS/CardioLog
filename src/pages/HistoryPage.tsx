@@ -7,6 +7,8 @@ import { SummaryTables } from '@/features/history/SummaryTables';
 import type { Reading } from '@/shared/lib/readings';
 import { useFilteredRows, useFilters, usePreviousRows } from '@/features/history/useFilters';
 import { ReadingsTable } from '@/features/readings/ReadingsTable';
+import { GlucoseHistory } from '@/features/glucose/GlucoseHistory';
+import { AnthroHistory } from '@/features/anthro/AnthroHistory';
 import { DEFAULT_FILTERS } from '@/shared/lib/readings';
 import { useI18n } from '@/shared/i18n';
 
@@ -32,6 +34,8 @@ export function HistoryPage() {
         <SummaryTables rows={rows} />
       </section>
       <ReadingsTable rows={rows} onClearFilters={() => setFilters(DEFAULT_FILTERS)} />
+      <GlucoseHistory periodo={filters.periodo} />
+      <AnthroHistory periodo={filters.periodo} />
       {readOnly && (
         <section aria-labelledby="expTitle">
           <div className="section-head"><h2 id="expTitle">{t.exports.title}</h2></div>

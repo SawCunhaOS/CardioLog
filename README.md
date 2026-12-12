@@ -2,7 +2,7 @@
 
 # Cuidado Todo Dia
 
-*Meu cuidado, minha vida.*
+*Meu cuidado, minha vida.* Acompanhamento pessoal de medicamentos, pressão e glicose.
 
 https://cuidadotododia.sawcunhaos.com.br
 
@@ -14,6 +14,9 @@ Acompanhe sua pressão arterial, frequência cardíaca e como você se sentiu no
 - Registro no formato MRPA (4 a 6 dias) com relatório para o médico.
 - Lista de medicamentos copiada da receita, com lembrete de dose.
 - Avisos de medição e de remédio na agenda do celular (`.ics`).
+- Glicemia capilar por momento da medida (SBD), com alerta de hipoglicemia.
+- Peso, IMC e relação cintura/altura, com a referência do SISVAN por idade.
+- Dados no IndexedDB do navegador, sem limite prático de tamanho.
 - Exporta até 10 anos de dados.
 
 ```bash

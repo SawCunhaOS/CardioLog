@@ -72,6 +72,7 @@ main { padding-block: var(--space-xl) var(--space-2xl); display: grid; grid-temp
 .notice p { flex: 1 1 18rem; }
 .notice .field { flex: 0 1 14rem; }
 .notice--ro { background: var(--color-accent-soft); align-items: center; }
+.notice--alert { background: var(--sev-3-bg); color: var(--sev-3-ink); }
 
 /* main grid: the register tray beside today */
 .today { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--space-xl); align-items: start; }
@@ -330,3 +331,4 @@ dialog[open]::backdrop { animation: fade var(--dur-short) var(--ease-out); }
 .profile-more { grid-column: 1 / -1; }
 .profile-more summary { cursor: pointer; font-size: var(--text-sm); color: var(--color-ink-2); }
 .profile-more .form-grid { margin-top: var(--space-xs); }
+.measure__more { margin-top: var(--space-xs); }

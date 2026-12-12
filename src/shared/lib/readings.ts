@@ -1,3 +1,5 @@
+import { cleanGlucose, type Glucose } from './glucose';
+import { cleanAnthro, type Anthro } from './anthro';
 import { ARMS, FEELINGS, MEDS, POSITIONS, TURNO_KEYS, classifyPA, localISO, turnoOf, type Feeling, type Scheme } from './clinical';
 
 /** One cuff reading. */
@@ -19,7 +21,8 @@ export type ElderlyCare = 'healthy' | 'compromised' | 'veryCompromised';
 export interface Med { id: string; name: string; dose: string; times: string[] }
 /** `mrpa`: an MRPA record in progress or done (day 0 and its length); see mrpa.ts. `meds`: medicines and dose times. */
 export interface Profile { id: string; name: string; birth: string; records: Reading[]; mrpa?: { start: string; days: 4 | 5 | 6 }; meds?: Med[];
-  heightCm?: number; diabetesMode?: DiabetesMode; elderlyCare?: ElderlyCare }
+  heightCm?: number; diabetesMode?: DiabetesMode; elderlyCare?: ElderlyCare;
+  glucose?: Glucose[]; anthro?: Anthro[] }
 export interface Filters { periodo: string; turno: string; sentimento: string; faixa: string; busca: string }
 
 export const DEFAULT_FILTERS: Filters = { periodo: '30', turno: '', sentimento: '', faixa: '', busca: '' };
@@ -82,6 +85,12 @@ export function cleanRecord(r: Raw & { dt: string }): Reading {
   };
 }
 
+/** An optional list from untrusted data, sorted by time; left out when empty so old profiles stay as they were. */
+function list<K extends 'glucose' | 'anthro', T extends { dt: string }>(key: K, x: unknown, clean: (v: unknown) => T | null) {
+  const items = (Array.isArray(x) ? x.map(clean).filter((v): v is T => !!v) : []).sort((a, b) => a.dt.localeCompare(b.dt));
+  return items.length ? ({ [key]: items } as Record<K, T[]>) : {};
+}
+
 /** Medicines from untrusted data: a name is required, at most 20, 4 times each in 'HH:MM'. */
 export function cleanMeds(x: unknown): Med[] {
   if (!Array.isArray(x)) return [];
@@ -111,11 +120,13 @@ export function cleanProfile(p: unknown, fallbackName = 'Perfil'): Profile | nul
     ...(mrpa ? { mrpa } : {}),
     ...(meds.length ? { meds } : {}),
     ...extra,
+    ...list('glucose', p.glucose, cleanGlucose),
+    ...list('anthro', p.anthro, cleanAnthro),
   };
 }
 
 /** First moment of the last `periodo` days (today included), or null for the whole history. */
-function periodStart(periodo: string, now: Date): string | null {
+export function periodStart(periodo: string, now: Date): string | null {
   if (periodo === 'all') return null;
   const d = new Date(now); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - (+periodo - 1));
   return localISO(d);

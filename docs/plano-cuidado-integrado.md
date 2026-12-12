@@ -101,28 +101,26 @@ escolher com o médico. O app não deduz a categoria.
 - O subtítulo *Acompanhamento pessoal de medicamentos, pressão e glicose* entra com a glicemia (F4), para não anunciar
   o que ainda não existe.
 
-### F3. Peso, altura e IMC 🟠
+### F3. Peso, altura e IMC ✅
 
-- `src/shared/lib/anthro.ts` (puro): IMC com 1 casa decimal, RCEst, classificação por idade
-  (adulto 20–59 OMS/SISVAN; 60+ Lipschitz; abaixo de 20 "não se aplica, usa curvas por idade e sexo").
-  As faixas vêm como **referência**, com as cores dos badges que já existem.
-- Registro: peso, altura (pré-preenchida com a última) e cintura opcional. Diferença desde a última pesagem;
-  faixa de peso para a altura.
-- Nota fixa: o IMC não separa músculo de gordura e não se aplica a gestantes.
-- Testes: limites de cada faixa, troca aos 60 anos, menor de 20.
+- `src/shared/lib/anthro.ts` (puro, testado): IMC com 1 casa, faixas do SISVAN por idade (adulto 20–59; ≥ 60 com
+  ≤ 22 / > 22 e < 27 / ≥ 27), sem classificação abaixo de 20 anos, cintura/altura (NICE) e faixa de peso adequado.
+- `Profile.anthro`. "Registrar peso" na tela Hoje, com a altura preenchida pela última medida e a cintura opcional.
+  Aceita vírgula no peso.
+- Histórico: diferença desde a pesagem anterior, faixa de peso adequado, tabela com IMC e referência, e a nota fixa.
 
-### F4. Glicemia capilar 🔴
+### F4. Glicemia capilar ✅
 
-- `src/shared/lib/glucose.ts` (puro): valor inteiro 20–600 mg/dL, momento obrigatório (jejum, pré-prandial,
-  2 h pós-prandial, ao deitar, ao acaso), tags de contexto.
-- Alertas de hipoglicemia em qualquer perfil (< 54 nível 2, 54–69 nível 1), com o texto do conflito 2.
-- Modo rastreamento: só o jejum classificado (conflito 1) e a nota de que a medida capilar não confirma diagnóstico.
-- Modo tratamento: metas da SBD por momento e por perfil de idoso (conferidas na F0), mostradas como "na meta /
-  acima da meta / abaixo de 70".
-- "% das medições entre 70 e 180" no relatório (conflito 3).
-- Registrar: o botão "Registrar medição" pergunta o tipo (pressão, glicemia, peso). O fluxo de pressão não muda.
-- Histórico: filtro por tipo e tabelas separadas.
-- Testes: limites, troca de modo, idoso, alerta em qualquer modo.
+- `src/shared/lib/glucose.ts` (puro, testado): valor inteiro de 20 a 600, momento obrigatório, tags de contexto.
+- Hipoglicemia em qualquer perfil (nível 2 < 54; nível 1 de 54 a 69), com o aviso em vermelho e o texto sem conduta.
+- Sem diagnóstico: só o jejum tem referência (< 100 / 100–125 / ≥ 126) e vem com a nota de que a medida no dedo não
+  confirma diagnóstico. Em tratamento: metas da Tabela 1 da SBD por momento e por grupo (adulto, criança, idoso
+  comprometido ou muito comprometido, conforme o perfil).
+- "% das medições entre 70 e 180 mg/dL" no Histórico.
+- O botão principal virou "Registrar pressão"; "Registrar glicemia" e "Registrar peso" ficam ao lado.
+- Subtítulo *Acompanhamento pessoal de medicamentos, pressão e glicose* no manifest, no `index.html` e no README.
+- Backup leva `glucose` e `anthro`. PDF, CSV e link ficam para a F8 (relatório unificado).
+- Exclusão simples, com confirmação, até a F7 trocar por anulação.
 
 ### F5. Medicamentos completos 🟠
 

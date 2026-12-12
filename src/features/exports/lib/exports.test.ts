@@ -58,3 +58,13 @@ describe('MRPA no backup', () => {
     expect(bad.mrpa).toBeUndefined();
   });
 });
+
+describe('glicemia e peso no backup', () => {
+  it('voltam do backup; entradas inválidas são descartadas', () => {
+    const p = parseBackup(JSON.stringify({ profile: { name: 'A', records: [],
+      glucose: [{ dt: '2026-12-02T07:00', value: 98, moment: 'fasting' }, { dt: '2026-12-01T07:00', value: 900, moment: 'fasting' }],
+      anthro: [{ dt: '2026-12-02T07:00', weightKg: 70, heightCm: 168, waistCm: 85 }] } }), 'R');
+    expect(p.glucose).toHaveLength(1);
+    expect(p.anthro?.[0]).toMatchObject({ weightKg: 70, heightCm: 168, waistCm: 85 });
+  });
+});

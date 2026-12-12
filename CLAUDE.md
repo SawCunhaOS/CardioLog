@@ -27,6 +27,8 @@ Respostas em português (pt-BR).
 - **MRPA** (`src/shared/lib/mrpa.ts`, Diretriz de Medidas da PA 2023, Parte 4): `Profile.mrpa = { start, days }`, dia 0 fora; manhã 05h–11h59 e noite 17h–04h59; mínimo 14/15/18 válidas; exclui discrepantes. O relatório cita a referência ≥ 130/80 e a ressalva do médico assistente, sem conclusão. Escondido abaixo de 13 anos.
 - **Medicamentos** (`Profile.meds`): texto copiado da receita; sem banco de remédios nem sugestão de dose. Vão no backup e nos PDFs, **não** no link compartilhado.
 - **Agenda** (`features/reminders/lib/ics.ts`): `.ics` com horário flutuante e UID estável; o nome do remédio só vai se a pessoa marcar.
+- **Glicemia** (`shared/lib/glucose.ts`, SBD Ed. 2026): hipoglicemia em qualquer perfil; sem diagnóstico, só o jejum tem referência (os cortes 140/200 de 2 h são do TTGO, nunca de refeição); em tratamento, metas da Tabela 1 por grupo. Nunca escreva conduta ("regra dos 15").
+- **Peso e IMC** (`shared/lib/anthro.ts`, SISVAN/MS): adulto 20–59, idoso ≥ 60 (≤ 22 / > 22 e < 27 / ≥ 27), sem classificação abaixo de 20 anos.
 - **FC máxima** = 220 − idade; zona alvo (50–85%) só acima de 13 anos.
 - **Turnos:** Manhã 05h–11h59, Tarde 12h–17h59, Noite 18h–04h59. A Noite atravessa a meia-noite (`turnDay`).
 - **Exportações** partem do mesmo conjunto filtrado: PDF, CSV (UTF-8 com BOM), WhatsApp, link somente leitura; backup JSON é o perfil inteiro.

@@ -148,3 +148,38 @@ export const MRPA = {
   limits: { sys: [70, 250], dia: [40, 140], pulse: [20, 100] },
 } as const;
 export type MrpaDays = 4 | 5 | 6;
+
+/*
+ * Capillary glucose (mg/dL). SBD Ed. 2026: "Metas de controle glicêmico", Tabela 1 (targets by group);
+ * "Diagnóstico de DM", Tabela 1 (fasting reference only: the 2 h cut-offs are for the 75 g OGTT, not a meal);
+ * SBD "Orientações sobre hipoglicemia" 2023 (level 1: 70–54; level 2: < 54).
+ * Ranges are inclusive; "< 180" after meals is stored as 179. null = the guideline sets no target.
+ */
+export type GlucoseMoment = 'fasting' | 'preMeal' | 'postMeal' | 'bedtime' | 'random';
+export type TargetGroup = 'adult' | 'compromised' | 'veryCompromised' | 'child';
+type Range = readonly [number, number];
+export const GLUCOSE = {
+  limits: [20, 600] as Range,
+  hypo: { level1: 70, level2: 54 },
+  fastingRef: { attention: 100, high: 126 },
+  inRange: [70, 180] as Range,
+  targets: {
+    adult: { fasting: [80, 130], preMeal: [80, 130], postMeal: [70, 179], bedtime: [90, 150], random: null },
+    compromised: { fasting: [90, 150], preMeal: [90, 150], postMeal: [70, 179], bedtime: [100, 180], random: null },
+    veryCompromised: { fasting: [100, 180], preMeal: [100, 180], postMeal: null, bedtime: [110, 200], random: null },
+    child: { fasting: [70, 130], preMeal: [70, 130], postMeal: [70, 179], bedtime: [90, 150], random: null },
+  } as Record<TargetGroup, Record<GlucoseMoment, Range | null>>,
+} as const;
+
+/*
+ * BMI. SISVAN/MS "Orientações para a coleta e análise de dados antropométricos": adults 20–59 (Quadro 16, WHO 1995;
+ * obesity grades from WHO) and older adults >= 60 (Quadro 18, Lipschitz 1994: <= 22 / > 22 and < 27 / >= 27).
+ * Under 20 the SISVAN uses BMI-for-age z-scores, out of scope here.
+ * Waist-to-height ratio: NICE obesity guideline (2022 update): < 0.5 / 0.5–0.59 increased / >= 0.6 high.
+ */
+export const BMI = {
+  minAge: 20, elderlyAge: 60,
+  adult: [18.5, 25, 30, 35, 40] as const,
+  elderly: { low: 22, over: 27 },
+  whtr: { increased: 0.5, high: 0.6 },
+} as const;

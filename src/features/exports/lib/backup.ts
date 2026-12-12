@@ -3,7 +3,7 @@ import { cleanProfile, isObject, uid, type Profile } from '@/shared/lib/readings
 
 /* Backup: the whole active profile, birth date included */
 export function backupBlob(p: Profile): Blob {
-  return new Blob([JSON.stringify({ app: 'Cuidado Todo Dia', version: 1, exportedAt: new Date().toISOString(), profile: { name: p.name, birth: p.birth, records: p.records, mrpa: p.mrpa, meds: p.meds, heightCm: p.heightCm, diabetesMode: p.diabetesMode, elderlyCare: p.elderlyCare } }, null, 2)], { type: 'application/json' });
+  return new Blob([JSON.stringify({ app: 'Cuidado Todo Dia', version: 1, exportedAt: new Date().toISOString(), profile: { name: p.name, birth: p.birth, records: p.records, mrpa: p.mrpa, meds: p.meds, heightCm: p.heightCm, diabetesMode: p.diabetesMode, elderlyCare: p.elderlyCare, glucose: p.glucose, anthro: p.anthro } }, null, 2)], { type: 'application/json' });
 }
 
 /** Throws when the file is not a Cuidado Todo Dia backup; the profile always gets a fresh id. */
