@@ -1,4 +1,4 @@
-# CardioLog: site público e estático. Buscadores e assistentes de IA podem indexar.
+# Cuidado Todo Dia: site público e estático. Buscadores e assistentes de IA podem indexar.
 # Os dados de saúde ficam só no navegador de quem usa; nada disso está no site.
 User-agent: *
 Allow: /
@@ -18,4 +18,4 @@ User-agent: Applebot
 User-agent: Applebot-Extended
 Allow: /
 
-Sitemap: https://cardiolog.sawcunhaos.com.br/sitemap.xml
+Sitemap: https://cuidadotododia.sawcunhaos.com.br/sitemap.xml

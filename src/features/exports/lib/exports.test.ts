@@ -11,6 +11,11 @@ describe('backup JSON', () => {
     expect(p.records[0].feelings).toEqual(['calm']);
     expect(p.birth).toBe('1950-02-02');
   });
+
+  it('aceita backups da época em que o app se chamava CardioLog', () => {
+    const old = { app: 'CardioLog', version: 1, profile: { name: 'Pai', birth: '', records: [{ dt: '2026-01-01T08:00', sys: 130, dia: 85 }] } };
+    expect(parseBackup(JSON.stringify(old), 'Restaurado').records).toHaveLength(1);
+  });
 });
 
 describe('link somente leitura', () => {

@@ -55,6 +55,8 @@ legend { padding: 0; margin-bottom: var(--space-2xs); }
 .wordmark { font: 700 var(--text-xl)/1 var(--font-display); letter-spacing: var(--tracking-display); text-decoration: none; margin-right: auto; }
 .wordmark { display: inline-flex; align-items: center; gap: var(--space-xs); }
 .wordmark img { flex: none; }
+.wordmark span { display: grid; gap: 2px; }
+.wordmark__slogan { font: 400 var(--text-xs)/1.2 var(--font-body); letter-spacing: 0; color: var(--color-muted); }
 .profile { display: flex; align-items: center; gap: var(--space-xs); }
 .profile select { width: auto; min-width: 9rem; min-height: 44px; }
 .profile__age { font-size: var(--text-sm); color: var(--color-muted); white-space: nowrap; }
@@ -194,7 +196,8 @@ footer p + p { margin-top: var(--space-xs); }
   /* header: wordmark and icon actions on one line, the profile on the next */
   .bar { position: static; backdrop-filter: none; }
   .bar__in { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-xs); min-height: 0; padding-block: var(--space-xs) var(--space-sm); }
-  .wordmark { display: flex; align-items: center; min-height: 44px; }
+  .wordmark { display: flex; align-items: center; min-height: 44px; font-size: var(--text-lg); }
+  .wordmark__slogan { display: none; }
   .bar__actions { grid-column: 2; grid-row: 1; gap: var(--space-2xs); }
   .profile { grid-column: 1 / -1; grid-row: 2; }
   .profile select { flex: 1; min-width: 0; }

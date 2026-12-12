@@ -18,7 +18,7 @@ export function TopBar({ onProfiles, onReminders }: Props) {
   return (
     <header className="bar">
       <div className="container bar__in">
-        <a className="wordmark" href="./" aria-label={t.nav.home}><img src="./icon.svg" alt="" width="28" height="28" />CardioLog</a>
+        <a className="wordmark" href="./" aria-label={t.nav.home}><img src="./icon.svg" alt="" width="28" height="28" /><span>Cuidado Todo Dia<small className="wordmark__slogan">{t.slogan}</small></span></a>
         <ProfileSwitcher onManage={onProfiles} />
         <div className="bar__actions">
           {!readOnly && (

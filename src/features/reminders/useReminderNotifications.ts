@@ -14,7 +14,7 @@ export function useReminderNotifications() {
     const done = profile.records.some((r) => turnDay(r.dt) === day && turnoOf(r.dt) === k);
     if (!done && nowISO.slice(11, 16) >= at && !notified.current.has(day + k)) {
       notified.current.add(day + k);
-      new Notification('CardioLog', { body: t.reminders.notification(t.turnos[k], f.time(at)), icon: './icon.svg' });
+      new Notification('Cuidado Todo Dia', { body: t.reminders.notification(t.turnos[k], f.time(at)), icon: './icon.svg' });
     }
   }, [now, readOnly, profile.records, state.reminders, t, f]);
 }

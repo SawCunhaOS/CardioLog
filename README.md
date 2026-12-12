@@ -1,8 +1,10 @@
-<img src="docs/brand/logo.svg" alt="CardioLog" height="64">
+<img src="docs/brand/logo.svg" alt="Cuidado Todo Dia" height="64">
 
-# CardioLog
+# Cuidado Todo Dia
 
-https://cardiolog.sawcunhaos.com.br
+*Meu cuidado, minha vida.*
+
+https://cuidadotododia.sawcunhaos.com.br
 
 Acompanhe sua pressão arterial, frequência cardíaca e como você se sentiu no dia. Gráficos por período, relatórios médicos em PDF e backups no Google Drive, sem cadastro. Em português, inglês e espanhol.
 

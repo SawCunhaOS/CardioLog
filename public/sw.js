@@ -1,6 +1,6 @@
-// CardioLog service worker: works offline after the first visit.
+// Cuidado Todo Dia service worker: works offline after the first visit.
 // Pages: network first (a new deploy shows up at once). Hashed assets: cache first.
-const CACHE = 'cardiolog-v2'; // bump when a public/ file keeps its name but changes (icons)
+const CACHE = 'ctd-v3'; // bump when a public/ file keeps its name but changes (icons)
 
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => {

@@ -1,8 +1,10 @@
-# CardioLog
+# Cuidado Todo Dia
+
+*Meu cuidado, minha vida.* (antes chamado CardioLog)
 
 > Aplicativo web gratuito, em português, inglês e espanhol, para registrar pressão arterial, batimentos e bem-estar. Sem cadastro e sem servidor: os dados ficam no navegador do aparelho. Instalável no Android e no iPhone e funciona sem internet. Ferramenta de registro pessoal; não substitui avaliação médica.
 
-Endereço: https://cardiolog.sawcunhaos.com.br/
+Endereço: https://cuidadotododia.sawcunhaos.com.br/
 
 ## O que faz
 
@@ -28,4 +30,4 @@ Endereço: https://cardiolog.sawcunhaos.com.br/
 
 ## Aviso
 
-O CardioLog é uma ferramenta de registro pessoal e não substitui avaliação, diagnóstico ou tratamento médico.
+O Cuidado Todo Dia é uma ferramenta de registro pessoal e não substitui avaliação, diagnóstico ou tratamento médico.

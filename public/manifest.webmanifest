@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "CardioLog: histórico de pressão arterial",
-  "short_name": "CardioLog",
-  "description": "Histórico de pressão arterial, batimentos e bem-estar, sem cadastro.",
+  "name": "Cuidado Todo Dia: Meu cuidado, minha vida",
+  "short_name": "Cuidado Todo Dia",
+  "description": "Meu cuidado, minha vida. Histórico de pressão arterial, batimentos e bem-estar, sem cadastro.",
   "lang": "pt-BR",
   "start_url": "./",
   "scope": "./",

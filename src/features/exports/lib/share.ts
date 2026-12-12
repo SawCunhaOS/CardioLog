@@ -10,7 +10,7 @@ export function shareURL(p: Profile, rs: Reading[]): string {
 }
 
 /** Reads the shared profile from a hash such as '#/compartilhado?d=...'; null when absent or damaged. */
-export function parseShare(hash: string, fallbackName = 'CardioLog'): Profile | null {
+export function parseShare(hash: string, fallbackName = 'Cuidado Todo Dia'): Profile | null {
   const [path, query = ''] = hash.replace(/^#/, '').split('?');
   // not URLSearchParams: it would turn the '+' of the LZ-String alphabet into spaces
   const d = path === SHARE_ROUTE ? query.match(/(?:^|&)d=([^&]+)/)?.[1] : null;

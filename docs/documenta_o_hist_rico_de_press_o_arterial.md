@@ -104,7 +104,7 @@ Os usuários só clicam em **Conectar ao Google e enviar backup**. Quem publica 
 
 1. No [Google Cloud Console](https://console.cloud.google.com/), crie um projeto e ative a **Google Drive API** (*APIs e Serviços > Biblioteca*).
 2. Configure a **Tela de permissão OAuth** (tipo *Externo*, escopo `.../auth/drive.file`) e **publique** o app (*Em produção*). Em modo *Teste*, só os e-mails cadastrados como testadores conseguem entrar. O escopo `drive.file` não é sensível: o app só enxerga os arquivos que ele mesmo cria.
-3. Em **Credenciais**, crie um **ID do cliente OAuth** do tipo *Aplicativo da Web*, com as **Origens JavaScript autorizadas** `https://cardiolog.sawcunhaos.com.br` e, para testar localmente, `http://localhost:5173`.
+3. Em **Credenciais**, crie um **ID do cliente OAuth** do tipo *Aplicativo da Web*, com as **Origens JavaScript autorizadas** `https://cuidadotododia.sawcunhaos.com.br` e, para testar localmente, `http://localhost:5173`.
 4. No repositório do GitHub, em **Settings > Secrets and variables > Actions > Variables**, crie a variável `GOOGLE_CLIENT_ID` com o Client ID. O próximo deploy já mostra o botão.
 5. Para desenvolvimento local, crie `.env.local` (ignorado pelo git) com `VITE_GOOGLE_CLIENT_ID=<seu Client ID>`.
 
