@@ -53,6 +53,18 @@ export const en: Messages = {
     saved: (pa, cls) => `Reading saved: ${pa}, ${cls.toLowerCase()}.`,
     updated: (pa, cls) => `Reading updated: ${pa}, ${cls.toLowerCase()}.`,
   },
+  welcome: {
+    step: (a: number, b: number) => `Step ${a} of ${b}`,
+    skip: 'Skip', back: 'Back', next: 'Next', start: 'Get started', reopen: 'How it works',
+    steps: [
+      { title: 'Cuidado Todo Dia', body: 'Log your blood pressure and heart rate in the morning, afternoon and evening, and follow how you are doing over the days.' },
+      { title: 'Measure the right way', body: 'Before each entry, the app shows the steps from the Brazilian Hypertension Guideline (SBC 2025) and helps you take 1 or 3 readings, averaging them for you.' },
+      { title: 'Ready for your doctor', body: 'Charts, averages by time of day and a PDF report ready for your appointment. Reminders tell you when to measure.' },
+      { title: 'Your data is yours', body: 'No sign-up: everything stays on this device only. Make a backup now and then in the Export tab.' },
+    ],
+    disclaimer: 'A personal logging tool. It does not replace medical care or assessment.',
+    birthHint: 'Optional: enter your date of birth to use the reference for your age.',
+  },
   measure: {
     start: 'Log a reading', intro: 'See how to measure, choose 1 or 3 readings and save.', howTo: 'How to measure',
     guideTitle: 'Before you measure',

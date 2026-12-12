@@ -52,6 +52,18 @@ export const ptBR = {
     saved: (pa: string, cls: string) => `Medição salva: ${pa}, ${cls.toLowerCase()}.`,
     updated: (pa: string, cls: string) => `Medição atualizada: ${pa}, ${cls.toLowerCase()}.`,
   },
+  welcome: {
+    step: (a: number, b: number) => `Passo ${a} de ${b}`,
+    skip: 'Pular', back: 'Voltar', next: 'Próximo', start: 'Começar', reopen: 'Como funciona',
+    steps: [
+      { title: 'Cuidado Todo Dia', body: 'Registre sua pressão e seus batimentos de manhã, de tarde e de noite e acompanhe como você está ao longo dos dias.' },
+      { title: 'Como medir certo', body: 'Antes de cada registro, o app mostra o passo a passo da Diretriz Brasileira de Hipertensão (SBC 2025) e ajuda você a fazer 1 ou 3 medições, com a média calculada sozinha.' },
+      { title: 'Para levar ao médico', body: 'Gráficos, médias por turno e um relatório em PDF prontos para a consulta. Os lembretes avisam a hora de medir.' },
+      { title: 'Seus dados são seus', body: 'Não tem cadastro: tudo fica guardado só neste aparelho. Faça um backup de vez em quando na aba Exportar.' },
+    ],
+    disclaimer: 'Ferramenta de registro pessoal. Não substitui acompanhamento ou avaliação médica.',
+    birthHint: 'Opcional: informe a data de nascimento para usar a referência da sua idade.',
+  },
   measure: {
     start: 'Registrar medição', intro: 'Veja como medir, escolha 1 ou 3 medições e salve.', howTo: 'Como medir',
     guideTitle: 'Antes de medir',

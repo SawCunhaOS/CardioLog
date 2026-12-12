@@ -53,6 +53,18 @@ export const es: Messages = {
     saved: (pa, cls) => `Medición guardada: ${pa}, ${cls.toLowerCase()}.`,
     updated: (pa, cls) => `Medición actualizada: ${pa}, ${cls.toLowerCase()}.`,
   },
+  welcome: {
+    step: (a: number, b: number) => `Paso ${a} de ${b}`,
+    skip: 'Saltar', back: 'Volver', next: 'Siguiente', start: 'Empezar', reopen: 'Cómo funciona',
+    steps: [
+      { title: 'Cuidado Todo Dia', body: 'Registra tu presión y tu pulso por la mañana, la tarde y la noche, y sigue cómo estás a lo largo de los días.' },
+      { title: 'Medir bien', body: 'Antes de cada registro, la app muestra el paso a paso de la Directriz Brasileña de Hipertensión (SBC 2025) y te ayuda a hacer 1 o 3 mediciones, con el promedio calculado solo.' },
+      { title: 'Para llevar al médico', body: 'Gráficos, promedios por turno y un informe en PDF listos para la consulta. Los recordatorios avisan la hora de medir.' },
+      { title: 'Tus datos son tuyos', body: 'Sin registro: todo se guarda solo en este dispositivo. Haz una copia de seguridad de vez en cuando en la pestaña Exportar.' },
+    ],
+    disclaimer: 'Herramienta de registro personal. No sustituye el seguimiento ni la evaluación médica.',
+    birthHint: 'Opcional: indica tu fecha de nacimiento para usar la referencia de tu edad.',
+  },
   measure: {
     start: 'Registrar medición', intro: 'Mira cómo medir, elige 1 o 3 mediciones y guarda.', howTo: 'Cómo medir',
     guideTitle: 'Antes de medir',
