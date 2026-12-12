@@ -1,0 +1,135 @@
+import { useEffect, useMemo, useState } from 'react';
+import { useStore } from '@/app/store';
+import { download, pdfName } from '@/features/exports/lib/files';
+import { reportPdf } from '@/features/exports/lib/pdf';
+import { shareJSON, shareSize, shareURL } from '@/features/exports/lib/share';
+import { PeriodSelect } from '@/features/history/HistoryFilters';
+import { useFilteredRows, useFilters } from '@/features/history/useFilters';
+import { useIntegrity } from '@/features/integrity/integrity';
+import { buildReport } from '@/features/report/lib/report';
+import { useI18n } from '@/shared/i18n';
+import { sha256 } from '@/shared/lib/integrity';
+import { DEFAULT_FILTERS } from '@/shared/lib/readings';
+import { Icon } from '@/shared/ui/Icon';
+
+const LINK_LIMIT = 1500;
+/** Whether this browser can hand a file to other apps (phones; not most desktop browsers). */
+const canShareFiles = () => typeof navigator.canShare === 'function' && navigator.canShare({ files: [new File(['%PDF'], 'x.pdf', { type: 'application/pdf' })] });
+
+/**
+ * The report for an appointment: no charts, its own content (`buildReport`), drawn here and in its PDF alike.
+ * Only the period applies; History's filters never reach it. A shared link opens here, read-only, with its package code.
+ */
+export function ReportPage() {
+  const { profile, readOnly, now } = useStore();
+  const i18n = useI18n(), { t } = i18n, R = t.report, E = t.exports, I = t.integrity;
+  const { filters, setFilters } = useFilters();
+  const periodo = filters.periodo;
+  const rows = useFilteredRows({ ...DEFAULT_FILTERS, periodo });
+  const checks = useIntegrity();
+  const [bundle, setBundle] = useState('');
+  const [msg, setMsg] = useState('');
+  const [progress, setProgress] = useState<number | null>(null);
+  const busy = progress !== null;
+  const [withMeds, setWithMeds] = useState(false);
+  const [shareable] = useState(canShareFiles);
+
+  useEffect(() => { const json = readOnly ? shareJSON(location.hash) : null; if (json) void sha256(json).then((h) => setBundle(h.slice(0, 8))); }, [readOnly]);
+
+  const report = useMemo(() => {
+    const extra: [string, string][] = [];
+    if (checks?.size) {
+      const bad = [...checks.values()].filter((v) => v === 'mismatch').length;
+      extra.push([R.integrityLabel, R.integrityValue(checks.size - bad, bad)]);
+    }
+    if (bundle) extra.push(['SHA-256', E.bundle(bundle)]);
+    const r = buildReport(profile, rows, periodo, i18n, now, extra);
+    // the integrity line comes with its caveat: it is not a digital signature
+    return checks?.size ? { ...r, footer: `${I.note} ${r.footer}` } : r;
+  }, [profile, rows, periodo, i18n, now, checks, bundle, R, I, E]);
+  const anyData = report.sections.some((s) => !s.empty);
+
+  async function pdf(): Promise<File | null> {
+    if (!anyData) { setMsg(E.none); return null; }
+    setProgress(0); setMsg('');
+    try { return new File([await reportPdf(report, { onProgress: setProgress })], pdfName(profile), { type: 'application/pdf' }); }
+    catch { setMsg(E.pdfError); return null; }
+    finally { setProgress(null); }
+  }
+  async function save() { const file = await pdf(); if (file) download(file.name, file); }
+  async function share() {
+    const file = await pdf();
+    if (!file) return;
+    try { await navigator.share({ files: [file], title: file.name }); }
+    catch (e) { if ((e as Error).name !== 'AbortError') download(file.name, file); }
+  }
+  async function link() {
+    if (!anyData) { setMsg(E.none); return; }
+    if (shareSize(profile, rows, periodo, withMeds, now) > LINK_LIMIT) { setMsg(E.linkTooBig(LINK_LIMIT)); return; }
+    const { url, bundle: b } = await shareURL(profile, rows, periodo, withMeds, now);
+    setBundle(b);
+    try { await navigator.clipboard.writeText(url); setMsg(`${E.linkCopied(rows.length)} ${E.bundle(b)}`); }
+    catch { window.prompt(`${E.linkPrompt} ${E.bundle(b)}`, url); }
+  }
+
+  return (
+    <>
+      {readOnly && (
+        <div className="notice notice--ro no-print">
+          <p><strong>{t.readOnly.title}</strong> {t.readOnly.body}</p>
+          <a className="btn" href="./">{t.readOnly.open}</a>
+        </div>
+      )}
+      <article className="report-sheet" aria-labelledby="pageTitle">
+        <header className="report-sheet__head">
+          <p className="report-sheet__app"><img src="./icon.svg" alt="" width="24" height="24" />Cuidado Todo Dia</p>
+          <h1 id="pageTitle">{report.title}</h1>
+          <p className="muted no-print">{R.pageIntro}</p>
+          <dl className="report-meta">
+            {report.meta.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
+          </dl>
+        </header>
+
+        <div className="report-tools no-print">
+          <PeriodSelect value={periodo} onChange={(p) => setFilters({ ...filters, periodo: p })} />
+          <div className="row">
+            <button className="btn btn--primary" type="button" onClick={() => void save()} disabled={busy} aria-busy={busy}><Icon name="download" />{busy ? E.pdfProgress(progress) : E.pdf}</button>
+            {shareable && <button className="btn" type="button" onClick={() => void share()} disabled={busy}><Icon name="share" />{R.sharePdf}</button>}
+            <button className="btn" type="button" onClick={() => window.print()}><Icon name="print" />{t.history.print}</button>
+            {!readOnly && <button className="btn" type="button" onClick={() => void link()}><Icon name="link" />{E.link}</button>}
+          </div>
+          {!readOnly && !!profile.meds?.length && (
+            <label className="check small"><input type="checkbox" checked={withMeds} onChange={(e) => setWithMeds(e.target.checked)} />{E.linkMeds}</label>
+          )}
+          <p className="help" aria-live="polite">{msg}</p>
+        </div>
+
+        {report.sections.map((sec) => (
+          <section key={sec.id} className="report-sec" aria-labelledby={`rep-${sec.id}`}>
+            <h2 id={`rep-${sec.id}`}>{sec.title}</h2>
+            {sec.empty ? <p className="empty">{sec.empty}</p> : (
+              <>
+                {sec.kpis.length > 0 && <dl className="report-kpis">{sec.kpis.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
+                {sec.notes.map((n) => <p key={n} className="help">{n}</p>)}
+                {sec.tables.map((tb, i) => (
+                  <div key={i} className="report-table">
+                    {tb.title && <h3>{tb.title}</h3>}
+                    {tb.cut ? <p className="help">{report.cutNote}</p> : (
+                      <div className="table-wrap">
+                        <table>
+                          <thead><tr>{tb.head.map((h) => <th key={h} scope="col">{h}</th>)}</tr></thead>
+                          <tbody>{tb.rows.map((r, j) => <tr key={j}>{r.map((c, k) => <td key={k}>{c}</td>)}</tr>)}</tbody>
+                        </table>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </>
+            )}
+          </section>
+        ))}
+        <p className="report-sheet__foot small">{report.footer}</p>
+      </article>
+    </>
+  );
+}

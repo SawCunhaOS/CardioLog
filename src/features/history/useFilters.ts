@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { useSearchParams } from 'react-router';
 import { useStore } from '@/app/store';
 import { localISO } from '@/shared/lib/clinical';
-import { DEFAULT_FILTERS, filterReadings, type Filters } from '@/shared/lib/readings';
+import { DEFAULT_FILTERS, filterReadings, previousWindow, type Filters } from '@/shared/lib/readings';
 
 const KEYS = Object.keys(DEFAULT_FILTERS) as (keyof Filters)[];
 
@@ -32,6 +32,16 @@ export function useFilteredRows(filters: Filters) {
   const filterKey = JSON.stringify(filters), dayKey = localISO(now).slice(0, 10);
   return useMemo(
     () => filterReadings(profile.records, JSON.parse(filterKey) as Filters, scheme, new Date(dayKey + 'T12:00:00')),
+    [profile.records, filterKey, scheme, dayKey],
+  );
+}
+
+/** The same filters over the equally long period before (null for the whole history), for the comparison. */
+export function usePreviousRows(filters: Filters) {
+  const { profile, scheme, now } = useStore();
+  const filterKey = JSON.stringify(filters), dayKey = localISO(now).slice(0, 10);
+  return useMemo(
+    () => previousWindow(profile.records, JSON.parse(filterKey) as Filters, scheme, new Date(dayKey + 'T12:00:00')),
     [profile.records, filterKey, scheme, dayKey],
   );
 }

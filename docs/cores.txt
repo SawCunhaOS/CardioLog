@@ -1,0 +1,19 @@
+Modifique apenas o estilo (cores) da seção/quadrante "Hoje" que contém os três cards de período do dia ("Manhã", "Tarde" e "Noite"), mantendo intactos todo o restante do código, layout, espaçamentos, textos, bordas e os blocos internos escuros de cada card.
+
+Aplique as seguintes alterações de cores nos cards:
+
+1. **Card "Manhã" (05h às 11h59):**
+   - **Fundo do card:** Alterar para um tom de **amarelo claro / suave** (ex: gradiente sutil de `#FFF3B0` para `#FFE066`), remetendo à luz do início da manhã.
+   - **Textos externos do card ("Manhã", "Lembrete 08:00", "05h às 11h59"):** Alterar para uma cor escura (ex: `#1A1D1A`) para garantir alto contraste e boa legibilidade sobre o fundo amarelo claro.
+
+2. **Card "Tarde" (12h às 17h59):**
+   - **Fundo do card:** Alterar para um tom de **laranja claro / suave** (ex: gradiente sutil de `#FFCC80` para `#FFA726`), remetendo ao entardecer.
+   - **Textos externos do card ("Tarde", "Lembrete 14:00", "12h às 17h59"):** Alterar para uma cor escura (ex: `#1A1D1A`) para manter a leitura nítida sobre o fundo laranja claro.
+
+3. **Card "Noite" (18h às 04h59):**
+   - **Fundo do card:** Alterar para um tom de **azul-escuro profundo** (ex: gradiente sutil de `#1E293B` para `#0F172A`), remetendo ao período noturno.
+   - **Textos externos do card ("Noite", "Lembrete 20:00", "18h às 04h59"):** Manter em branco / cinza bem claro (ex: `#F8FAFC` e `#CBD5E1`).
+
+**Importante:**
+- Mantenha o fundo escuro interno onde ficam os status ("Ainda sem medição", "Próxima medição", `-/-` e os badges "Pendente" / "Agendado") exatamente como estão no design original.
+- Não altere nenhum outro componente ou seção fora deste quadrante.

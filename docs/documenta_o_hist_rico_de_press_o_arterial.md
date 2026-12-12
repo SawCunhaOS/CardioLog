@@ -1,4 +1,6 @@
-# Histórico de Pressão Arterial (GitHub Pages)
+# Cuidado Todo Dia: histórico de pressão arterial (GitHub Pages)
+
+> *Meu cuidado, minha vida.* (antes chamado CardioLog)
 
 Aplicação web **100% estática**, gratuita, responsiva e focada em privacidade para acompanhamento diário de pressão arterial, frequência cardíaca e bem-estar emocional — agora com **mapeamento automático por idade** a partir da data de nascimento. Projetada em arquivo único (`index.html`) para rodar diretamente no **GitHub Pages**, sem necessidade de servidor backend ou cadastro.
 
@@ -42,6 +44,22 @@ O sistema utiliza a data de nascimento do perfil ativo para classificar automati
 *(Caso a data de nascimento não seja informada, o aplicativo utiliza o padrão **Adulto 18–64 anos — SBC 2025** como referência e exibe um banner discreto para preenchimento rápido.)*
 
 ---
+
+## 📏 Técnica de Medida e Referência Domiciliar (SBC 2025)
+
+* **Antes de medir (Fig. 3.1):** 30 min sem fumar, comer ou tomar café; 90 min sem exercício; bexiga vazia, sem falar; sentado há 5 min, costas apoiadas, pernas descruzadas, pés no chão; braço sem roupa, apoiado na altura do coração, palma para cima; manguito do tamanho do braço; aparelho automático de braço validado. Na primeira vez, medir os dois braços e usar o de maior valor.
+* **Série (Quadro 3.1):** três medidas com 1 minuto de intervalo, usando a **média das duas últimas**; diferença maior que 10 mmHg pede uma medida adicional. O app também aceita 1 medição para checagens rápidas.
+* **Referência domiciliar (Quadro 3.4):** em casa, a SBC considera a pressão elevada a partir de **130 e/ou 80 mmHg**. As classificações do app usam as faixas de consultório (Quadro 3.2) apenas como referência; a interpretação é do médico. A automedida serve como triagem (seção 3.7.1).
+
+---
+
+## 🏠 Registro MRPA (Diretriz de Medidas da PA 2023, Parte 4)
+
+- Dia 0 (instalação) fora das médias; depois 4, 5 ou 6 dias.
+- 3 medidas de manhã e 3 no fim da tarde ou à noite, após 5 min de repouso, antes das refeições e do anti-hipertensivo.
+- Aceito com pelo menos 14 (4 dias), 15 (5 dias) ou 18 (6 dias) medidas válidas, com medidas em todos os dias nos dois períodos; ideal 24 a 36.
+- Excluídas as discrepantes: PAD > 140 ou < 40, PAS < 70 ou > 250, pressão de pulso < 20 ou > 100, PAS menor que a PAD vizinha ou PAD maior que a PAS vizinha.
+- Relatório: médias total, diárias, de manhã e de noite; referência de anormalidade ≥ 130 e/ou ≥ 80 mmHg; ressalva de que a avaliação é do médico assistente. O app não tira conclusão.
 
 ## ✅ Funcionalidades Implementadas
 
@@ -104,7 +122,7 @@ Os usuários só clicam em **Conectar ao Google e enviar backup**. Quem publica 
 
 1. No [Google Cloud Console](https://console.cloud.google.com/), crie um projeto e ative a **Google Drive API** (*APIs e Serviços > Biblioteca*).
 2. Configure a **Tela de permissão OAuth** (tipo *Externo*, escopo `.../auth/drive.file`) e **publique** o app (*Em produção*). Em modo *Teste*, só os e-mails cadastrados como testadores conseguem entrar. O escopo `drive.file` não é sensível: o app só enxerga os arquivos que ele mesmo cria.
-3. Em **Credenciais**, crie um **ID do cliente OAuth** do tipo *Aplicativo da Web*, com as **Origens JavaScript autorizadas** `https://cardiolog.sawcunhaos.com.br` e, para testar localmente, `http://localhost:5173`.
+3. Em **Credenciais**, crie um **ID do cliente OAuth** do tipo *Aplicativo da Web*, com as **Origens JavaScript autorizadas** `https://cuidadotododia.sawcunhaos.com.br` e, para testar localmente, `http://localhost:5173`.
 4. No repositório do GitHub, em **Settings > Secrets and variables > Actions > Variables**, crie a variável `GOOGLE_CLIENT_ID` com o Client ID. O próximo deploy já mostra o botão.
 5. Para desenvolvimento local, crie `.env.local` (ignorado pelo git) com `VITE_GOOGLE_CLIENT_ID=<seu Client ID>`.
 

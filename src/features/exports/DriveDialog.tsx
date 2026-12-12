@@ -5,7 +5,7 @@ import type { Reading } from '@/shared/lib/readings';
 import { backupBlob } from './lib/backup';
 import { GOOGLE_CLIENT_ID, uploadToDrive } from './lib/drive';
 import { backupName, download, pdfName } from './lib/files';
-import { pdfBlob } from './lib/pdf';
+import { reportBlob } from './lib/pdf';
 
 /** Whether this browser can hand files to other apps (phones, some desktops; not Linux browsers). */
 const canShareFiles = () => typeof navigator.canShare === 'function' && navigator.canShare({ files: [new File(['{}'], 'x.json', { type: 'application/json' })] });
@@ -14,7 +14,7 @@ const canShareFiles = () => typeof navigator.canShare === 'function' && navigato
  * Paths to Google Drive, each shown only when it works here: sign in with Google (needs the site's
  * Client ID from the deploy), the device share sheet, and always download + open Drive.
  */
-export function DriveDialog({ rows, period, onClose }: { rows: Reading[]; period: string; onClose: () => void }) {
+export function DriveDialog({ rows, periodo, onClose }: { rows: Reading[]; periodo: string; onClose: () => void }) {
   const { profile } = useStore();
   const i18n = useI18n(), D = i18n.t.drive;
   const [help, setHelp] = useState('');
@@ -58,7 +58,7 @@ export function DriveDialog({ rows, period, onClose }: { rows: Reading[]; period
             <button className="btn" type="button" onClick={() => void share(() => new File([backupBlob(profile)], backupName(profile), { type: 'application/json' }))}>{D.sendJson}</button>
             <button className="btn" type="button" onClick={() => void share(async () => {
               if (!rows.length) throw new Error(D.noPdf);
-              return new File([await pdfBlob(profile, rows, period, i18n)], pdfName(profile), { type: 'application/pdf' });
+              return new File([await reportBlob(profile, rows, periodo, i18n)], pdfName(profile), { type: 'application/pdf' });
             })}>{D.sendPdf}</button>
           </div>
         </div>

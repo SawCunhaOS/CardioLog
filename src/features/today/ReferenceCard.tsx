@@ -21,7 +21,10 @@ export function ReferenceCard() {
       <dl className="refcard__grid">
         {rows.map(([dt, dd]) => <div key={dt}><dt>{dt}</dt><dd>{dd}</dd></div>)}
       </dl>
-      <div className="refcard__notes">{st.notes.map((n) => <p key={n}>{n}</p>)}</div>
+      <div className="refcard__notes">
+        {st.notes.map((n) => <p key={n}>{n}</p>)}
+        {(!age || age.years >= 18) && <p>{r.homeNote}</p>}
+      </div>
     </article>
   );
 }

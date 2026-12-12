@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react';
 import { useStore } from '@/app/store';
 import { refLabel, useI18n } from '@/shared/i18n';
-import type { Reading } from '@/shared/lib/readings';
+import { chartUnit, type Reading } from '@/shared/lib/readings';
 import { LineChart } from '@/shared/ui/LineChart';
 
 const swatch = (v: string) => ({ '--sw': `var(${v})` }) as CSSProperties;
@@ -12,7 +12,9 @@ export function HistoryCharts({ rows }: { rows: Reading[] }) {
   const { t } = useI18n();
   const C = t.history.charts;
   if (!rows.length) return <p className="help chart-empty">{C.empty}</p>;
+  const note = C.bucket[chartUnit(rows)];
   return (
+    <>
     <div className="charts">
       <figure className="chart">
         <h2>{C.pa}</h2>
@@ -32,5 +34,7 @@ export function HistoryCharts({ rows }: { rows: Reading[] }) {
         </div>
       </figure>
     </div>
+    {note && <p className="help">{note}</p>}
+    </>
   );
 }

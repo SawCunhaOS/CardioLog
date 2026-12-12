@@ -18,7 +18,7 @@ export function TopBar({ onProfiles, onReminders }: Props) {
   return (
     <header className="bar">
       <div className="container bar__in">
-        <a className="wordmark" href="./" aria-label={t.nav.home}><img src="./icon.svg" alt="" width="28" height="28" />CardioLog</a>
+        <a className="wordmark" href="./" aria-label={t.nav.home}><img src="./icon.svg" alt="" width="28" height="28" /><span>Cuidado Todo Dia<small className="wordmark__slogan">{t.slogan}</small></span></a>
         <ProfileSwitcher onManage={onProfiles} />
         <div className="bar__actions">
           {!readOnly && (
@@ -41,8 +41,10 @@ export function TopBar({ onProfiles, onReminders }: Props) {
       {!readOnly && (
         <nav className="container tabs" aria-label={t.nav.sections}>
           <NavLink to="/" end><Icon name="today" /><span>{t.nav.today}</span></NavLink>
+          <NavLink to="/medicamentos"><Icon name="pill" /><span>{t.nav.meds}</span></NavLink>
           {/* filters travel between History and Export, which share the same filtered set */}
           <NavLink to={{ pathname: '/historico', search }}><Icon name="history" /><span>{t.nav.history}</span></NavLink>
+          <NavLink to={{ pathname: '/relatorio', search }}><Icon name="report" /><span>{t.nav.report}</span></NavLink>
           <NavLink to={{ pathname: '/exportar', search }}><Icon name="export" /><span>{t.nav.export}</span></NavLink>
         </nav>
       )}
