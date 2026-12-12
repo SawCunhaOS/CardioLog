@@ -1,0 +1,136 @@
+// Clinical references: the single source of truth (docs/documenta_o_hist_rico_de_press_o_arterial.md).
+// Sources: SBC 2025, CONITEC/MS, AHA, NIH/NCBI. Change a limit here and in the doc together.
+// Only numbers and keys live here; every label is translated in shared/i18n.
+
+export type Sev = 'low' | 0 | 1 | 2 | 3 | 4;
+export type Turno = 'manha' | 'tarde' | 'noite';
+export type SchemeKey = 'rn' | 'lact' | 'cri' | 'pre' | 'esc' | 'ado' | 'adulto' | 'idoso' | 'idoso80';
+export type ClassKey =
+  | 'normal' | 'elevated' | 'prehypertension' | 'has1' | 'has2' | 'has3'
+  | 'onTarget' | 'aboveTarget' | 'lowForAge' | 'pedAbove' | 'pedBelow' | 'pedExpected';
+export type BpmKey = 'below' | 'normal' | 'above';
+
+export interface PAClass { key: ClassKey; sev: Sev; test: (s: number, d: number) => boolean }
+/** A dashed reference line: which axis, the value, and whether it is a target or a paediatric maximum. */
+export interface RefLine { axis: 'sys' | 'dia'; v: number; kind?: 'target' | 'max' }
+export interface Scheme {
+  key: SchemeKey; ped?: { sys: [number, number]; dia: [number, number] };
+  bpm: [number, number]; refs: RefLine[]; classes: PAClass[];
+}
+export interface Age { years: number; months: number; days: number }
+
+export const FEELINGS = ['calm', 'irritated', 'anxious', 'tired', 'headache', 'dizzy', 'happy', 'agitated'] as const;
+export type Feeling = (typeof FEELINGS)[number];
+export const ARMS = ['left', 'right'] as const;
+export const POSITIONS = ['sitting', 'lying', 'standing'] as const;
+export const MEDS = ['na', 'before', 'after'] as const;
+export const TURNO_KEYS: Turno[] = ['manha', 'tarde', 'noite'];
+
+// Adult SBC 2025 stages, reused for ages >= 65 (diagnosis of HAS >= 140/90).
+const HAS_STAGES: PAClass[] = [
+  { key: 'has3', sev: 4, test: (s, d) => s >= 180 || d >= 110 },
+  { key: 'has2', sev: 3, test: (s, d) => s >= 160 || d >= 100 },
+  { key: 'has1', sev: 2, test: (s, d) => s >= 140 || d >= 90 },
+];
+
+function ped(key: SchemeKey, sys: [number, number], dia: [number, number], bpm: [number, number]): Scheme {
+  return {
+    key, ped: { sys, dia }, bpm,
+    refs: [{ axis: 'sys', v: sys[1], kind: 'max' }, { axis: 'dia', v: dia[1], kind: 'max' }],
+    classes: [
+      { key: 'pedAbove', sev: 2, test: (s, d) => s > sys[1] || d > dia[1] },
+      { key: 'pedBelow', sev: 'low', test: (s, d) => s < sys[0] || d < dia[0] },
+      { key: 'pedExpected', sev: 0, test: () => true },
+    ],
+  };
+}
+
+export const SCHEMES: Record<SchemeKey, Scheme> = {
+  rn: ped('rn', [60, 90], [30, 60], [100, 160]),
+  lact: ped('lact', [80, 100], [50, 65], [80, 140]),
+  cri: ped('cri', [80, 100], [50, 65], [80, 130]),
+  pre: ped('pre', [90, 105], [55, 70], [80, 110]),
+  esc: ped('esc', [95, 115], [60, 75], [70, 100]),
+  ado: {
+    key: 'ado', bpm: [60, 100],
+    refs: [{ axis: 'sys', v: 120 }, { axis: 'sys', v: 130 }, { axis: 'dia', v: 80 }],
+    classes: [
+      { key: 'has2', sev: 3, test: (s, d) => s >= 140 || d >= 90 },
+      { key: 'has1', sev: 2, test: (s, d) => s >= 130 || d >= 80 },
+      { key: 'elevated', sev: 1, test: (s) => s >= 120 },
+      { key: 'normal', sev: 0, test: () => true },
+    ],
+  },
+  adulto: {
+    key: 'adulto', bpm: [60, 100],
+    refs: [{ axis: 'sys', v: 120 }, { axis: 'sys', v: 140 }, { axis: 'dia', v: 80 }, { axis: 'dia', v: 90 }],
+    classes: [...HAS_STAGES,
+      { key: 'prehypertension', sev: 1, test: (s, d) => s >= 120 || d >= 80 },
+      { key: 'normal', sev: 0, test: () => true }],
+  },
+  idoso: {
+    key: 'idoso', bpm: [60, 100],
+    refs: [{ axis: 'sys', v: 130, kind: 'target' }, { axis: 'sys', v: 140 }, { axis: 'dia', v: 80 }, { axis: 'dia', v: 90 }],
+    classes: [...HAS_STAGES,
+      { key: 'aboveTarget', sev: 1, test: (s, d) => s >= 130 || d >= 80 },
+      { key: 'onTarget', sev: 0, test: () => true }],
+  },
+  idoso80: {
+    key: 'idoso80', bpm: [60, 100],
+    refs: [{ axis: 'sys', v: 140, kind: 'target' }, { axis: 'sys', v: 130 }, { axis: 'dia', v: 90, kind: 'target' }],
+    classes: [...HAS_STAGES,
+      { key: 'lowForAge', sev: 'low', test: (s) => s < 130 },
+      { key: 'onTarget', sev: 0, test: () => true }],
+  },
+};
+
+export function ageOf(birth: string | undefined, ref = new Date()): Age | null {
+  if (!birth) return null;
+  const b = new Date(birth + 'T00:00:00');
+  if (isNaN(+b) || b > ref) return null;
+  let months = (ref.getFullYear() - b.getFullYear()) * 12 + (ref.getMonth() - b.getMonth());
+  if (ref.getDate() < b.getDate()) months--;
+  return { years: Math.floor(months / 12), months, days: Math.floor((+ref - +b) / 864e5) };
+}
+
+export function schemeFor(age: Age | null): Scheme {
+  if (!age) return SCHEMES.adulto;
+  const y = age.years;
+  if (age.months < 1) return SCHEMES.rn;
+  if (y < 1) return SCHEMES.lact;
+  if (y <= 3) return SCHEMES.cri;
+  if (y <= 5) return SCHEMES.pre;
+  if (y <= 12) return SCHEMES.esc;
+  if (y <= 17) return SCHEMES.ado;
+  if (y <= 64) return SCHEMES.adulto;
+  if (y <= 79) return SCHEMES.idoso;
+  return SCHEMES.idoso80;
+}
+
+export const classifyPA = (sc: Scheme, s: number, d: number): PAClass => sc.classes.find((c) => c.test(s, d))!;
+
+export function classifyBPM(sc: Scheme, b: number | null): { key: BpmKey; sev: Sev } | null {
+  if (!b) return null;
+  if (b < sc.bpm[0]) return { key: 'below', sev: 'low' };
+  if (b > sc.bpm[1]) return { key: 'above', sev: 2 };
+  return { key: 'normal', sev: 0 };
+}
+
+export const fcMax = (age: Age) => 220 - age.years;
+export const targetZone = (age: Age): [number, number] => [Math.round(fcMax(age) * 0.5), Math.round(fcMax(age) * 0.85)];
+
+/* time helpers: readings store local time as 'YYYY-MM-DDTHH:mm' (language-neutral; formatted by i18n) */
+const pad = (n: number) => String(n).padStart(2, '0');
+export const localISO = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+
+// Night runs 18:00–04:59 and crosses midnight: hours 0–4 belong to the previous day's night.
+export function turnoOf(dt: string): Turno {
+  const h = +dt.slice(11, 13);
+  return h >= 5 && h < 12 ? 'manha' : h >= 12 && h < 18 ? 'tarde' : 'noite';
+}
+export function turnDay(dt: string): string {
+  if (+dt.slice(11, 13) >= 5) return dt.slice(0, 10);
+  const d = new Date(dt.slice(0, 10) + 'T12:00:00');
+  d.setDate(d.getDate() - 1);
+  return localISO(d).slice(0, 10);
+}

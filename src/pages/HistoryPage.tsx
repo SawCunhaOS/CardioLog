@@ -1,0 +1,39 @@
+import { useStore } from '@/app/store';
+import { ExportPanel } from '@/features/exports/ExportPanel';
+import { HistoryCharts } from '@/features/history/HistoryCharts';
+import { HistoryFilters } from '@/features/history/HistoryFilters';
+import { StatsRow } from '@/features/history/StatsRow';
+import { SummaryTables } from '@/features/history/SummaryTables';
+import { useFilteredRows, useFilters } from '@/features/history/useFilters';
+import { ReadingsTable } from '@/features/readings/ReadingsTable';
+import { DEFAULT_FILTERS } from '@/shared/lib/readings';
+import { useI18n } from '@/shared/i18n';
+
+/** Analysis: filters, averages, charts, per-shift and per-feeling tables, and every reading. */
+export function HistoryPage() {
+  const { readOnly } = useStore();
+  const { t } = useI18n();
+  const { filters, setFilters } = useFilters();
+  const rows = useFilteredRows(filters);
+  return (
+    <>
+      <section aria-labelledby="pageTitle">
+        <div className="section-head">
+          <h1 id="pageTitle">{t.history.title}</h1>
+          <p>{t.history.period(filters.periodo)}</p>
+        </div>
+        <HistoryFilters filters={filters} onChange={setFilters} />
+        <StatsRow rows={rows} />
+        <HistoryCharts rows={rows} />
+        <SummaryTables rows={rows} />
+      </section>
+      <ReadingsTable rows={rows} onClearFilters={() => setFilters(DEFAULT_FILTERS)} />
+      {readOnly && (
+        <section aria-labelledby="expTitle">
+          <div className="section-head"><h2 id="expTitle">{t.exports.title}</h2></div>
+          <ExportPanel rows={rows} period={t.history.period(filters.periodo)} />
+        </section>
+      )}
+    </>
+  );
+}

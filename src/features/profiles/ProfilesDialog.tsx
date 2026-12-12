@@ -1,0 +1,52 @@
+import { useState, type SubmitEvent } from 'react';
+import { ageOf } from '@/shared/lib/clinical';
+import { field } from '@/shared/lib/form';
+import { useI18n } from '@/shared/i18n';
+import { DateField } from '@/shared/ui/DateField';
+import { uid, type Profile } from '@/shared/lib/readings';
+
+interface Props {
+  profiles: Profile[];
+  onChange: (id: string, patch: Partial<Profile>) => void; onDelete: (id: string) => void; onCreate: (p: Profile) => void; onClose: () => void;
+}
+
+export function ProfilesDialog({ profiles, onChange, onDelete, onCreate, onClose }: Props) {
+  const { t } = useI18n();
+  const [invalid, setInvalid] = useState(false);
+  const [created, setCreated] = useState(0);
+  function create(e: SubmitEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const fm = e.currentTarget, fd = new FormData(fm), name = field(fd, 'name').trim(), birth = field(fd, 'birth');
+    if (!name) { setInvalid(true); (fm.elements.namedItem('name') as HTMLInputElement).focus(); return; }
+    setInvalid(false);
+    onCreate({ id: uid(), name, birth: ageOf(birth) ? birth : '', records: [] });
+    setCreated((n) => n + 1); // remount the empty form
+  }
+  return (
+    <>
+      <h2 id="dlgProfilesTitle">{t.profiles.title}</h2>
+      <div className="stack">
+        {profiles.map((p) => (
+          <div className="profile-row" key={p.id}>
+            <div className="field">
+              <label htmlFor={`pn-${p.id}`}>{t.profiles.name}</label>
+              <input type="text" id={`pn-${p.id}`} defaultValue={p.name} maxLength={40} onBlur={(e) => e.target.value.trim() && onChange(p.id, { name: e.target.value.trim() })} />
+            </div>
+            <div className="field">
+              <label htmlFor={`pb-${p.id}`}>{t.profiles.birth}</label>
+              <DateField id={`pb-${p.id}`} defaultValue={p.birth} onChange={(v) => (!v || ageOf(v)) && onChange(p.id, { birth: v })} />
+            </div>
+            <button className="btn btn--text" type="button" disabled={profiles.length < 2}
+              onClick={() => confirm(t.profiles.confirmDelete(p.name, p.records.length)) && onDelete(p.id)}>{t.profiles.del}</button>
+          </div>
+        ))}
+      </div>
+      <form className="profile-row profile-row--new" key={created} onSubmit={create} noValidate>
+        <div className="field"><label htmlFor="npName">{t.profiles.newProfile}</label><input type="text" id="npName" name="name" placeholder={t.profiles.placeholder} maxLength={40} required aria-invalid={invalid || undefined} /></div>
+        <div className="field"><label htmlFor="npBirth">{t.profiles.birth}</label><DateField id="npBirth" name="birth" /></div>
+        <button className="btn" type="submit">{t.profiles.create}</button>
+      </form>
+      <div className="dialog-actions"><button className="btn" type="button" onClick={onClose}>{t.profiles.close}</button></div>
+    </>
+  );
+}

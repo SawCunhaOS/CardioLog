@@ -1,0 +1,65 @@
+import { useNavigate } from 'react-router';
+import { useStore } from '@/app/store';
+import { classifyBPM, classifyPA, turnoOf } from '@/shared/lib/clinical';
+import { useI18n } from '@/shared/i18n';
+import { detailLabels } from '@/shared/i18n/labels';
+import { dash, type Reading } from '@/shared/lib/readings';
+import { Badge } from '@/shared/ui/Badge';
+
+interface Props { rows: Reading[]; onClearFilters: () => void }
+
+/** Filtered readings, newest first; editing opens the form on the Today page (?editar=id). */
+export function ReadingsTable({ rows, onClearFilters }: Props) {
+  const { profile, scheme, readOnly, deleteReading } = useStore();
+  const { t, f } = useI18n();
+  const navigate = useNavigate();
+  const total = profile.records.length, c = t.records.cols;
+  return (
+    <section aria-labelledby="regTitle">
+      <div className="section-head">
+        <h2 id="regTitle">{t.records.title}</h2>
+        {total > 0 && <p>{t.records.count(rows.length, total)}</p>}
+      </div>
+      {!total ? (
+        <p className="empty"><strong>{t.records.empty}</strong>{!readOnly && t.records.emptyHint}</p>
+      ) : !rows.length ? (
+        <p className="empty"><strong>{t.records.filtered}</strong><button className="btn btn--text" type="button" onClick={onClearFilters}>{t.history.filters.clear}</button></p>
+      ) : (
+        <div className="table-wrap">
+          <table id="records">
+            <thead>
+              <tr>
+                <th>{c.dt}</th><th>{c.pa}</th><th>{c.cls}</th><th>{c.bpm}</th><th>{c.details}</th><th>{c.notes}</th>
+                {!readOnly && <th><span className="visually-hidden">{c.actions}</span></th>}
+              </tr>
+            </thead>
+            <tbody>
+              {rows.slice().reverse().map((r) => {
+                const pa = classifyPA(scheme, r.sys, r.dia), bp = classifyBPM(scheme, r.bpm), d = detailLabels(t, r);
+                const details = [d.arm && t.armDetail(d.arm), d.pos, r.med && r.med !== 'na' ? d.med : ''].filter(Boolean).join(', ');
+                return (
+                  <tr key={r.id}>
+                    <td className="mono">{f.dateTime(r.dt)}<br /><span className="muted small">{t.turnos[turnoOf(r.dt)]}</span></td>
+                    <td className="mono" data-l={c.pa}>{r.sys}/{r.dia}</td>
+                    <td data-l={c.cls}><Badge sev={pa.sev}>{t.classes[pa.key]}</Badge></td>
+                    <td data-l={c.bpm}><span className="mono">{dash(r.bpm)}</span>{bp && <> <Badge sev={bp.sev}>{t.bpmClass[bp.key]}</Badge></>}</td>
+                    <td className="small" data-l={t.records.detailsShort}>{details}</td>
+                    <td className="cell-note" data-l={t.records.notesShort}>{[d.feelings, r.note].filter(Boolean).join('. ') || '–'}</td>
+                    {!readOnly && (
+                      <td className="td-actions-cell">
+                        <div className="td-actions">
+                          <button className="btn btn--text" type="button" onClick={() => void navigate(`/?editar=${encodeURIComponent(r.id)}`)}>{t.records.edit}</button>
+                          <button className="btn btn--text" type="button" onClick={() => deleteReading(r)}>{t.records.del}</button>
+                        </div>
+                      </td>
+                    )}
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
+  );
+}
