@@ -13,10 +13,10 @@
         "rule": "cream-palette",
         "value": "*",
         "files": [
-          "index.html"
+          "src/shared/styles/tokens.css"
         ],
-        "createdAt": "2026-12-12T12:27:06.994Z",
-        "reason": "Papel quente é o material do tema Dose (organizador de comprimidos à luz da manhã), escolhido deliberadamente"
+        "createdAt": "2026-12-12T12:48:25.261Z",
+        "reason": "Papel quente \u00e9 o material do tema Dose, escolhido deliberadamente; tokens migrados do index.html antigo"
       }
     ]
   }

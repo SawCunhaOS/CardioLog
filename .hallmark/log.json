@@ -1,0 +1,11 @@
+[
+ {
+  "scope": "app",
+  "shape": "app screen",
+  "theme": "dose",
+  "signature": "organizador do dia em tres compartimentos de turno",
+  "prompt": "CardioLog app de pressao arterial",
+  "date": "2026-12-12",
+  "mode": "build"
+ }
+]
