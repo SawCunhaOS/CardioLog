@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { SCHEMES } from './clinical';
-import { DEFAULT_FILTERS, cleanRecord, filterReadings } from './readings';
+import { DEFAULT_FILTERS, cleanRecord, filterReadings, uid } from './readings';
 
 const ref = new Date('2026-12-12T10:00:00');
 const r = (dt: string, sys: number, extra = {}) => cleanRecord({ dt, sys, dia: 80, ...extra });
@@ -102,5 +102,12 @@ describe('perfil ampliado', async () => {
     expect(bad.heightCm).toBeUndefined();
     expect(bad.diabetesMode).toBeUndefined();
     expect(bad.elderlyCare).toBeUndefined();
+  });
+});
+
+describe('uid', () => {
+  it('não repete ao gerar muitos no mesmo milissegundo (backup, importação)', () => {
+    const ids = Array.from({ length: 100_000 }, uid);
+    expect(new Set(ids).size).toBe(ids.length);
   });
 });

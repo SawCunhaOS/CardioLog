@@ -29,7 +29,8 @@ export interface Annulled { category: Category; record: Reading | Glucose | Anth
 export interface Filters { periodo: string; turno: string; sentimento: string; faixa: string; busca: string }
 
 export const DEFAULT_FILTERS: Filters = { periodo: '30', turno: '', sentimento: '', faixa: '', busca: '' };
-export const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+/** Time plus 48 random bits: thousands of ids made in the same millisecond (a backup, a long import) never collide. */
+export const uid = () => Date.now().toString(36) + Array.from(crypto.getRandomValues(new Uint8Array(6)), (b) => b.toString(16).padStart(2, '0')).join('');
 
 /** Untrusted input (storage, backups, share links) arrives as unknown and is narrowed here. */
 export type Raw = Record<string, unknown>;
