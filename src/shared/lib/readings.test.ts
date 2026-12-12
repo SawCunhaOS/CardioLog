@@ -93,16 +93,6 @@ describe('batimento irregular', () => {
   });
 });
 
-describe('medicamentos', async () => {
-  const { cleanMeds } = await import('./readings');
-  it('valida nome, dose e horários vindos de backup', () => {
-    const ms = cleanMeds([{ name: ' Losartana ', dose: '50 mg', times: ['20:00', '08:00', '25:00', 'x'] }, { name: '' }, 'lixo']);
-    expect(ms).toHaveLength(1);
-    expect(ms[0]).toMatchObject({ name: 'Losartana', dose: '50 mg', times: ['08:00', '20:00'] });
-    expect(cleanMeds(null)).toEqual([]);
-  });
-});
-
 describe('perfil ampliado', async () => {
   const { cleanProfile } = await import('./readings');
   it('aceita altura, modo de glicose e estado do idoso válidos e descarta o resto', () => {

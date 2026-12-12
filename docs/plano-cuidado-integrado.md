@@ -122,15 +122,17 @@ escolher com o médico. O app não deduz a categoria.
 - Backup leva `glucose` e `anthro`. PDF, CSV e link ficam para a F8 (relatório unificado).
 - Exclusão simples, com confirmação, até a F7 trocar por anulação.
 
-### F5. Medicamentos completos 🟠
+### F5. Medicamentos completos ✅
 
-- `Med` ganha `strength`, `form`, `freq: 'daily' | 'weekdays' | 'term' | 'sos'`, `days?` (seg–dom),
-  `startDate?`/`endDate?`, `instructions[]` (tags), `purpose?` e `active`. Os cadastros da Fase 5 migram com `freq: 'daily'`.
-- Nome com `<datalist>` dos que a pessoa já cadastrou (conflito 7).
-- `.ics`: `BYDAY` para dias da semana, `UNTIL` para tempo determinado, nada para SOS.
-- Atalho "Abrir no Google Agenda" por horário (link `calendar.google.com/calendar/render?action=TEMPLATE`, sem OAuth),
-  título genérico por padrão.
-- Edição do medicamento: hoje só dá para remover e cadastrar de novo.
+- `src/shared/lib/meds.ts` (puro, testado): `Med` com concentração, forma, quanto tomar, frequência
+  (`daily` | `weekdays` | `sos`), dias da semana, início e fim opcionais, instruções, finalidade e `active`.
+  "Tempo determinado" é a data final opcional, que vale para qualquer frequência: não precisou de um quarto tipo.
+  Os cadastros da primeira versão são lidos como uso diário ativo.
+- `dosesOn(med, dia)` decide as doses do dia e é usada pelas notificações, pelo `.ics` e pela F6.
+- Edição no próprio painel; nomes sugeridos só a partir dos já cadastrados (`<datalist>`), sem lista embutida.
+- `.ics`: `FREQ=WEEKLY;BYDAY=...` para dias da semana, `UNTIL` para a data final; pausados e "se necessário" ficam fora.
+- Links do Google Agenda (modelo de evento, sem login nem API), um por horário, com o mesmo título genérico por padrão.
+- PDFs: medicamento, horários e como tomar.
 
 ### F6. Adesão: "Doses de hoje" 🟠
 

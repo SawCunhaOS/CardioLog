@@ -1,3 +1,4 @@
+import { medLabel, medSchedule } from '@/features/meds/lib/schedule';
 import { ageOf, classifyBPM, classifyPA, fcMax, localISO, schemeFor, targetZone, turnoOf } from '@/shared/lib/clinical';
 import { Chart, chartConfig, type ChartKind } from '@/shared/lib/chart';
 import { ageText, schemeText, type I18n } from '@/shared/i18n';
@@ -83,7 +84,7 @@ export async function pdfBlob(p: Profile, rs: Reading[], period: string, i18n: I
 
   if (p.meds?.length) {
     heading(t.meds.report);
-    table([t.meds.name, t.meds.dose, t.meds.times], p.meds.map((m) => [m.name, m.dose || '–', m.times.map(f.time).join(', ') || '–']));
+    table([t.meds.name, t.meds.times, t.meds.instructions], p.meds.map((m) => [medLabel(m), medSchedule(m, i18n), m.instructions.map((k) => t.meds.instr[k]).join(', ') || '–']));
   }
   heading(R.averages);
   table([R.sys, R.dia, t.history.cols.bpm, R.map, R.minMaxSys, R.minMaxDia, R.clsAvg],

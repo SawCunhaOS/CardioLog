@@ -4,7 +4,8 @@ import { TURNO_KEYS, localISO } from '@/shared/lib/clinical';
 import { mrpaReport } from '@/shared/lib/mrpa';
 import { useI18n } from '@/shared/i18n';
 import { download } from '@/features/exports/lib/files';
-import { icsText, type IcsEvent } from './lib/ics';
+import { googleLink, icsText, type IcsEvent } from './lib/ics';
+import { medLabel } from '@/features/meds/lib/schedule';
 
 /**
  * Measuring and medicine times as a calendar file, so the phone rings with the app closed.
@@ -12,24 +13,32 @@ import { icsText, type IcsEvent } from './lib/ics';
  */
 export function CalendarExport() {
   const { profile, state, now } = useStore();
-  const { t } = useI18n(), C = t.calendar;
+  const { t, f } = useI18n(), C = t.calendar;
   const [names, setNames] = useState(false);
   const [done, setDone] = useState(false);
 
-  function build() {
+  function events(): IcsEvent[] {
     const start = localISO(now).slice(0, 10), id = profile.id, checklist = t.measure.guide.join('\n');
     const rep = profile.mrpa ? mrpaReport(profile.records, profile.mrpa, now) : null;
     const mrpa = rep && !rep.finished ? rep : null;
     const from = mrpa ? Math.max(mrpa.today - 1, 0) : 0, left = mrpa ? mrpa.plan.days - from : 0;
-    const events: IcsEvent[] = TURNO_KEYS.filter((k) => !mrpa || k !== 'tarde').map((k) => ({
+    const evs: IcsEvent[] = TURNO_KEYS.filter((k) => !mrpa || k !== 'tarde').map((k) => ({
       uid: `${id}-${k}@cuidadotododia`, time: state.reminders[k], start: mrpa ? mrpa.days[from].date : start, count: mrpa ? left : undefined,
       title: mrpa ? C.mrpa(t.turnos[k]) : C.measure(t.turnos[k]), description: checklist,
     }));
-    for (const m of profile.meds ?? []) for (const time of m.times) {
-      events.push({ uid: `${id}-${m.id}-${time.replace(':', '')}@cuidadotododia`, time, start,
-        title: names ? C.med(m.dose ? `${m.name}, ${m.dose}` : m.name) : C.medGeneric, description: C.medBody });
+    for (const m of profile.meds ?? []) {
+      const from = m.start && m.start > start ? m.start : start;
+      if (!m.active || m.freq === 'sos' || (m.end && m.end < from)) continue;
+      for (const time of m.times) {
+        evs.push({ uid: `${id}-${m.id}-${time.replace(':', '')}@cuidadotododia`, time, start: from,
+          byDay: m.freq === 'weekdays' ? m.days : undefined, until: m.end,
+          title: names ? C.med(medLabel(m)) : C.medGeneric, description: C.medBody });
+      }
     }
-    download(`cuidado-todo-dia-agenda-${start}.ics`, new Blob([icsText(events)], { type: 'text/calendar;charset=utf-8' }));
+    return evs;
+  }
+  function build() {
+    download(`cuidado-todo-dia-agenda-${localISO(now).slice(0, 10)}.ics`, new Blob([icsText(events())], { type: 'text/calendar;charset=utf-8' }));
     setDone(true);
   }
 
@@ -43,6 +52,15 @@ export function CalendarExport() {
       )}
       <div><button className="btn" type="button" onClick={build}>{C.download}</button></div>
       <p className="help" aria-live="polite">{done ? C.done : ''}</p>
+      <details>
+        <summary className="small">{C.google}</summary>
+        <p className="small muted">{C.googleHint}</p>
+        <ul className="small">
+          {events().map((e) => (
+            <li key={e.uid}><a href={googleLink(e)} target="_blank" rel="noopener noreferrer">{e.title} · {f.time(e.time)}</a></li>
+          ))}
+        </ul>
+      </details>
     </section>
   );
 }

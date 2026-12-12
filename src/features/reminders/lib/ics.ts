@@ -1,5 +1,25 @@
 /** One daily reminder; `time` is 'HH:MM' in the person's own clock. */
-export interface IcsEvent { uid: string; title: string; description: string; time: string; start: string; count?: number }
+/** `byDay`: weekdays (0 = Sunday) for a weekly event; `until`: last date, inclusive; `count`: number of days. */
+export interface IcsEvent { uid: string; title: string; description: string; time: string; start: string; count?: number; byDay?: number[]; until?: string }
+
+const DAY = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
+/** RFC 5545 §3.3.10; UNTIL is floating like DTSTART. */
+export function rrule(e: IcsEvent): string {
+  return 'RRULE:' + [e.byDay?.length ? `FREQ=WEEKLY;BYDAY=${e.byDay.map((d) => DAY[d]).join(',')}` : 'FREQ=DAILY',
+    e.until && `UNTIL=${e.until.replace(/-/g, '')}T235959`, e.count && `COUNT=${e.count}`].filter(Boolean).join(';');
+}
+const localStamp = (date: string, time: string) => `${date.replace(/-/g, '')}T${time.replace(':', '')}00`;
+
+/** One event as a Google Calendar template link (no sign-in, no API): opens the event filled in, for the person to save. */
+export function googleLink(e: IcsEvent): string {
+  const end = new Date(`${e.start}T${e.time}:00`); end.setMinutes(end.getMinutes() + 10);
+  const p = (n: number) => String(n).padStart(2, '0');
+  const q = new URLSearchParams({
+    action: 'TEMPLATE', text: e.title, details: e.description, recur: rrule(e),
+    dates: `${localStamp(e.start, e.time)}/${end.getFullYear()}${p(end.getMonth() + 1)}${p(end.getDate())}T${p(end.getHours())}${p(end.getMinutes())}00`,
+  });
+  return `https://calendar.google.com/calendar/render?${q.toString()}`;
+}
 
 const esc = (s: string) => s.replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/([,;])/g, '\\$1');
 
@@ -25,8 +45,7 @@ export function icsText(events: IcsEvent[], now = new Date()): string {
   const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Cuidado Todo Dia//PT-BR', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
   for (const e of events) {
     lines.push('BEGIN:VEVENT', `UID:${e.uid}`, `DTSTAMP:${stamp}`,
-      `DTSTART:${e.start.replace(/-/g, '')}T${e.time.replace(':', '')}00`, 'DURATION:PT10M',
-      `RRULE:FREQ=DAILY${e.count ? `;COUNT=${e.count}` : ''}`,
+      `DTSTART:${localStamp(e.start, e.time)}`, 'DURATION:PT10M', rrule(e),
       `SUMMARY:${esc(e.title)}`, `DESCRIPTION:${esc(e.description)}`, 'TRANSP:TRANSPARENT',
       'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${esc(e.title)}`, 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT');
   }

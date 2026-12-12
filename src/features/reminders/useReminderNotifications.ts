@@ -1,3 +1,4 @@
+import { dosesOn } from '@/shared/lib/meds';
 import { useEffect, useRef } from 'react';
 import { useStore } from '@/app/store';
 import { localISO, turnDay, turnoOf } from '@/shared/lib/clinical';
@@ -21,11 +22,11 @@ export function useReminderNotifications() {
     }
     const hhmm = nowISO.slice(11, 16), mins = (x: string) => +x.slice(0, 2) * 60 + +x.slice(3, 5);
     for (const m of profile.meds ?? []) {
-      for (const time of m.times) {
+      for (const time of dosesOn(m, nowISO.slice(0, 10))) {
         const key = nowISO.slice(0, 10) + m.id + time, late = mins(hhmm) - mins(time);
         if (late >= 0 && late <= 30 && !notified.current.has(key)) {
           notified.current.add(key);
-          new Notification('Cuidado Todo Dia', { body: t.meds.notification(m.name, m.dose), icon: './icon.svg', tag: key });
+          new Notification('Cuidado Todo Dia', { body: t.meds.notification(m.name, [m.strength, m.dose].filter(Boolean).join(', ')), icon: './icon.svg', tag: key });
         }
       }
     }

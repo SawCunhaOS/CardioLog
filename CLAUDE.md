@@ -25,7 +25,7 @@ Respostas em português (pt-BR).
 - **Nome:** Cuidado Todo Dia (slogan "Meu cuidado, minha vida"), antes CardioLog. As chaves do `localStorage` continuam `cardiolog:*` de propósito: trocá-las apaga os dados de quem já usa.
 - **Períodos longos (até 10 anos):** gráficos com médias semanais/mensais (`chartUnit`, `bucketAverages`), PDF em lotes com progresso e cancelamento, tabela do Histórico paginada. Teste de desempenho em `exports.perf.test.ts`.
 - **MRPA** (`src/shared/lib/mrpa.ts`, Diretriz de Medidas da PA 2023, Parte 4): `Profile.mrpa = { start, days }`, dia 0 fora; manhã 05h–11h59 e noite 17h–04h59; mínimo 14/15/18 válidas; exclui discrepantes. O relatório cita a referência ≥ 130/80 e a ressalva do médico assistente, sem conclusão. Escondido abaixo de 13 anos.
-- **Medicamentos** (`Profile.meds`): texto copiado da receita; sem banco de remédios nem sugestão de dose. Vão no backup e nos PDFs, **não** no link compartilhado.
+- **Medicamentos** (`Profile.meds`, `shared/lib/meds.ts`): texto copiado da receita; sem banco de remédios nem sugestão de dose. `dosesOn` decide as doses do dia (notificação, agenda, adesão). Vão no backup e nos PDFs, **não** no link compartilhado.
 - **Agenda** (`features/reminders/lib/ics.ts`): `.ics` com horário flutuante e UID estável; o nome do remédio só vai se a pessoa marcar.
 - **Glicemia** (`shared/lib/glucose.ts`, SBD Ed. 2026): hipoglicemia em qualquer perfil; sem diagnóstico, só o jejum tem referência (os cortes 140/200 de 2 h são do TTGO, nunca de refeição); em tratamento, metas da Tabela 1 por grupo. Nunca escreva conduta ("regra dos 15").
 - **Peso e IMC** (`shared/lib/anthro.ts`, SISVAN/MS): adulto 20–59, idoso ≥ 60 (≤ 22 / > 22 e < 27 / ≥ 27), sem classificação abaixo de 20 anos.

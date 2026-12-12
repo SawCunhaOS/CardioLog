@@ -1,3 +1,4 @@
+import { medLabel, medSchedule } from '@/features/meds/lib/schedule';
 import { MRPA, ageOf, localISO } from '@/shared/lib/clinical';
 import { ageText, type I18n } from '@/shared/i18n';
 import type { MrpaReport } from '@/shared/lib/mrpa';
@@ -8,7 +9,8 @@ import { PDF_RGB, pdfWriter } from '@/features/exports/lib/pdf';
  * Report in the layout the guideline asks of an MRPA: protocol, quality, total / morning / evening and daily means.
  * It states the guideline's reference but draws no conclusion; that belongs to the doctor.
  */
-export async function mrpaPdfBlob(p: Profile, rep: MrpaReport, { t, f }: I18n): Promise<Blob> {
+export async function mrpaPdfBlob(p: Profile, rep: MrpaReport, i18n: I18n): Promise<Blob> {
+  const { t, f } = i18n;
   const P = t.mrpa.pdf, w = await pdfWriter(), { text, table, heading, room } = w;
   const age = ageOf(p.birth), pa = (m: Measure | null) => (m ? `${m.sys}/${m.dia}` : '–');
   const first = rep.days[0].date, last = rep.days[rep.days.length - 1].date;
@@ -23,7 +25,7 @@ export async function mrpaPdfBlob(p: Profile, rep: MrpaReport, { t, f }: I18n): 
   w.y += 2;
 
   heading(t.meds.report);
-  if (p.meds?.length) table([t.meds.name, t.meds.dose, t.meds.times], p.meds.map((m) => [m.name, m.dose || '–', m.times.map(f.time).join(', ') || '–']));
+  if (p.meds?.length) table([t.meds.name, t.meds.times, t.meds.instructions], p.meds.map((m) => [medLabel(m), medSchedule(m, i18n), m.instructions.map((k) => t.meds.instr[k]).join(', ') || '–']));
   else text(t.meds.reportNone, 9.5);
   heading(P.averages);
   table([P.total, t.mrpa.period.manha, t.mrpa.period.noite], [[pa(rep.total), pa(rep.manha), pa(rep.noite)]]);

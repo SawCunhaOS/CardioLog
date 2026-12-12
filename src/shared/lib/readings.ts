@@ -1,3 +1,4 @@
+import { cleanMeds, type Med } from './meds';
 import { cleanGlucose, type Glucose } from './glucose';
 import { cleanAnthro, type Anthro } from './anthro';
 import { ARMS, FEELINGS, MEDS, POSITIONS, TURNO_KEYS, classifyPA, localISO, turnoOf, type Feeling, type Scheme } from './clinical';
@@ -17,8 +18,6 @@ export interface Reading extends Measure {
 export type DiabetesMode = 'monitoring' | 'treatment';
 export type ElderlyCare = 'healthy' | 'compromised' | 'veryCompromised';
 
-/** A medicine as the person copied it from the prescription; the app never suggests doses or changes. */
-export interface Med { id: string; name: string; dose: string; times: string[] }
 /** `mrpa`: an MRPA record in progress or done (day 0 and its length); see mrpa.ts. `meds`: medicines and dose times. */
 export interface Profile { id: string; name: string; birth: string; records: Reading[]; mrpa?: { start: string; days: 4 | 5 | 6 }; meds?: Med[];
   heightCm?: number; diabetesMode?: DiabetesMode; elderlyCare?: ElderlyCare;
@@ -89,15 +88,6 @@ export function cleanRecord(r: Raw & { dt: string }): Reading {
 function list<K extends 'glucose' | 'anthro', T extends { dt: string }>(key: K, x: unknown, clean: (v: unknown) => T | null) {
   const items = (Array.isArray(x) ? x.map(clean).filter((v): v is T => !!v) : []).sort((a, b) => a.dt.localeCompare(b.dt));
   return items.length ? ({ [key]: items } as Record<K, T[]>) : {};
-}
-
-/** Medicines from untrusted data: a name is required, at most 20, 4 times each in 'HH:MM'. */
-export function cleanMeds(x: unknown): Med[] {
-  if (!Array.isArray(x)) return [];
-  return x.filter(isObject).map((m) => ({
-    id: text(m.id) || uid(), name: text(m.name).trim().slice(0, 60), dose: text(m.dose).trim().slice(0, 30),
-    times: (Array.isArray(m.times) ? m.times.map(text) : []).filter((t) => /^([01]\d|2[0-3]):[0-5]\d$/.test(t)).slice(0, 4).sort(),
-  })).filter((m) => m.name).slice(0, 20);
 }
 
 /** A profile from untrusted data, or null; invalid readings are dropped. */

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fold, icsText } from './ics';
+import { fold, googleLink, icsText, rrule } from './ics';
 
 describe('calendário .ics (RFC 5545)', () => {
   const ics = icsText([{ uid: 'p-manha@cuidadotododia', title: 'Medir a pressão; manhã', description: 'Sente-se 5 min,\nbraço apoiado', time: '08:00', start: '2026-12-12', count: 6 }], new Date('2026-12-12T10:00:00Z'));
@@ -22,5 +22,20 @@ describe('calendário .ics (RFC 5545)', () => {
     expect(parts.length).toBeGreaterThan(1);
     for (const p of parts) expect(enc.encode(p).length).toBeLessThanOrEqual(75);
     expect(parts.join('')).toBe(long);
+  });
+});
+
+describe('recorrência e Google Agenda', () => {
+  const base = { uid: 'u', title: 'Hora do remédio', description: 'x', time: '08:00', start: '2026-12-14' };
+  it('dias da semana e data final', () => {
+    expect(rrule(base)).toBe('RRULE:FREQ=DAILY');
+    expect(rrule({ ...base, byDay: [1, 3, 5], until: '2026-12-31' })).toBe('RRULE:FREQ=WEEKLY;BYDAY=MO,WE,FR;UNTIL=20261231T235959');
+  });
+  it('link de modelo do Google Agenda com datas locais e recorrência', () => {
+    const u = new URL(googleLink({ ...base, time: '23:55' }));
+    expect(u.host).toBe('calendar.google.com');
+    expect(u.searchParams.get('dates')).toBe('20261214T235500/20261215T000500');
+    expect(u.searchParams.get('recur')).toBe('RRULE:FREQ=DAILY');
+    expect(u.searchParams.get('text')).toBe('Hora do remédio');
   });
 });

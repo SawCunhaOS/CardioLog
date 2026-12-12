@@ -11,6 +11,8 @@ export interface Format {
   monthYear: (iso: string) => string;
   time: (hhmm: string) => string;
   longDay: (d: Date) => string;
+  /** short weekday name, 0 = Sunday */
+  weekday: (d: number) => string;
   number: (n: number) => string;
   /** typed date in this locale's order (DD/MM/AAAA or MM/DD/YYYY) to 'YYYY-MM-DD', or '' if not a real date */
   parseDate: (text: string) => string;
@@ -31,6 +33,7 @@ export function makeFormat(locale: string): Format {
   const time = new Intl.DateTimeFormat(locale, { hour: h12 ? 'numeric' : '2-digit', minute: '2-digit' });
   const longDay = new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' });
   const number = new Intl.NumberFormat(locale);
+  const weekday = new Intl.DateTimeFormat(locale, { weekday: 'short' });
   const order = date.formatToParts(new Date(2000, 0, 2)).map((p) => p.type).filter((t) => t === 'day' || t === 'month' || t === 'year');
   const pad = (n: number) => String(n).padStart(2, '0');
 
@@ -65,6 +68,7 @@ export function makeFormat(locale: string): Format {
     monthYear: (iso) => monthYear.format(asDate(iso)),
     time: (hhmm) => time.format(new Date(`2000-01-01T${hhmm}`)),
     longDay: (d) => longDay.format(d),
+    weekday: (d) => weekday.format(new Date(2026, 10, 1 + d)), // 1 Nov 2026 is a Sunday
     number: (n) => number.format(n),
     parseDate, parseTime, h12: !!h12,
   };
