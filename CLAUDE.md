@@ -20,6 +20,10 @@ Respostas em português (pt-BR).
 - **Idiomas:** `src/shared/i18n`, dicionários tipados em `messages/` (pt-BR é a fonte do tipo `Messages`; en e es precisam ter as mesmas chaves). Datas e horas sempre via `fmt` (`Intl`), nunca montadas à mão. Código fora do React recebe `{ t, f }` por parâmetro.
 - **Dados em `localStorage`**, por perfil, com chaves neutras de idioma (`left`, `sitting`, `calm`...). Valores em português da primeira versão são convertidos na leitura (`LEGACY` em `readings.ts`). Entrada não confiável (backup, link) é `unknown` e passa por `cleanProfile`.
 - **Regras clínicas** em `src/shared/lib/clinical.ts`, só com chaves e números; os textos ficam nos dicionários. A idade (data de nascimento) escolhe o esquema; sem data, Adulto 18–64 (SBC 2025) com banner. O esquema alimenta badges, linhas do gráfico, filtro "Faixa de Pressão" e o PDF.
+- **Série de medições:** "Registrar medição" guia a técnica (SBC 2025, Fig. 3.1) e oferece 1 ou 3 medições. Em `Reading.series`, `sys`/`dia`/`bpm` são a **média das duas últimas** (Quadro 3.1), recalculada em `cleanRecord`; diferença > 10 mmHg pede uma medida a mais.
+- **Classificação:** usa as faixas de consultório como referência; a nota `ref.homeNote` lembra o limiar domiciliar da SBC (≥ 130/80). Nunca escreva texto de diagnóstico ou de conduta (ver `docs/plano-melhorias-clinicas.md`, regras transversais).
+- **Nome:** Cuidado Todo Dia (slogan "Meu cuidado, minha vida"), antes CardioLog. As chaves do `localStorage` continuam `cardiolog:*` de propósito: trocá-las apaga os dados de quem já usa.
+- **Períodos longos (até 10 anos):** gráficos com médias semanais/mensais (`chartUnit`, `bucketAverages`), PDF em lotes com progresso e cancelamento, tabela do Histórico paginada. Teste de desempenho em `exports.perf.test.ts`.
 - **FC máxima** = 220 − idade; zona alvo (50–85%) só acima de 13 anos.
 - **Turnos:** Manhã 05h–11h59, Tarde 12h–17h59, Noite 18h–04h59. A Noite atravessa a meia-noite (`turnDay`).
 - **Exportações** partem do mesmo conjunto filtrado: PDF, CSV (UTF-8 com BOM), WhatsApp, link somente leitura; backup JSON é o perfil inteiro.

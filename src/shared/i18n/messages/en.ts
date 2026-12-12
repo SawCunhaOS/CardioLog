@@ -106,6 +106,7 @@ export const en: Messages = {
     done: (t) => `Done ${t}`, pending: 'Pending', scheduled: (t) => `Due ${t}`,
   },
   ref: {
+    homeNote: 'Classifications use the SBC 2025 in-office ranges as a reference. For readings taken at home, the SBC considers blood pressure high from 130/80 mmHg. Your doctor is the one who interprets the results.',
     titleAge: 'Reference for this age', titleAdult: 'Adult reference',
     defaultNote: 'Birth date not set; using Adult 18 to 64 (SBC 2025).',
     defaultSuffix: ', default', ageBand: 'Age group', expected: 'Expected pressure or target', restingBpm: 'Resting heart rate',

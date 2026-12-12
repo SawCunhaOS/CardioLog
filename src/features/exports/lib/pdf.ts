@@ -68,7 +68,7 @@ export async function pdfBlob(p: Profile, rs: Reading[], period: string, i18n: I
   const ref = [`${R.band}: ${st.name}${age ? '' : R.defaultBand}`, `${t.ref.expected}: ${st.expected}`, `${t.ref.restingBpm}: ${sc.bpm[0]}–${sc.bpm[1]} BPM`];
   if (age && age.years >= 1) ref.push(`${t.ref.maxHr}: ${fcMax(age)} BPM`);
   if (age && age.years >= 13) ref.push(`${t.ref.zone}: ${targetZone(age).join('–')} BPM`);
-  text(ref.concat(st.notes).join('\n'), 9.5);
+  text(ref.concat(st.notes, !age || age.years >= 18 ? [t.ref.homeNote] : []).join('\n'), 9.5);
   y += 2;
 
   heading(R.averages);

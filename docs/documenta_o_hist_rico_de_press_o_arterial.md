@@ -1,4 +1,6 @@
-# Histórico de Pressão Arterial (GitHub Pages)
+# Cuidado Todo Dia: histórico de pressão arterial (GitHub Pages)
+
+> *Meu cuidado, minha vida.* (antes chamado CardioLog)
 
 Aplicação web **100% estática**, gratuita, responsiva e focada em privacidade para acompanhamento diário de pressão arterial, frequência cardíaca e bem-estar emocional — agora com **mapeamento automático por idade** a partir da data de nascimento. Projetada em arquivo único (`index.html`) para rodar diretamente no **GitHub Pages**, sem necessidade de servidor backend ou cadastro.
 
@@ -40,6 +42,14 @@ O sistema utiliza a data de nascimento do perfil ativo para classificar automati
 | **Idoso (≥ 80 anos)** | Meta: `< 140 / 90` | Diagnóstico de HAS `≥ 140 / 90`. Meta individualizada, com alerta para evitar PAS `< 120–130` caso haja tontura ou risco de queda. | 60–100 BPM |
 
 *(Caso a data de nascimento não seja informada, o aplicativo utiliza o padrão **Adulto 18–64 anos — SBC 2025** como referência e exibe um banner discreto para preenchimento rápido.)*
+
+---
+
+## 📏 Técnica de Medida e Referência Domiciliar (SBC 2025)
+
+* **Antes de medir (Fig. 3.1):** 30 min sem fumar, comer ou tomar café; 90 min sem exercício; bexiga vazia, sem falar; sentado há 5 min, costas apoiadas, pernas descruzadas, pés no chão; braço sem roupa, apoiado na altura do coração, palma para cima; manguito do tamanho do braço; aparelho automático de braço validado. Na primeira vez, medir os dois braços e usar o de maior valor.
+* **Série (Quadro 3.1):** três medidas com 1 minuto de intervalo, usando a **média das duas últimas**; diferença maior que 10 mmHg pede uma medida adicional. O app também aceita 1 medição para checagens rápidas.
+* **Referência domiciliar (Quadro 3.4):** em casa, a SBC considera a pressão elevada a partir de **130 e/ou 80 mmHg**. As classificações do app usam as faixas de consultório (Quadro 3.2) apenas como referência; a interpretação é do médico. A automedida serve como triagem (seção 3.7.1).
 
 ---
 

@@ -11,7 +11,7 @@ import { useI18n } from '@/shared/i18n';
 
 /** Analysis: filters, averages, charts, per-shift and per-feeling tables, and every reading. */
 export function HistoryPage() {
-  const { readOnly } = useStore();
+  const { readOnly, age } = useStore();
   const { t } = useI18n();
   const { filters, setFilters } = useFilters();
   const rows = useFilteredRows(filters);
@@ -24,6 +24,7 @@ export function HistoryPage() {
         </div>
         <HistoryFilters filters={filters} onChange={setFilters} />
         <StatsRow rows={rows} />
+        {(!age || age.years >= 18) && <p className="help">{t.ref.homeNote}</p>}
         <HistoryCharts rows={rows} />
         <SummaryTables rows={rows} />
       </section>

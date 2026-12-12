@@ -105,6 +105,7 @@ export const ptBR = {
     done: (t: string) => `Feito às ${t}`, pending: 'Pendente', scheduled: (t: string) => `Agendado ${t}`,
   },
   ref: {
+    homeNote: 'As classificações usam as faixas de consultório da SBC 2025 como referência. Para medidas feitas em casa, a SBC considera a pressão elevada a partir de 130/80 mmHg. Quem interpreta os resultados é o seu médico.',
     titleAge: 'Padrão de referência para a idade', titleAdult: 'Padrão de referência para adulto',
     defaultNote: 'Data de nascimento não informada; usando Adulto 18 a 64 anos (SBC 2025).',
     defaultSuffix: ', padrão', ageBand: 'Faixa etária', expected: 'Pressão esperada ou meta', restingBpm: 'Batimentos em repouso',
