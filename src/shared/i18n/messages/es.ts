@@ -147,11 +147,14 @@ export const es: Messages = {
   history: {
     title: 'Historial',
     period: (p) => (p === 'all' ? 'Todo el período' : +p >= 365 ? `Últimos ${+p / 365} ${+p === 365 ? 'año' : 'años'}` : `Últimos ${p} días`),
+    previous: (p: string) => (+p >= 365 ? `${+p / 365} ${+p === 365 ? 'año anterior' : 'años anteriores'}` : `${p} días anteriores`),
     filters: {
       period: 'Período', shift: 'Turno', feeling: 'Sentimiento', band: 'Rango de presión', search: 'Buscar en observaciones',
       all: 'Todos', allBands: 'Todos', clear: 'Limpiar filtros', more: (n) => (n ? `Filtros (${n})` : 'Filtros'), everything: 'Todo',
     },
     stats: {
+      inRef: 'Dentro de la referencia', inRefSub: (n: number) => `de ${n} ${n === 1 ? 'medición' : 'mediciones'}`,
+      delta: (d: string, prev: string) => `${d} mmHg vs. ${prev}`,
       sys: 'Sistólica media', dia: 'Diastólica media', bpm: 'Pulso medio', map: 'PAM media', cls: 'Clasificación media', count: 'Mediciones',
       range: (a, b) => `mín. ${a}, máx. ${b}`, mapSub: 'presión arterial media', clsSub: 'según la media del período', countSub: 'en el filtro actual',
     },
@@ -230,6 +233,7 @@ export const es: Messages = {
     notification: (shift, t) => `Hora de la medición de la ${shift.toLowerCase()} (${t}).`,
   },
   report: {
+    inRef: (pct: number) => `Dentro de la referencia: ${pct}% de las mediciones`,
     byYear: 'Promedios por año', byMonth: 'Promedios por mes', period: 'Período',
     noFullList: 'La lista completa de mediciones no está en este PDF. Está en la hoja CSV.',
     title: 'Cuidado Todo Dia: informe de presión arterial',
@@ -251,6 +255,7 @@ export const es: Messages = {
     arm: 'Brazo', position: 'Posición', med: 'Medicación', feelings: 'Sentimientos', notes: 'Observaciones',
   },
   whatsapp: {
+    inRef: (pct: number) => `Dentro de la referencia: ${pct}% de las mediciones`,
     period: (p, n) => `Período: ${p.toLowerCase()}, ${n} ${n === 1 ? 'medición' : 'mediciones'}`,
     average: (pa, cls) => `Media: ${pa} mmHg (${cls})`,
     bpm: (n) => `Pulso medio: ${n} LPM`, map: (n) => `PAM media: ${n} mmHg`,

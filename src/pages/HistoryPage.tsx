@@ -4,7 +4,7 @@ import { HistoryCharts } from '@/features/history/HistoryCharts';
 import { HistoryFilters } from '@/features/history/HistoryFilters';
 import { StatsRow } from '@/features/history/StatsRow';
 import { SummaryTables } from '@/features/history/SummaryTables';
-import { useFilteredRows, useFilters } from '@/features/history/useFilters';
+import { useFilteredRows, useFilters, usePreviousRows } from '@/features/history/useFilters';
 import { ReadingsTable } from '@/features/readings/ReadingsTable';
 import { DEFAULT_FILTERS } from '@/shared/lib/readings';
 import { useI18n } from '@/shared/i18n';
@@ -15,6 +15,7 @@ export function HistoryPage() {
   const { t } = useI18n();
   const { filters, setFilters } = useFilters();
   const rows = useFilteredRows(filters);
+  const previous = usePreviousRows(filters);
   return (
     <>
       <section aria-labelledby="pageTitle">
@@ -23,7 +24,7 @@ export function HistoryPage() {
           <p>{t.history.period(filters.periodo)}</p>
         </div>
         <HistoryFilters filters={filters} onChange={setFilters} />
-        <StatsRow rows={rows} />
+        <StatsRow rows={rows} previous={previous} periodo={filters.periodo} />
         {(!age || age.years >= 18) && <p className="help">{t.ref.homeNote}</p>}
         <HistoryCharts rows={rows} />
         <SummaryTables rows={rows} />

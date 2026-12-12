@@ -147,11 +147,14 @@ export const en: Messages = {
   history: {
     title: 'History',
     period: (p) => (p === 'all' ? 'All time' : +p >= 365 ? `Last ${+p / 365} ${+p === 365 ? 'year' : 'years'}` : `Last ${p} days`),
+    previous: (p: string) => (+p >= 365 ? `previous ${+p / 365} ${+p === 365 ? 'year' : 'years'}` : `previous ${p} days`),
     filters: {
       period: 'Period', shift: 'Time of day', feeling: 'Feeling', band: 'Pressure range', search: 'Search notes',
       all: 'All', allBands: 'All', clear: 'Clear filters', more: (n) => (n ? `Filters (${n})` : 'Filters'), everything: 'All time',
     },
     stats: {
+      inRef: 'Within reference', inRefSub: (n: number) => `of ${n} ${n === 1 ? 'reading' : 'readings'}`,
+      delta: (d: string, prev: string) => `${d} mmHg vs. ${prev}`,
       sys: 'Average systolic', dia: 'Average diastolic', bpm: 'Average heart rate', map: 'Average MAP', cls: 'Average classification', count: 'Readings',
       range: (a, b) => `min. ${a}, max. ${b}`, mapSub: 'mean arterial pressure', clsSub: 'from the period average', countSub: 'in the current filter',
     },
@@ -230,6 +233,7 @@ export const en: Messages = {
     notification: (shift, t) => `Time for your ${shift.toLowerCase()} reading (${t}).`,
   },
   report: {
+    inRef: (pct: number) => `Within reference: ${pct}% of readings`,
     byYear: 'Averages by year', byMonth: 'Averages by month', period: 'Period',
     noFullList: 'The full list of readings is not in this PDF. It is in the CSV spreadsheet.',
     title: 'Cuidado Todo Dia: blood pressure report',
@@ -251,6 +255,7 @@ export const en: Messages = {
     arm: 'Arm', position: 'Position', med: 'Medication', feelings: 'Feelings', notes: 'Notes',
   },
   whatsapp: {
+    inRef: (pct: number) => `Within reference: ${pct}% of readings`,
     period: (p, n) => `Period: ${p.toLowerCase()}, ${n} ${n === 1 ? 'reading' : 'readings'}`,
     average: (pa, cls) => `Average: ${pa} mmHg (${cls})`,
     bpm: (n) => `Average heart rate: ${n} BPM`, map: (n) => `Average MAP: ${n} mmHg`,

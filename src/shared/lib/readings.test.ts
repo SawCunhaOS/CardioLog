@@ -67,3 +67,20 @@ describe('médias por período (gráficos e PDF longos)', async () => {
     expect(chartUnit([r('2016-01-01T08:00', 120), r('2026-12-01T08:00', 120)])).toBe('month');
   });
 });
+
+describe('dentro da referência e período anterior', async () => {
+  const { inReferenceShare, previousWindow } = await import('./readings');
+  it('percentual de medições na faixa de severidade 0', () => {
+    expect(inReferenceShare([], SCHEMES.adulto)).toBeNull();
+    const ok = (dt: string, sys: number) => r(dt, sys, { dia: 70 });
+    expect(inReferenceShare([ok('2026-12-01T08:00', 110)], SCHEMES.adulto)).toBe(100);
+    expect(inReferenceShare([ok('2026-12-01T08:00', 110), ok('2026-12-01T20:00', 150), ok('2026-12-02T08:00', 125)], SCHEMES.adulto)).toBe(33);
+  });
+  it('janela anterior do mesmo tamanho, sem sobrepor a atual', () => {
+    const recs = [r('2026-12-12T08:00', 120), r('2026-12-06T08:00', 121), r('2026-12-05T20:00', 122), r('2026-11-29T08:00', 123), r('2026-11-28T08:00', 124)];
+    const f = { ...DEFAULT_FILTERS, periodo: '7' };
+    expect(filterReadings(recs, f, SCHEMES.adulto, ref).map((x) => x.sys)).toEqual([121, 120]);
+    expect(previousWindow(recs, f, SCHEMES.adulto, ref)!.map((x) => x.sys)).toEqual([123, 122]);
+    expect(previousWindow(recs, { ...f, periodo: 'all' }, SCHEMES.adulto, ref)).toBeNull();
+  });
+});

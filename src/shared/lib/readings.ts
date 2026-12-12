@@ -82,12 +82,16 @@ export function cleanProfile(p: unknown, fallbackName = 'Perfil'): Profile | nul
   };
 }
 
+/** First moment of the last `periodo` days (today included), or null for the whole history. */
+function periodStart(periodo: string, now: Date): string | null {
+  if (periodo === 'all') return null;
+  const d = new Date(now); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - (+periodo - 1));
+  return localISO(d);
+}
+
 export function filterReadings(records: Reading[], f: Filters, sc: Scheme, now = new Date()): Reading[] {
   const text = f.busca.trim().toLowerCase();
-  let min: string | null = null;
-  if (f.periodo !== 'all') {
-    const d = new Date(now); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - (+f.periodo - 1)); min = localISO(d);
-  }
+  const min = periodStart(f.periodo, now);
   return records
     .filter((r) => (!min || r.dt >= min)
       && (!f.turno || turnoOf(r.dt) === f.turno)
@@ -143,6 +147,26 @@ export function chartUnit(rs: Reading[]): 'reading' | 'week' | 'month' {
   if (rs.length < 2) return 'reading';
   const days = (+new Date(rs[rs.length - 1].dt) - +new Date(rs[0].dt)) / 864e5;
   return days > 730 ? 'month' : days > 180 ? 'week' : 'reading';
+}
+
+/**
+ * The same filters over the equally long period just before the current one ("the previous 30 days");
+ * null for the whole history, which has nothing before it.
+ */
+export function previousWindow(records: Reading[], f: Filters, sc: Scheme, now = new Date()): Reading[] | null {
+  const start = periodStart(f.periodo, now);
+  if (!start) return null;
+  const before = new Date(now); before.setDate(before.getDate() - +f.periodo);
+  return filterReadings(records, f, sc, before).filter((r) => r.dt < start);
+}
+
+/**
+ * Share of readings in the scheme's reference band (severity 0), as a whole percentage; null without readings.
+ * Not a treatment target: that is individual and set by the doctor (SBC 2025, chapter 5).
+ */
+export function inReferenceShare(rs: Reading[], sc: Scheme): number | null {
+  if (!rs.length) return null;
+  return Math.round((100 * rs.filter((r) => classifyPA(sc, r.sys, r.dia).sev === 0).length) / rs.length);
 }
 
 export const byTurno = (rs: Reading[]) => TURNO_KEYS.map((k) => ({ k, ...stats(rs.filter((r) => turnoOf(r.dt) === k)) }));

@@ -2,7 +2,7 @@ import { ageOf, classifyBPM, classifyPA, fcMax, localISO, schemeFor, targetZone,
 import { Chart, chartConfig, type ChartKind } from '@/shared/lib/chart';
 import { ageText, schemeText, type I18n } from '@/shared/i18n';
 import { detailLabels } from '@/shared/i18n/labels';
-import { bucketAverages, byFeeling, byTurno, chartUnit, dash, seriesText, stats, type Profile, type Reading } from '@/shared/lib/readings';
+import { bucketAverages, inReferenceShare, byFeeling, byTurno, chartUnit, dash, seriesText, stats, type Profile, type Reading } from '@/shared/lib/readings';
 
 /* ponytail: colours are fixed RGB for print (jsPDF can't read CSS tokens) */
 type RGB = [number, number, number];
@@ -74,6 +74,8 @@ export async function pdfBlob(p: Profile, rs: Reading[], period: string, i18n: I
   heading(R.averages);
   table([R.sys, R.dia, t.history.cols.bpm, R.map, R.minMaxSys, R.minMaxDia, R.clsAvg],
     [[s.sys!, s.dia!, dash(s.bpm), s.pam!, `${s.sysMin} / ${s.sysMax}`, `${s.diaMin} / ${s.diaMax}`, t.classes[classifyPA(sc, s.sys!, s.dia!).key]]]);
+  const share = !age || age.years >= 13 ? inReferenceShare(rs, sc) : null;
+  if (share != null) text(R.inRef(share), 9.5);
   heading(t.history.byShift);
   const cols = t.history.cols;
   table([cols.shift, cols.pa, cols.bpm, cols.count], byTurno(rs).map((x) => [t.turnos[x.k], x.n ? `${x.sys}/${x.dia}` : '–', dash(x.bpm), x.n]));
