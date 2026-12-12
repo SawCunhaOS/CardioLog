@@ -172,7 +172,7 @@ export const es: Messages = {
     },
     idoso80: {
       name: 'Adulto mayor (80 años o más)', expected: 'Meta por debajo de 140/90 mmHg, individualizada',
-      notes: ['La hipertensión se diagnostica desde 140 / 90.', 'Evita una sistólica por debajo de 120–130 si hay mareo o riesgo de caídas.'],
+      notes: ['La hipertensión se diagnostica desde 140 / 90.', 'La SBC 2025 cita cautela con sistólica por debajo de 120–130 en quien tiene mareo o riesgo de caídas; la meta la define el médico.'],
     },
   },
   classes: {

@@ -172,7 +172,7 @@ export const en: Messages = {
     },
     idoso80: {
       name: 'Older adult (80 years or more)', expected: 'Target below 140/90 mmHg, individualized',
-      notes: ['Hypertension is diagnosed from 140 / 90.', 'Avoid systolic below 120–130 if there is dizziness or a risk of falls.'],
+      notes: ['Hypertension is diagnosed from 140 / 90.', 'SBC 2025 advises caution with systolic below 120–130 in people with dizziness or a risk of falls; the target is set by the doctor.'],
     },
   },
   classes: {

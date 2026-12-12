@@ -27,12 +27,22 @@ export async function sha256(s: string): Promise<string> {
   return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
 }
 
-const chainOrder = (a: Signed, b: Signed) => (a.signedAt ?? '').localeCompare(b.signedAt ?? '') || a.id.localeCompare(b.id);
+/**
+ * The chain as stored, followed link by link from GENESIS (not by sorting: entries signed together share
+ * `signedAt`). Stops where a link is missing, so whatever comes after a removed entry is left out.
+ */
+function walk(all: Signed[]): Signed[] {
+  const next = new Map<string, Signed>();
+  for (const r of all) if (r.hash && r.signedAt && r.prevHash && !next.has(r.prevHash)) next.set(r.prevHash, r);
+  const out: Signed[] = [];
+  for (let cur = next.get(GENESIS); cur && out.length < all.length; cur = next.get(cur.hash!)) out.push(cur);
+  return out;
+}
 
 /** Signatures for the unsigned entries, appended after the chain's tail in time order. */
 export async function signPending(cat: Category, all: Signed[], profileId: string, signedAt: string): Promise<Map<string, Signature>> {
   const out = new Map<string, Signature>();
-  let tail = all.filter((r) => r.hash).sort(chainOrder).at(-1)?.hash ?? GENESIS;
+  let tail = walk(all).at(-1)?.hash ?? GENESIS;
   const time = (r: Signed) => { const x = r as Record<string, unknown>; return typeof x.dt === 'string' ? x.dt : typeof x.at === 'string' ? x.at : ''; };
   for (const r of all.filter((x) => !x.hash).sort((a, b) => time(a).localeCompare(time(b)) || a.id.localeCompare(b.id))) {
     const hash = await sha256(payload(cat, r, profileId, { signedAt, prevHash: tail }));
@@ -42,14 +52,12 @@ export async function signPending(cat: Category, all: Signed[], profileId: strin
   return out;
 }
 
-/** Re-checks the whole chain: an entry is valid when its own hash matches and it follows the previous one. */
+/** Re-checks the whole chain: valid when the entry's own hash matches and it is reached from GENESIS. */
 export async function verify(cat: Category, all: Signed[], profileId: string): Promise<Map<string, Check>> {
   const out = new Map<string, Check>();
-  let prev = GENESIS;
-  for (const r of all.filter((x) => x.hash && x.signedAt && x.prevHash).sort(chainOrder)) {
-    const ok = r.prevHash === prev && (await sha256(payload(cat, r, profileId, { signedAt: r.signedAt!, prevHash: r.prevHash }))) === r.hash;
-    out.set(r.id, ok ? 'valid' : 'mismatch');
-    prev = r.hash!;
+  for (const r of all) if (r.hash) out.set(r.id, 'mismatch');
+  for (const r of walk(all)) {
+    if ((await sha256(payload(cat, r, profileId, { signedAt: r.signedAt!, prevHash: r.prevHash! }))) === r.hash) out.set(r.id, 'valid');
   }
   return out;
 }

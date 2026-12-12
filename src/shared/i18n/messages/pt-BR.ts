@@ -171,7 +171,7 @@ export const ptBR = {
     },
     idoso80: {
       name: 'Idoso (80 anos ou mais)', expected: 'Meta abaixo de 140/90 mmHg, individualizada',
-      notes: ['Diagnóstico de hipertensão a partir de 140 / 90.', 'Evite PAS abaixo de 120–130 se houver tontura ou risco de queda.'],
+      notes: ['Diagnóstico de hipertensão a partir de 140 / 90.', 'A SBC 2025 cita cautela com PAS abaixo de 120–130 em quem tem tontura ou risco de queda; a meta é definida pelo médico.'],
     },
   },
   classes: {

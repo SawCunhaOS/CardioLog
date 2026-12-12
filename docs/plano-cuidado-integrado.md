@@ -178,12 +178,16 @@ escolher com o médico. O app não deduz a categoria.
 - Ficaram de fora: datas personalizadas (os períodos fixos cobrem o uso; entra se pedirem) e glicemia/peso no CSV
   (colunas diferentes numa planilha só ficam confusas; estão no PDF e no backup).
 
-### F9. Documentação e validação
+### F9. Documentação e validação ✅
 
-- `docs/`, README e CLAUDE.md com os módulos novos e as fontes da F0.
-- Revisão de textos: nenhum rótulo de doença fora das referências e nenhuma conduta.
-- Teste de desempenho com 10 anos de pressão + glicemia 4x/dia + adesão.
-- sloplint, `/impeccable audit`, lint, testes, build. PR para `develop`.
+- README, CLAUDE.md e este plano atualizados com integridade, anulação e relatório.
+- Revisão de textos: "Evite PAS abaixo de 120–130…" (instrução de conduta, de versões anteriores) virou referência
+  atribuída à SBC 2025 com a meta definida pelo médico, nos três idiomas. O alerta de hipoglicemia encaminha ao
+  médico ou ao atendimento, sem "regra dos 15".
+- Teste de desempenho com 10 anos de pressão, glicemia 4x/dia e doses: adesão em ~5 ms; assinar e verificar
+  31.825 registros em ~0,5 s cada. O teste revelou um bug: a verificação ordenava por `signedAt`/`id` e falhava
+  quando a migração assina tudo de uma vez; agora segue os elos da cadeia a partir de `GENESIS`.
+- lint, 100 testes, build e sloplint (0 FAIL) passando; `/impeccable audit` 17/20.
 
 ## Decisões tomadas (12/12/2026)
 

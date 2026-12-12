@@ -8,7 +8,10 @@ import { Badge } from '@/shared/ui/Badge';
 
 export type Checks = Map<string, Check> | null;
 
-/** Re-checks the profile's chains after every change; null while running and in a shared (read-only) copy. */
+/**
+ * Re-checks the profile's chains after every change; null while running and in a shared (read-only) copy.
+ * ponytail: re-hashes everything each time (~0.5 s for 10 years, async); cache per entry if it ever shows.
+ */
 export function useIntegrity(): Checks {
   const { profile, readOnly } = useStore();
   const [res, setRes] = useState<{ p: Profile; m: Map<string, Check> } | null>(null);
