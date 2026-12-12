@@ -48,7 +48,7 @@ export function ReadingsTable({ rows, onClearFilters }: Props) {
                     <td className="mono">{f.dateTime(r.dt)}<br /><span className="muted small">{t.turnos[turnoOf(r.dt)]}</span></td>
                     <td className="mono" data-l={c.pa}>{r.sys}/{r.dia}{r.series && <><br /><span className="muted small">{t.records.avgOf(r.series.length, seriesText(r))}</span></>}</td>
                     <td data-l={c.cls}><Badge sev={pa.sev}>{t.classes[pa.key]}</Badge></td>
-                    <td data-l={c.bpm}><span className="mono">{dash(r.bpm)}</span>{bp && <> <Badge sev={bp.sev}>{t.bpmClass[bp.key]}</Badge></>}</td>
+                    <td data-l={c.bpm}><span className="mono">{dash(r.bpm)}</span>{bp && <> <Badge sev={bp.sev}>{t.bpmClass[bp.key]}</Badge></>}{r.irregular && <><br /><span className="small">{t.irregular.short}</span></>}</td>
                     <td className="small" data-l={t.records.detailsShort}>{details}</td>
                     <td className="cell-note" data-l={t.records.notesShort}>{[d.feelings, r.note].filter(Boolean).join('. ') || '–'}</td>
                     {!readOnly && (

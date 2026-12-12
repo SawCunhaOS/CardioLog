@@ -4,6 +4,7 @@ import { HistoryCharts } from '@/features/history/HistoryCharts';
 import { HistoryFilters } from '@/features/history/HistoryFilters';
 import { StatsRow } from '@/features/history/StatsRow';
 import { SummaryTables } from '@/features/history/SummaryTables';
+import type { Reading } from '@/shared/lib/readings';
 import { useFilteredRows, useFilters, usePreviousRows } from '@/features/history/useFilters';
 import { ReadingsTable } from '@/features/readings/ReadingsTable';
 import { DEFAULT_FILTERS } from '@/shared/lib/readings';
@@ -26,6 +27,7 @@ export function HistoryPage() {
         <HistoryFilters filters={filters} onChange={setFilters} />
         <StatsRow rows={rows} previous={previous} periodo={filters.periodo} />
         {(!age || age.years >= 18) && <p className="help">{t.ref.homeNote}</p>}
+        <IrregularNote rows={rows} />
         <HistoryCharts rows={rows} />
         <SummaryTables rows={rows} />
       </section>
@@ -38,4 +40,11 @@ export function HistoryPage() {
       )}
     </>
   );
+}
+
+/** How many readings came with the monitor's irregular-heartbeat alert, with the fixed note; nothing when none. */
+function IrregularNote({ rows }: { rows: Reading[] }) {
+  const { t } = useI18n();
+  const n = rows.filter((r) => r.irregular).length;
+  return n ? <p className="help">{t.irregular.count(n)} {t.irregular.note}</p> : null;
 }

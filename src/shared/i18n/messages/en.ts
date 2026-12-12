@@ -90,6 +90,13 @@ export const en: Messages = {
     wait: 'Wait 1 minute', waiting: (s: number) => `Wait ${s} s…`, ready: 'Done, you can take the next reading.',
     rowError: (n: number, msg: string) => `Reading ${n}: ${msg}`,
   },
+  irregular: {
+    label: 'The monitor showed the irregular heartbeat symbol',
+    short: 'Irregular heartbeat (monitor)',
+    count: (n: number) => `${n} ${n === 1 ? 'reading' : 'readings'} with the monitor's irregular heartbeat alert.`,
+    note: 'This is the monitor\'s indication, not a diagnosis. Tell your doctor; confirmation is done with an electrocardiogram.',
+    yes: 'Yes',
+  },
   fields: { datePlaceholder: 'MM/DD/YYYY', timePlaceholder: 'h:mm AM', calendar: 'Open calendar' },
   arm: { left: 'Left', right: 'Right' },
   armDetail: (arm) => `${arm} arm`,
@@ -250,6 +257,7 @@ export const en: Messages = {
     footer: 'Personal log based on public guidelines (SBC 2025, CONITEC/MS, AHA, NIH/NCBI). It does not replace medical follow-up or evaluation.',
   },
   csv: {
+    irregular: 'Irregular heartbeat',
     series: 'Readings',
     date: 'Date', time: 'Time', shift: 'Time of day', sys: 'Systolic', dia: 'Diastolic', bpm: 'BPM', cls: 'BP classification', bpmCls: 'BPM classification',
     arm: 'Arm', position: 'Position', med: 'Medication', feelings: 'Feelings', notes: 'Notes',

@@ -66,7 +66,7 @@ export function ReadingForm({ editing: e, count, onSave, onCancel }: Props) {
     const ms = toMeasures(raw);
     onSave(cleanRecord({
       id: e?.id || uid(), dt: `${date}T${time}`, ...ms[0], ...(count > 1 ? { series: ms } : {}),
-      arm: field(fd, 'arm'), pos: field(fd, 'pos'), med: field(fd, 'med'),
+      irregular: fd.get('irregular') === 'on', arm: field(fd, 'arm'), pos: field(fd, 'pos'), med: field(fd, 'med'),
       feelings: fd.getAll('feel').filter((f) => typeof f === 'string'), note: field(fd, 'note').trim(),
     }));
   }
@@ -126,6 +126,10 @@ export function ReadingForm({ editing: e, count, onSave, onCancel }: Props) {
             {seriesSpread(live) && <p className="help">{t.measure.spread}</p>}
           </div>
         )}
+        <label className="check span-3">
+          <input type="checkbox" name="irregular" defaultChecked={e?.irregular} />
+          {t.irregular.label}
+        </label>
         <div className="field span-2">
           <label htmlFor="fDate">{t.form.date}</label>
           <DateField id="fDate" name="date" required defaultValue={dt0.slice(0, 10)} invalid={inv('fDate')} />

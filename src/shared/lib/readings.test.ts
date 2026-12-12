@@ -84,3 +84,11 @@ describe('dentro da referência e período anterior', async () => {
     expect(previousWindow(recs, { ...f, periodo: 'all' }, SCHEMES.adulto, ref)).toBeNull();
   });
 });
+
+describe('batimento irregular', () => {
+  it('só guarda quando verdadeiro', () => {
+    expect(r('2026-12-01T08:00', 120, { irregular: true }).irregular).toBe(true);
+    expect(r('2026-12-01T08:00', 120, { irregular: 'sim' }).irregular).toBeUndefined();
+    expect(r('2026-12-01T08:00', 120).irregular).toBeUndefined();
+  });
+});

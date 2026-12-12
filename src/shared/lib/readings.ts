@@ -6,6 +6,8 @@ export interface Reading extends Measure {
   id: string; dt: string;
   /** language-neutral keys (see clinical.ts); labels come from i18n */
   arm: string; pos: string; med: string; feelings: Feeling[]; note: string;
+  /** the monitor showed its irregular-heartbeat symbol; recorded as told, never interpreted */
+  irregular?: boolean;
   /** a series of 2–3 readings one minute apart; sys/dia/bpm then hold its average (seriesAverage) */
   series?: Measure[];
 }
@@ -68,6 +70,7 @@ export function cleanRecord(r: Raw & { dt: string }): Reading {
     feelings: Array.isArray(r.feelings) ? r.feelings.map((f) => oneOf(FEELINGS, f)).filter((f): f is Feeling => f !== '') : [],
     note: text(r.note).slice(0, 500),
     ...(series.length >= 2 ? { series } : {}),
+    ...(r.irregular === true ? { irregular: true } : {}),
   };
 }
 

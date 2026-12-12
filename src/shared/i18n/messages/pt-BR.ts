@@ -89,6 +89,13 @@ export const ptBR = {
     wait: 'Esperar 1 minuto', waiting: (s: number) => `Aguarde ${s} s…`, ready: 'Pronto, pode fazer a próxima medição.',
     rowError: (n: number, msg: string) => `${n}ª medição: ${msg}`,
   },
+  irregular: {
+    label: 'O aparelho mostrou o símbolo de batimento irregular',
+    short: 'Batimento irregular (aparelho)',
+    count: (n: number) => `${n} ${n === 1 ? 'medição' : 'medições'} com aviso de batimento irregular do aparelho.`,
+    note: 'Indicação do aparelho, não é diagnóstico. Informe seu médico; a confirmação é feita por eletrocardiograma.',
+    yes: 'Sim',
+  },
   fields: { datePlaceholder: 'DD/MM/AAAA', timePlaceholder: 'HH:MM', calendar: 'Abrir calendário' },
   arm: { left: 'Esquerdo', right: 'Direito' },
   armDetail: (arm: string) => `Braço ${arm.toLowerCase()}`,
@@ -249,6 +256,7 @@ export const ptBR = {
     footer: 'Registro pessoal baseado em diretrizes públicas (SBC 2025, CONITEC/MS, AHA, NIH/NCBI). Não substitui acompanhamento ou avaliação médica.',
   },
   csv: {
+    irregular: 'Batimento irregular',
     series: 'Leituras',
     date: 'Data', time: 'Hora', shift: 'Turno', sys: 'Sistólica', dia: 'Diastólica', bpm: 'BPM', cls: 'Classificação PA', bpmCls: 'Classificação BPM',
     arm: 'Braço', position: 'Posição', med: 'Medicação', feelings: 'Sentimentos', notes: 'Observações',

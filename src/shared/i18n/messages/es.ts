@@ -90,6 +90,13 @@ export const es: Messages = {
     wait: 'Esperar 1 minuto', waiting: (s: number) => `Espera ${s} s…`, ready: 'Listo, puedes hacer la siguiente medición.',
     rowError: (n: number, msg: string) => `Medición ${n}: ${msg}`,
   },
+  irregular: {
+    label: 'El aparato mostró el símbolo de latido irregular',
+    short: 'Latido irregular (aparato)',
+    count: (n: number) => `${n} ${n === 1 ? 'medición' : 'mediciones'} con aviso de latido irregular del aparato.`,
+    note: 'Es una indicación del aparato, no un diagnóstico. Informa a tu médico; la confirmación se hace con un electrocardiograma.',
+    yes: 'Sí',
+  },
   fields: { datePlaceholder: 'DD/MM/AAAA', timePlaceholder: 'HH:MM', calendar: 'Abrir calendario' },
   arm: { left: 'Izquierdo', right: 'Derecho' },
   armDetail: (arm) => `Brazo ${arm.toLowerCase()}`,
@@ -250,6 +257,7 @@ export const es: Messages = {
     footer: 'Registro personal basado en directrices públicas (SBC 2025, CONITEC/MS, AHA, NIH/NCBI). No sustituye el seguimiento ni la evaluación médica.',
   },
   csv: {
+    irregular: 'Latido irregular',
     series: 'Lecturas',
     date: 'Fecha', time: 'Hora', shift: 'Turno', sys: 'Sistólica', dia: 'Diastólica', bpm: 'LPM', cls: 'Clasificación PA', bpmCls: 'Clasificación LPM',
     arm: 'Brazo', position: 'Posición', med: 'Medicación', feelings: 'Sentimientos', notes: 'Observaciones',

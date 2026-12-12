@@ -13,10 +13,10 @@ export function csvBlob(p: Profile, rs: Reading[], i18n: I18n): Blob {
   const sc = schemeFor(ageOf(p.birth));
   const q = (x: string | number) => `"${String(x).replace(/"/g, '""')}"`;
   const c = t.csv;
-  const head = [c.date, c.time, c.shift, c.sys, c.dia, c.bpm, c.series, c.cls, c.bpmCls, c.arm, c.position, c.med, c.feelings, c.notes];
+  const head = [c.date, c.time, c.shift, c.sys, c.dia, c.bpm, c.series, c.irregular, c.cls, c.bpmCls, c.arm, c.position, c.med, c.feelings, c.notes];
   const rows = rs.map((r) => {
     const d = detailLabels(t, r), bpm = classifyBPM(sc, r.bpm);
-    return [f.date(r.dt), f.time(r.dt.slice(11, 16)), t.turnos[turnoOf(r.dt)], r.sys, r.dia, r.bpm ?? '', seriesText(r),
+    return [f.date(r.dt), f.time(r.dt.slice(11, 16)), t.turnos[turnoOf(r.dt)], r.sys, r.dia, r.bpm ?? '', seriesText(r), r.irregular ? t.irregular.yes : '',
       t.classes[classifyPA(sc, r.sys, r.dia).key], bpm ? t.bpmClass[bpm.key] : '', d.arm, d.pos, d.med, d.feelings, r.note].map(q).join(sep);
   });
   return new Blob(['﻿' + [head.map(q).join(sep), ...rows].join('\r\n')], { type: 'text/csv;charset=utf-8' });

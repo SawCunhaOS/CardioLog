@@ -76,6 +76,8 @@ export async function pdfBlob(p: Profile, rs: Reading[], period: string, i18n: I
     [[s.sys!, s.dia!, dash(s.bpm), s.pam!, `${s.sysMin} / ${s.sysMax}`, `${s.diaMin} / ${s.diaMax}`, t.classes[classifyPA(sc, s.sys!, s.dia!).key]]]);
   const share = !age || age.years >= 13 ? inReferenceShare(rs, sc) : null;
   if (share != null) text(R.inRef(share), 9.5);
+  const irregular = rs.filter((r) => r.irregular).length;
+  if (irregular) text(`${t.irregular.count(irregular)} ${t.irregular.note}`, 9.5);
   heading(t.history.byShift);
   const cols = t.history.cols;
   table([cols.shift, cols.pa, cols.bpm, cols.count], byTurno(rs).map((x) => [t.turnos[x.k], x.n ? `${x.sys}/${x.dia}` : '–', dash(x.bpm), x.n]));
@@ -113,7 +115,7 @@ export async function pdfBlob(p: Profile, rs: Reading[], period: string, i18n: I
       if (i) { doc.addPage(); y = 18; }
       table(head, newest.slice(i, i + CHUNK).map((r) => {
         const d = detailLabels(t, r), bpm = classifyBPM(sc, r.bpm);
-        return [f.dateTime(r.dt), t.turnos[turnoOf(r.dt)], r.series ? `${r.sys}/${r.dia}\n(${t.records.avgOf(r.series.length, seriesText(r))})` : `${r.sys}/${r.dia}`, t.classes[classifyPA(sc, r.sys, r.dia).key], dash(r.bpm),
+        return [f.dateTime(r.dt), t.turnos[turnoOf(r.dt)], r.series ? `${r.sys}/${r.dia}\n(${t.records.avgOf(r.series.length, seriesText(r))})` : `${r.sys}/${r.dia}`, t.classes[classifyPA(sc, r.sys, r.dia).key], r.irregular ? `${dash(r.bpm)}\n${t.irregular.short}` : dash(r.bpm),
           bpm ? t.bpmClass[bpm.key] : '–', [d.arm, d.pos].filter(Boolean).join(' / '), d.med, [d.feelings, r.note].filter(Boolean).join('. ')];
       }));
       onProgress?.(20 + Math.round((75 * Math.min(i + CHUNK, newest.length)) / newest.length));
