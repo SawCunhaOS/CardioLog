@@ -1,0 +1,1269 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CardioLog: histórico de pressão arterial</title>
+<meta name="description" content="Registre pressão arterial, batimentos e como você se sentiu, com padrões por idade, gráficos e relatórios em PDF, sem cadastro.">
+<script>
+  (function () { try { var m = localStorage.getItem('cardiolog:mode'); if (m) document.documentElement.dataset.mode = m; } catch (e) {} document.documentElement.classList.add('js'); })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@700&family=Instrument+Sans:wght@400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: Dose (deal 3/3, seed app-registro-rio-press-6eed·d3f6c863·2026-12-12·r0)
+ * nav: top bar, wordmark, profile switch, reminders, mode · signature: the day's pill organiser, three shift compartments with stamped pharmacy labels · states: empty, filtered-empty, error, read-only · dose: white + night
+ * axes: light/grotesk-sans/chromatic-green · posture: committed · contrast: pass · modes: light+dark · data: user's own · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S5 R4 V4 · weakest: H, a long single page; ordered by daily use (register, today, reference) before analysis and export */
+/* Note: theme do-not "never red or amber" set aside for BP classification badges only; clinical severity (SBC 2025) must read at a glance, and every badge also carries its text */
+
+:root {
+  color-scheme: light;
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px;
+  --text-xs: 0.8125rem; --text-sm: 0.9375rem; --text-md: 1.0625rem; --text-lg: 1.25rem; --text-xl: 1.5rem; --text-2xl: 1.8rem; --text-3xl: 2.16rem;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-micro: 120ms; --dur-short: 220ms;
+  --container: 1240px; --gutter: 40px; --gap-columns: 24px;
+  --z-sticky-nav: 300; --z-toast: 500;
+  --color-paper: oklch(97.6% 0.011 88); --color-paper-2: oklch(96.5% 0.02 160); --color-paper-3: oklch(93% 0.036 160);
+  --color-surface: oklch(99.3% 0.006 88);
+  --color-ink: oklch(21% 0.025 170); --color-ink-2: oklch(31% 0.02 170); --color-muted: oklch(47% 0.024 165);
+  --color-rule: oklch(86.5% 0.022 140);
+  --color-accent: oklch(46% 0.12 160); --color-accent-deep: oklch(39% 0.1 162); --color-accent-soft: oklch(88% 0.08 160); --color-accent-ink: oklch(99% 0.006 160);
+  --color-focus: oklch(45% 0.14 160);
+  --color-error: oklch(50% 0.17 27);
+  --p-mon: oklch(85% 0.052 22); --p-tue: oklch(87.5% 0.058 64); --p-wed: oklch(91.5% 0.064 98); --p-thu: oklch(86.5% 0.075 160);
+  --p-fri: oklch(87% 0.048 210); --p-sat: oklch(84% 0.045 270);
+  --glint: oklch(100% 0 0);
+  /* clinical severity: low, 0 normal, 1 elevated, 2 stage 1, 3 stage 2, 4 stage 3 / crisis */
+  --sev-low-bg: oklch(90% 0.045 230); --sev-low-ink: oklch(30% 0.06 235);
+  --sev-0-bg: oklch(90% 0.07 160); --sev-0-ink: oklch(32% 0.08 162);
+  --sev-1-bg: oklch(93% 0.08 98); --sev-1-ink: oklch(33% 0.06 85);
+  --sev-2-bg: oklch(88% 0.08 64); --sev-2-ink: oklch(34% 0.08 55);
+  --sev-3-bg: oklch(85% 0.07 28); --sev-3-ink: oklch(34% 0.1 28);
+  --sev-4-bg: oklch(48% 0.16 28); --sev-4-ink: oklch(98% 0.01 28);
+  --chart-sys: oklch(42% 0.11 162); --chart-dia: oklch(62% 0.1 160); --chart-bpm: oklch(48% 0.09 240); --chart-ref: oklch(55% 0.03 165);
+  --font-display: "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif; --font-body: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-outlier: "DM Mono", ui-monospace, monospace;
+  --radius-card: 14px; --radius-input: 10px; --radius-pill: 999px;
+  --shadow-lift: 0 1px 1px oklch(30% 0.03 165 / 0.10), 8px 18px 28px -14px oklch(36% 0.06 165 / 0.28);
+  --tracking-display: -0.025em;
+  --stamp-ring: var(--color-accent);
+  --shadow-dialog: 0 30px 80px -20px oklch(20% 0.03 165 / 0.5); --backdrop: oklch(20% 0.03 165 / 0.45);
+}
+[data-mode="dark"] {
+  color-scheme: dark;
+  --color-paper: oklch(16% 0.012 170); --color-paper-2: oklch(19.5% 0.014 170); --color-paper-3: oklch(23% 0.018 170);
+  --color-surface: oklch(19.5% 0.014 170);
+  --color-ink: oklch(95% 0.01 160); --color-ink-2: oklch(86% 0.014 160); --color-muted: oklch(72% 0.02 165);
+  --color-rule: oklch(32% 0.02 165);
+  --color-accent: oklch(66% 0.11 160); --color-accent-deep: oklch(58% 0.1 162); --color-accent-soft: oklch(34% 0.06 160); --color-accent-ink: oklch(16% 0.02 165);
+  --color-focus: oklch(74% 0.12 160);
+  --color-error: oklch(70% 0.14 27);
+  --p-mon: oklch(40% 0.05 22); --p-tue: oklch(41% 0.05 64); --p-wed: oklch(42% 0.05 98); --p-thu: oklch(40% 0.06 160); --p-fri: oklch(40% 0.045 210); --p-sat: oklch(39% 0.045 270);
+  --glint: oklch(60% 0.01 160);
+  --sev-low-bg: oklch(34% 0.05 230); --sev-low-ink: oklch(92% 0.03 230);
+  --sev-0-bg: oklch(34% 0.06 160); --sev-0-ink: oklch(92% 0.04 160);
+  --sev-1-bg: oklch(38% 0.06 95); --sev-1-ink: oklch(94% 0.04 95);
+  --sev-2-bg: oklch(38% 0.07 60); --sev-2-ink: oklch(94% 0.04 60);
+  --sev-3-bg: oklch(38% 0.08 28); --sev-3-ink: oklch(94% 0.03 28);
+  --sev-4-bg: oklch(62% 0.15 28); --sev-4-ink: oklch(15% 0.02 28);
+  --chart-sys: oklch(80% 0.1 160); --chart-dia: oklch(62% 0.08 160); --chart-bpm: oklch(74% 0.08 240); --chart-ref: oklch(60% 0.02 165);
+  --shadow-lift: inset 0 0 0 1px var(--color-rule);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { overflow-x: clip; }
+html { scrollbar-color: var(--color-muted) var(--color-paper); scroll-padding-top: 88px; }
+body { margin: 0; background: var(--color-paper); color: var(--color-ink); font-family: var(--font-body); font-size: var(--text-md); line-height: 1.5; -webkit-font-smoothing: antialiased; caret-color: var(--color-accent); }
+[data-mode="dark"] body { font-weight: 350; }
+::selection { background: color-mix(in oklab, var(--color-accent) 25%, transparent); color: var(--color-ink); }
+:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.16em; }
+a:hover { text-decoration-color: var(--color-accent); }
+h1, h2, h3 { margin: 0; font-family: var(--font-display); font-weight: 700; letter-spacing: var(--tracking-display); line-height: 1.1; overflow-wrap: break-word; min-width: 0; text-wrap: balance; }
+h1 { font-size: var(--text-3xl); } h2 { font-size: var(--text-xl); } h3 { font-size: var(--text-lg); }
+p { margin: 0; text-wrap: pretty; }
+[hidden] { display: none !important; }
+button, input, select, textarea { font: inherit; color: inherit; }
+.container { width: 100%; max-width: var(--container); margin-inline: auto; padding-inline: var(--gutter); }
+.num, .mono { font-variant-numeric: tabular-nums; }
+.mono { font-family: var(--font-outlier); }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.muted { color: var(--color-muted); }
+.small { font-size: var(--text-sm); }
+
+/* buttons */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-xs); min-height: 44px; padding: 0 var(--space-md); border: 0; border-radius: var(--radius-input); background: var(--color-surface); color: var(--color-ink); font: 500 var(--text-sm)/1 var(--font-body); white-space: nowrap; text-decoration: none; cursor: pointer; box-shadow: inset 0 1px 0 var(--glint), 0 0 0 1px var(--color-rule), 0 2px 0 var(--color-rule); transition: transform var(--dur-micro) var(--ease-out), background-color var(--dur-short) var(--ease-out); }
+.btn:hover { background: var(--color-paper-2); }
+.btn:active { transform: translateY(2px); }
+.btn:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.btn:disabled, .btn[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; transform: none; }
+.btn[aria-busy="true"] { cursor: progress; }
+.btn--primary { min-height: 52px; padding: 0 var(--space-lg); font-size: var(--text-md); background: linear-gradient(var(--color-accent), var(--color-accent-deep)); color: var(--color-accent-ink); box-shadow: inset 0 1px 0 color-mix(in oklab, var(--glint) 35%, transparent), 0 0 0 1px var(--color-accent-deep), 0 3px 0 var(--color-accent-deep); }
+.btn--primary:hover { background: var(--color-accent-deep); }
+.btn--text { min-height: 44px; padding: 0 var(--space-xs); background: transparent; box-shadow: none; text-decoration: underline; text-decoration-color: var(--color-rule); text-underline-offset: 0.2em; }
+.btn--text:hover { background: transparent; text-decoration-color: var(--color-accent); }
+
+/* fields */
+.field { display: grid; gap: var(--space-2xs); min-width: 0; }
+.field > label, .field > .label, legend { font-size: var(--text-sm); font-weight: 500; color: var(--color-ink-2); }
+input[type="text"], input[type="number"], input[type="date"], input[type="datetime-local"], input[type="time"], input[type="search"], select, textarea {
+  width: 100%; min-height: 48px; padding: 0 var(--space-sm); border: 1px solid var(--color-muted); border-radius: var(--radius-input); background: var(--color-surface); color: var(--color-ink); outline: 2px solid transparent; outline-offset: -3px; }
+textarea { min-height: 76px; padding: var(--space-sm); resize: vertical; }
+input:focus-visible, select:focus-visible, textarea:focus-visible { outline-color: var(--color-focus); }
+input[aria-invalid="true"] { border-color: var(--color-error); }
+input:disabled, select:disabled { opacity: 0.55; cursor: not-allowed; }
+.help { min-height: 1lh; font-size: var(--text-sm); color: var(--color-muted); }
+.help--error { color: var(--color-error); }
+fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+legend { padding: 0; margin-bottom: var(--space-2xs); }
+
+/* plastic keys: segmented choices and feeling chips */
+.keys { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
+.keys input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.keys label { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--space-md); border-radius: var(--radius-input); background: var(--color-surface); font-size: var(--text-sm); cursor: pointer; box-shadow: inset 0 1px 0 var(--glint), 0 0 0 1px var(--color-rule), 0 2px 0 var(--color-rule); transition: transform var(--dur-micro) var(--ease-out), background-color var(--dur-short) var(--ease-out); }
+.keys label:hover { background: var(--color-paper-2); }
+.keys input:checked + label { background: var(--color-accent-soft); box-shadow: inset 0 1px 0 var(--glint), 0 0 0 1px var(--color-accent), 0 2px 0 var(--color-accent); font-weight: 500; }
+.keys input:focus-visible + label { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.keys input:active + label { transform: translateY(2px); }
+.keys--chips label { border-radius: var(--radius-pill); }
+
+/* top bar */
+.bar { position: sticky; top: 0; z-index: var(--z-sticky-nav); background: color-mix(in oklab, var(--color-paper) 92%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--color-rule); }
+.bar__in { display: flex; align-items: center; gap: var(--space-md); min-height: 68px; }
+.wordmark { font: 700 var(--text-xl)/1 var(--font-display); letter-spacing: var(--tracking-display); text-decoration: none; margin-right: auto; }
+.profile { display: flex; align-items: center; gap: var(--space-xs); }
+.profile select { width: auto; min-width: 9rem; min-height: 44px; }
+.profile__age { font-size: var(--text-sm); color: var(--color-muted); white-space: nowrap; }
+
+main { padding-block: var(--space-xl) var(--space-2xl); display: grid; gap: var(--space-2xl); }
+.section-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-sm); margin-bottom: var(--space-lg); }
+.section-head p { color: var(--color-muted); font-size: var(--text-sm); }
+
+.notice { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-md); padding: var(--space-md) var(--space-lg); border-radius: var(--radius-card); background: var(--color-paper-3); }
+.notice p { flex: 1 1 18rem; }
+.notice .field { flex: 0 1 14rem; }
+.notice--ro { background: var(--color-accent-soft); align-items: center; }
+
+/* main grid: the register tray beside today */
+.today { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--space-xl); align-items: start; }
+
+.tray { padding: var(--space-lg); border-radius: var(--radius-card); background: var(--color-paper-2); box-shadow: inset 0 2px 6px -2px color-mix(in oklab, var(--color-ink) 18%, transparent), inset 0 0 0 1px var(--color-rule); }
+.tray h2 { margin-bottom: var(--space-lg); }
+.form-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-md); }
+.form-grid .span-3 { grid-column: 1 / -1; }
+.reading input { font-family: var(--font-outlier); font-size: var(--text-xl); min-height: 56px; }
+.form-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm); margin-top: var(--space-lg); }
+
+/* signature: the day's organiser */
+.organiser { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-sm); perspective: 1200px; }
+.compartment { --t: var(--p-wed); position: relative; display: grid; align-content: start; gap: var(--space-sm); min-height: 248px; padding: var(--space-md); border-radius: var(--radius-card); background: linear-gradient(color-mix(in oklab, var(--glint) 34%, transparent), transparent 22%), color-mix(in oklab, var(--t) 70%, transparent); box-shadow: inset 0 1.5px 0 var(--glint), inset 0 -26px 36px -28px color-mix(in oklab, var(--t) 45%, var(--color-ink)), 0 18px 26px -22px color-mix(in oklab, var(--t) 80%, var(--color-ink)); }
+.compartment[data-turno="tarde"] { --t: var(--p-thu); }
+.compartment[data-turno="noite"] { --t: var(--p-sat); }
+.compartment h3 { font-size: var(--text-xl); }
+.compartment__when { font-family: var(--font-outlier); font-size: var(--text-sm); color: var(--color-ink-2); }
+.label-card { display: grid; gap: var(--space-2xs); padding: var(--space-sm); border-radius: var(--radius-input); background: var(--color-surface); font-family: var(--font-outlier); font-size: var(--text-sm); box-shadow: var(--shadow-lift); }
+.label-card__reading { font-size: var(--text-xl); font-weight: 500; line-height: 1.1; }
+.stamp { justify-self: start; margin-top: var(--space-2xs); padding: var(--space-2xs) var(--space-sm); border: 2px solid var(--stamp-ring); border-radius: 6px; outline: 1px solid var(--stamp-ring); outline-offset: 2px; color: var(--stamp-ring); font-family: var(--font-outlier); font-size: var(--text-xs); font-weight: 500; transform: rotate(-2deg); }
+.stamp--grey { --stamp-ring: var(--color-muted); }
+.compartment__stub { padding-top: var(--space-xs); border-top: 1px dashed color-mix(in oklab, var(--color-ink) 30%, transparent); font-size: var(--text-xs); color: var(--color-ink-2); }
+
+.refcard { margin-top: var(--space-lg); padding: var(--space-lg); border-radius: var(--radius-card); background: var(--color-surface); box-shadow: var(--shadow-lift); }
+.refcard h3 { margin-bottom: var(--space-2xs); }
+.refcard__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-md) var(--space-lg); margin: var(--space-md) 0 0; }
+.refcard__grid dt { font-size: var(--text-sm); color: var(--color-muted); }
+.refcard__grid dd { margin: 0; font-weight: 500; }
+.refcard__notes { margin-top: var(--space-md); padding-top: var(--space-md); border-top: 1px solid var(--color-rule); font-size: var(--text-sm); color: var(--color-ink-2); display: grid; gap: var(--space-xs); }
+
+/* stats */
+.stats { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0; margin: 0; border-block: 1px solid var(--color-rule); }
+.stats > div { padding: var(--space-md) var(--space-md) var(--space-md) 0; }
+.stats > div + div { padding-left: var(--space-md); border-left: 1px solid var(--color-rule); }
+.stats dt { font-size: var(--text-sm); color: var(--color-muted); white-space: nowrap; }
+.stats dd { margin: var(--space-2xs) 0 0; font: 700 var(--text-2xl)/1.1 var(--font-display); font-variant-numeric: tabular-nums; letter-spacing: var(--tracking-display); }
+.stats dd small { display: block; margin-top: var(--space-2xs); font: 400 var(--text-xs)/1.3 var(--font-body); letter-spacing: 0; color: var(--color-muted); }
+.split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-xl); margin-top: var(--space-xl); }
+.split h3 { margin-bottom: var(--space-sm); }
+
+/* tables */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th { text-align: left; font-weight: 500; font-size: var(--text-sm); color: var(--color-muted); white-space: nowrap; padding: var(--space-xs) var(--space-sm) var(--space-xs) 0; border-bottom: 1px solid var(--color-rule); }
+td { padding: var(--space-sm) var(--space-sm) var(--space-sm) 0; border-bottom: 1px solid var(--color-rule); vertical-align: top; }
+td.mono, th.r, td.r { white-space: nowrap; }
+.td-actions { display: flex; gap: var(--space-2xs); justify-content: flex-end; }
+.cell-note { font-size: var(--text-sm); color: var(--color-ink-2); max-width: 28ch; }
+.badge { display: inline-block; padding: var(--space-2xs) var(--space-sm); border-radius: var(--radius-pill); font-size: var(--text-xs); font-weight: 500; white-space: nowrap; background: var(--sev-0-bg); color: var(--sev-0-ink); }
+.badge[data-sev="low"] { background: var(--sev-low-bg); color: var(--sev-low-ink); }
+.badge[data-sev="1"] { background: var(--sev-1-bg); color: var(--sev-1-ink); }
+.badge[data-sev="2"] { background: var(--sev-2-bg); color: var(--sev-2-ink); }
+.badge[data-sev="3"] { background: var(--sev-3-bg); color: var(--sev-3-ink); }
+.badge[data-sev="4"] { background: var(--sev-4-bg); color: var(--sev-4-ink); }
+.empty { padding: var(--space-xl) 0; color: var(--color-muted); }
+.empty strong { display: block; color: var(--color-ink); font-weight: 500; }
+
+/* filters and charts */
+.filters { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)) auto; gap: var(--space-md); align-items: end; margin-bottom: var(--space-lg); }
+.charts { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: var(--space-lg); }
+.chart { padding: var(--space-md); border-radius: var(--radius-card); background: var(--color-surface); box-shadow: var(--shadow-lift); }
+.chart h3 { font-size: var(--text-md); margin-bottom: var(--space-sm); }
+.chart__box { position: relative; height: 300px; }
+.legend { display: flex; flex-wrap: wrap; gap: var(--space-md); margin-top: var(--space-sm); font-size: var(--text-sm); color: var(--color-ink-2); }
+.legend span::before { content: ""; display: inline-block; width: 14px; height: 3px; margin-right: var(--space-xs); vertical-align: middle; background: var(--sw); }
+.legend .dash::before { background: repeating-linear-gradient(90deg, var(--sw) 0 4px, transparent 4px 7px); }
+
+/* export */
+.exports { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-lg); }
+.exports > div { display: grid; align-content: start; gap: var(--space-sm); padding-top: var(--space-md); border-top: 1px solid var(--color-rule); }
+.exports h3 { font-size: var(--text-md); }
+.exports .row { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
+
+/* dialogs */
+dialog { width: min(36rem, calc(100% - 32px)); max-height: calc(100dvh - 32px); padding: var(--space-lg); border: 0; border-radius: var(--radius-card); background: var(--color-paper); color: var(--color-ink); box-shadow: var(--shadow-dialog); }
+dialog::backdrop { background: var(--backdrop); }
+dialog h2 { margin-bottom: var(--space-md); }
+dialog .stack { display: grid; gap: var(--space-md); }
+dialog ol { margin: 0; padding-left: 1.2em; display: grid; gap: var(--space-2xs); font-size: var(--text-sm); }
+.dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-xs); margin-top: var(--space-lg); }
+.profile-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 11rem) auto; gap: var(--space-xs); align-items: end; padding-bottom: var(--space-sm); border-bottom: 1px solid var(--color-rule); }
+
+.toast { position: fixed; left: 50%; bottom: var(--space-lg); z-index: var(--z-toast); display: flex; align-items: center; gap: var(--space-md); max-width: calc(100% - 32px); padding: var(--space-xs) var(--space-xs) var(--space-xs) var(--space-md); border-radius: var(--radius-input); background: var(--color-ink); color: var(--color-paper); transform: translateX(-50%); }
+.toast .btn--text { color: var(--color-paper); text-decoration-color: currentColor; }
+
+footer { padding-block: var(--space-xl); border-top: 1px solid var(--color-rule); font-size: var(--text-sm); color: var(--color-ink-2); }
+footer p + p { margin-top: var(--space-xs); }
+
+@media (max-width: 64rem) {
+  .today, .charts { grid-template-columns: minmax(0, 1fr); }
+  .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .stats > div:nth-child(4) { border-left: 0; padding-left: 0; }
+  .stats > div:nth-child(n+4) { border-top: 1px solid var(--color-rule); }
+  .filters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .exports { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 40rem) {
+  :root { --gutter: 16px; }
+  .bar__in { flex-wrap: wrap; gap: var(--space-xs); padding-block: var(--space-xs); }
+  .wordmark { flex: 1 0 100%; min-height: 44px; display: flex; align-items: center; }
+  .bar__in > .btn { flex: 1; }
+  .bar { position: static; }
+  .profile { order: 3; width: 100%; flex-wrap: wrap; }
+  .profile__age { order: 3; width: 100%; }
+  .profile select { flex: 1; }
+  .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .form-grid .reading:nth-child(3) { grid-column: 1 / -1; }
+  .organiser { grid-template-columns: minmax(0, 1fr); }
+  .compartment { min-height: 0; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stats > div:nth-child(odd) { border-left: 0; padding-left: 0; }
+  .stats > div:nth-child(4) { border-left: 1px solid var(--color-rule); padding-left: var(--space-md); }
+  .stats > div:nth-child(n+3) { border-top: 1px solid var(--color-rule); }
+  .split, .filters, .refcard__grid { grid-template-columns: minmax(0, 1fr); }
+  .profile-row { grid-template-columns: minmax(0, 1fr); }
+  /* records restack as labelled blocks; date and actions stay in view */
+  #records thead { display: none; }
+  #records tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-2xs) var(--space-sm); padding: var(--space-sm) 0; border-bottom: 1px solid var(--color-rule); }
+  #records td { padding: 0; border: 0; }
+  #records td[data-l]::before { content: attr(data-l) ": "; color: var(--color-muted); font-size: var(--text-sm); }
+  #records td.td-actions-cell { grid-column: 2; grid-row: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
+@media print {
+  .bar, .tray, .filters, #exportar, .td-actions-cell, .notice { display: none !important; }
+}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="container bar__in">
+    <a class="wordmark" href="./" aria-label="CardioLog, início">CardioLog</a>
+    <div class="profile" id="profileBox">
+      <label class="visually-hidden" for="profileSelect">Perfil ativo</label>
+      <select id="profileSelect" name="profile"></select>
+      <span class="profile__age" id="profileAge"></span>
+      <button class="btn" type="button" id="btnProfiles">Perfis</button>
+    </div>
+    <button class="btn" type="button" id="btnReminders">Lembretes</button>
+    <button class="btn" type="button" id="btnMode" aria-pressed="false">Modo escuro</button>
+  </div>
+</header>
+
+<main class="container" id="app">
+  <noscript><p class="notice">O CardioLog precisa de JavaScript ativado para registrar e mostrar suas medições.</p></noscript>
+  <p class="notice" id="storageError" role="alert" hidden>Não foi possível salvar neste navegador (armazenamento cheio ou bloqueado). Faça um backup em JSON antes de fechar a página.</p>
+
+  <div class="notice notice--ro" id="roBanner" hidden>
+    <p><strong>Visualização somente leitura.</strong> Estes dados vieram de um link compartilhado e não são salvos neste navegador.</p>
+    <a class="btn" href="./" id="roExit">Abrir meu CardioLog</a>
+  </div>
+
+  <form class="notice" id="birthBanner" hidden novalidate>
+    <p>Sem data de nascimento, as medições usam o padrão Adulto 18 a 64 anos (SBC 2025). Informe a data para classificar pela idade.</p>
+    <div class="field">
+      <label for="birthQuick">Data de nascimento</label>
+      <input type="date" id="birthQuick" name="birth" autocomplete="bday" required>
+    </div>
+    <button class="btn" type="submit">Salvar data</button>
+  </form>
+
+  <section class="today" aria-label="Hoje">
+    <form class="tray" id="readingForm" novalidate>
+      <h2 id="formTitle">Registrar medição</h2>
+      <div class="form-grid">
+        <div class="field reading">
+          <label for="fSys">Sistólica (mmHg)</label>
+          <input type="number" id="fSys" name="sys" inputmode="numeric" min="50" max="300" required>
+        </div>
+        <div class="field reading">
+          <label for="fDia">Diastólica (mmHg)</label>
+          <input type="number" id="fDia" name="dia" inputmode="numeric" min="30" max="200" required>
+        </div>
+        <div class="field reading">
+          <label for="fBpm">Batimentos (BPM)</label>
+          <input type="number" id="fBpm" name="bpm" inputmode="numeric" min="25" max="250">
+        </div>
+        <div class="field span-3">
+          <label for="fDt">Data e hora</label>
+          <input type="datetime-local" id="fDt" name="dt" required>
+        </div>
+        <fieldset class="span-3">
+          <legend>Braço</legend>
+          <div class="keys">
+            <input type="radio" name="arm" id="armE" value="Esquerdo" checked><label for="armE">Esquerdo</label>
+            <input type="radio" name="arm" id="armD" value="Direito"><label for="armD">Direito</label>
+          </div>
+        </fieldset>
+        <fieldset class="span-3">
+          <legend>Posição</legend>
+          <div class="keys">
+            <input type="radio" name="pos" id="posS" value="Sentado" checked><label for="posS">Sentado</label>
+            <input type="radio" name="pos" id="posL" value="Deitado"><label for="posL">Deitado</label>
+            <input type="radio" name="pos" id="posP" value="Em pé"><label for="posP">Em pé</label>
+          </div>
+        </fieldset>
+        <fieldset class="span-3">
+          <legend>Medicação</legend>
+          <div class="keys">
+            <input type="radio" name="med" id="medN" value="Não se aplica" checked><label for="medN">Não se aplica</label>
+            <input type="radio" name="med" id="medA" value="Antes"><label for="medA">Antes do remédio</label>
+            <input type="radio" name="med" id="medP" value="Após"><label for="medP">Após o remédio</label>
+          </div>
+        </fieldset>
+        <fieldset class="span-3">
+          <legend>Como você está</legend>
+          <div class="keys keys--chips" id="feelChips"></div>
+        </fieldset>
+        <div class="field span-3">
+          <label for="fNote">Observações</label>
+          <textarea id="fNote" name="note" maxlength="500" placeholder="Ex.: reunião tensa no trabalho"></textarea>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn--primary" type="submit" id="btnSave">Salvar medição</button>
+        <button class="btn btn--text" type="button" id="btnCancelEdit" hidden>Cancelar edição</button>
+      </div>
+      <p class="help" id="formHelp" aria-live="polite"></p>
+    </form>
+
+    <div>
+      <div class="section-head">
+        <h2 id="todayTitle">Hoje</h2>
+        <p id="todayDate"></p>
+      </div>
+      <div class="organiser" id="organiser" aria-live="polite"></div>
+      <article class="refcard" id="refCard" aria-labelledby="refTitle"></article>
+    </div>
+  </section>
+
+  <section id="painel" aria-labelledby="painelTitle">
+    <div class="section-head">
+      <h2 id="painelTitle">Histórico</h2>
+      <p id="filterSummary"></p>
+    </div>
+    <form class="filters" id="filters">
+      <div class="field">
+        <label for="flPeriod">Período</label>
+        <select id="flPeriod" name="periodo">
+          <option value="7">Últimos 7 dias</option>
+          <option value="15">Últimos 15 dias</option>
+          <option value="30" selected>Últimos 30 dias</option>
+          <option value="all">Tudo</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="flTurno">Turno</label>
+        <select id="flTurno" name="turno">
+          <option value="">Todos</option>
+          <option value="manha">Manhã</option>
+          <option value="tarde">Tarde</option>
+          <option value="noite">Noite</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="flFeel">Sentimento</label>
+        <select id="flFeel" name="sentimento"><option value="">Todos</option></select>
+      </div>
+      <div class="field">
+        <label for="flBand">Faixa de pressão</label>
+        <select id="flBand" name="faixa"><option value="">Todas</option></select>
+      </div>
+      <div class="field">
+        <label for="flText">Buscar nas observações</label>
+        <input type="search" id="flText" name="busca" autocomplete="off">
+      </div>
+      <button class="btn btn--text" type="reset">Limpar filtros</button>
+    </form>
+
+    <dl class="stats" id="stats"></dl>
+
+    <div class="charts" id="charts" style="margin-top: var(--space-xl)">
+      <figure class="chart" style="margin:0">
+        <h3>Pressão arterial (mmHg)</h3>
+        <div class="chart__box"><canvas id="chartPA" role="img" aria-label="Gráfico da pressão sistólica e diastólica no período filtrado"></canvas></div>
+        <div class="legend" id="legendPA"></div>
+      </figure>
+      <figure class="chart" style="margin:0">
+        <h3>Batimentos (BPM)</h3>
+        <div class="chart__box"><canvas id="chartBPM" role="img" aria-label="Gráfico dos batimentos no período filtrado"></canvas></div>
+        <div class="legend" id="legendBPM"></div>
+      </figure>
+    </div>
+    <p class="help" id="chartMsg"></p>
+
+    <div class="split">
+      <div>
+        <h3>Por turno</h3>
+        <div class="table-wrap"><table id="byTurno"></table></div>
+      </div>
+      <div>
+        <h3>Como você estava</h3>
+        <div class="table-wrap"><table id="byFeel"></table></div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="regTitle">
+    <div class="section-head">
+      <h2 id="regTitle">Medições</h2>
+      <p id="regCount"></p>
+    </div>
+    <div class="table-wrap"><table id="records"></table></div>
+  </section>
+
+  <section id="exportar" aria-labelledby="expTitle">
+    <div class="section-head">
+      <h2 id="expTitle">Levar para a consulta</h2>
+      <p>Relatórios, planilha e link usam as medições filtradas acima.</p>
+    </div>
+    <div class="exports">
+      <div>
+        <h3>Para o médico</h3>
+        <p class="small muted">PDF com idade, padrão de referência, médias, turnos, sentimentos, gráficos e todas as medições.</p>
+        <div class="row">
+          <button class="btn" type="button" id="btnPdf">Baixar relatório PDF</button>
+          <button class="btn" type="button" id="btnCsv">Planilha CSV</button>
+        </div>
+      </div>
+      <div>
+        <h3>Compartilhar</h3>
+        <p class="small muted">Um resumo para WhatsApp ou um link que abre só para leitura.</p>
+        <div class="row">
+          <button class="btn" type="button" id="btnWhats">Resumo para WhatsApp</button>
+          <button class="btn" type="button" id="btnLink">Copiar link de leitura</button>
+        </div>
+      </div>
+      <div>
+        <h3>Backup</h3>
+        <p class="small muted">Tudo do perfil ativo, incluindo a data de nascimento.</p>
+        <div class="row">
+          <button class="btn" type="button" id="btnJson">Baixar backup JSON</button>
+          <label class="btn" for="restoreFile">Restaurar backup</label>
+          <input class="visually-hidden" type="file" id="restoreFile" accept="application/json,.json">
+          <button class="btn" type="button" id="btnDrive">Google Drive</button>
+        </div>
+      </div>
+    </div>
+    <p class="help" id="exportHelp" aria-live="polite"></p>
+  </section>
+</main>
+
+<footer>
+  <div class="container">
+    <p>Ferramenta de registro pessoal. Não substitui acompanhamento ou avaliação médica.</p>
+    <p>Referências: Diretriz Brasileira de Hipertensão Arterial (SBC 2025), CONITEC/Ministério da Saúde, American Heart Association e NIH/NCBI. Os dados ficam só neste navegador.</p>
+  </div>
+</footer>
+
+<dialog id="dlgProfiles" aria-labelledby="dlgProfilesTitle">
+  <h2 id="dlgProfilesTitle">Perfis</h2>
+  <div class="stack" id="profileList"></div>
+  <form class="profile-row" id="newProfile" novalidate style="margin-top: var(--space-lg); border: 0">
+    <div class="field"><label for="npName">Novo perfil</label><input type="text" id="npName" name="name" placeholder="Ex.: Mãe" maxlength="40" required></div>
+    <div class="field"><label for="npBirth">Nascimento</label><input type="date" id="npBirth" name="birth"></div>
+    <button class="btn" type="submit">Criar</button>
+  </form>
+  <div class="dialog-actions"><button class="btn" type="button" data-close>Fechar</button></div>
+</dialog>
+
+<dialog id="dlgReminders" aria-labelledby="dlgRemTitle">
+  <h2 id="dlgRemTitle">Lembretes</h2>
+  <form class="stack" id="remForm" novalidate>
+    <div class="form-grid">
+      <div class="field"><label for="remManha">Manhã</label><input type="time" id="remManha" name="manha" min="05:00" max="11:59"></div>
+      <div class="field"><label for="remTarde">Tarde</label><input type="time" id="remTarde" name="tarde" min="12:00" max="17:59"></div>
+      <div class="field"><label for="remNoite">Noite</label><input type="time" id="remNoite" name="noite"></div>
+    </div>
+    <p class="small muted">Os avisos aparecem enquanto o CardioLog estiver aberto em uma aba.</p>
+    <p class="help" id="notifHelp" aria-live="polite"></p>
+    <div class="dialog-actions">
+      <button class="btn" type="button" id="btnNotif">Ativar notificações</button>
+      <button class="btn" type="button" data-close>Cancelar</button>
+      <button class="btn btn--primary" type="submit">Salvar horários</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlgDrive" aria-labelledby="dlgDriveTitle">
+  <h2 id="dlgDriveTitle">Backup no Google Drive</h2>
+  <div class="stack">
+    <div>
+      <h3>Pelo celular, sem configurar</h3>
+      <p class="small muted">Abre o compartilhamento do aparelho; escolha o app do Google Drive.</p>
+      <div class="dialog-actions" style="justify-content: flex-start; margin-top: var(--space-sm)">
+        <button class="btn" type="button" id="btnShareJson">Enviar backup JSON</button>
+        <button class="btn" type="button" id="btnSharePdf">Enviar PDF</button>
+      </div>
+    </div>
+    <form class="stack" id="driveForm" novalidate style="padding-top: var(--space-md); border-top: 1px solid var(--color-rule)">
+      <h3>Envio direto pela API</h3>
+      <ol>
+        <li>No Google Cloud Console, ative a Google Drive API.</li>
+        <li>Configure a tela de permissão OAuth com o escopo drive.file.</li>
+        <li>Crie um ID do cliente OAuth do tipo Aplicativo da Web, com este site nas origens autorizadas.</li>
+      </ol>
+      <div class="field">
+        <label for="driveClient">Client ID</label>
+        <input type="text" id="driveClient" name="clientId" autocomplete="off" spellcheck="false" placeholder="000000000000-xxxx.apps.googleusercontent.com">
+      </div>
+      <p class="help" id="driveHelp" aria-live="polite"></p>
+      <div class="dialog-actions">
+        <button class="btn" type="button" data-close>Fechar</button>
+        <button class="btn btn--primary" type="submit" id="btnDriveUpload">Enviar backup ao Drive</button>
+      </div>
+    </form>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" hidden><span id="toastMsg"></span><button class="btn btn--text" type="button" id="toastUndo" hidden>Desfazer</button></div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lz-string@1.5.0/libs/lz-string.min.js"></script>
+<script>
+'use strict';
+/* ===== Clinical references: single source of truth (docs/documenta_o_hist_rico_de_press_o_arterial.md) ===== */
+const FEELINGS = ['Calmo', 'Irritado / Estressado', 'Ansioso', 'Cansado', 'Dor de cabeça', 'Tontura', 'Feliz / Bem', 'Agitado'];
+const TURNOS = { manha: 'Manhã', tarde: 'Tarde', noite: 'Noite' };
+
+// Adult SBC 2025 stages, reused for ages >= 65 (diagnosis of HAS >= 140/90).
+const HAS_STAGES = [
+  { nome: 'HAS estágio 3', sev: 4, test: (s, d) => s >= 180 || d >= 110 },
+  { nome: 'HAS estágio 2', sev: 3, test: (s, d) => s >= 160 || d >= 100 },
+  { nome: 'HAS estágio 1', sev: 2, test: (s, d) => s >= 140 || d >= 90 },
+];
+const ped = (key, nome, sys, dia, bpm) => ({
+  key, nome, ped: true, sys, dia, bpm,
+  esperado: `${sys[0]}–${sys[1]} / ${dia[0]}–${dia[1]} mmHg`,
+  refs: [{ label: `PAS máx. ${sys[1]}`, v: sys[1] }, { label: `PAD máx. ${dia[1]}`, v: dia[1] }],
+  classes: [
+    { nome: 'Acima do esperado', sev: 2, test: (s, d) => s > sys[1] || d > dia[1] },
+    { nome: 'Abaixo do esperado', sev: 'low', test: (s, d) => s < sys[0] || d < dia[0] },
+    { nome: 'Esperada', sev: 0, test: () => true },
+  ],
+  notas: ['Triagem aproximada. Em menores de 13 anos, o diagnóstico de hipertensão depende de tabelas de percentis por idade, sexo e estatura (AHA / SBP).'],
+});
+const SCHEMES = {
+  rn: ped('rn', 'Recém-nascido (0 a 1 mês)', [60, 90], [30, 60], [100, 160]),
+  lact: ped('lact', 'Lactente (1 a 11 meses)', [80, 100], [50, 65], [80, 140]),
+  cri: ped('cri', 'Criança (1 a 3 anos)', [80, 100], [50, 65], [80, 130]),
+  pre: ped('pre', 'Pré-escolar (4 a 5 anos)', [90, 105], [55, 70], [80, 110]),
+  esc: ped('esc', 'Escolar (6 a 12 anos)', [95, 115], [60, 75], [70, 100]),
+  ado: {
+    key: 'ado', nome: 'Adolescente (13 a 17 anos)', bpm: [60, 100], esperado: 'Normal abaixo de 120/80 mmHg',
+    refs: [{ label: 'PAS 120', v: 120 }, { label: 'PAS 130', v: 130 }, { label: 'PAD 80', v: 80 }],
+    classes: [
+      { nome: 'HAS estágio 2', sev: 3, test: (s, d) => s >= 140 || d >= 90 },
+      { nome: 'HAS estágio 1', sev: 2, test: (s, d) => s >= 130 || d >= 80 },
+      { nome: 'Elevada', sev: 1, test: (s) => s >= 120 },
+      { nome: 'Normal', sev: 0, test: () => true },
+    ],
+    notas: ['Elevada: 120–129 / abaixo de 80. Estágio 1: 130–139 / 80–89. Estágio 2: a partir de 140 / 90.'],
+  },
+  adulto: {
+    key: 'adulto', nome: 'Adulto (18 a 64 anos)', bpm: [60, 100], esperado: 'Normal abaixo de 120/80; meta SBC 2025 abaixo de 130/80 mmHg',
+    refs: [{ label: 'PAS 120', v: 120 }, { label: 'PAS 140', v: 140 }, { label: 'PAD 80', v: 80 }, { label: 'PAD 90', v: 90 }],
+    classes: [...HAS_STAGES,
+      { nome: 'Pré-hipertensão', sev: 1, test: (s, d) => s >= 120 || d >= 80 },
+      { nome: 'Normal', sev: 0, test: () => true }],
+    notas: ['Pré-hipertensão: 120–139 / 80–89 (130–139 / 80–89 é alto risco). Estágio 1: 140–159 / 90–99. Estágio 2: 160–179 / 100–109. Estágio 3 ou crise: a partir de 180 / 110.'],
+  },
+  idoso: {
+    key: 'idoso', nome: 'Idoso (65 a 79 anos)', bpm: [60, 100], esperado: 'Meta abaixo de 130/80 mmHg (ou abaixo de 140/80)',
+    refs: [{ label: 'Meta PAS 130', v: 130 }, { label: 'PAS 140', v: 140 }, { label: 'PAD 80', v: 80 }, { label: 'PAD 90', v: 90 }],
+    classes: [...HAS_STAGES,
+      { nome: 'Acima da meta', sev: 1, test: (s, d) => s >= 130 || d >= 80 },
+      { nome: 'Na meta', sev: 0, test: () => true }],
+    notas: ['Diagnóstico de hipertensão a partir de 140 / 90. Meta abaixo de 130 / 80 se a pessoa está hígida e tolera bem.'],
+  },
+  idoso80: {
+    key: 'idoso80', nome: 'Idoso (80 anos ou mais)', bpm: [60, 100], esperado: 'Meta abaixo de 140/90 mmHg, individualizada',
+    refs: [{ label: 'Meta PAS 140', v: 140 }, { label: 'PAS 130', v: 130 }, { label: 'Meta PAD 90', v: 90 }],
+    classes: [...HAS_STAGES,
+      { nome: 'PAS baixa para a idade', sev: 'low', test: (s) => s < 130 },
+      { nome: 'Na meta', sev: 0, test: () => true }],
+    notas: ['Diagnóstico de hipertensão a partir de 140 / 90.', 'Evite PAS abaixo de 120–130 se houver tontura ou risco de queda.'],
+  },
+};
+const DEFAULT_SCHEME = 'adulto';
+
+function ageOf(birth, ref = new Date()) {
+  if (!birth) return null;
+  const b = new Date(birth + 'T00:00:00');
+  if (isNaN(b) || b > ref) return null;
+  let months = (ref.getFullYear() - b.getFullYear()) * 12 + (ref.getMonth() - b.getMonth());
+  if (ref.getDate() < b.getDate()) months--;
+  return { years: Math.floor(months / 12), months, days: Math.floor((ref - b) / 864e5) };
+}
+function schemeFor(age) {
+  if (!age) return SCHEMES[DEFAULT_SCHEME];
+  const y = age.years;
+  if (age.months < 1) return SCHEMES.rn;
+  if (y < 1) return SCHEMES.lact;
+  if (y <= 3) return SCHEMES.cri;
+  if (y <= 5) return SCHEMES.pre;
+  if (y <= 12) return SCHEMES.esc;
+  if (y <= 17) return SCHEMES.ado;
+  if (y <= 64) return SCHEMES.adulto;
+  if (y <= 79) return SCHEMES.idoso;
+  return SCHEMES.idoso80;
+}
+const classifyPA = (sc, s, d) => sc.classes.find((c) => c.test(s, d));
+function classifyBPM(sc, b) {
+  if (!b) return null;
+  if (b < sc.bpm[0]) return { nome: 'Abaixo', sev: 'low' };
+  if (b > sc.bpm[1]) return { nome: 'Acima', sev: 2 };
+  return { nome: 'Normal', sev: 0 };
+}
+function ageLabel(age) {
+  if (!age) return '';
+  if (age.years >= 1) return `${age.years} ${age.years === 1 ? 'ano' : 'anos'}`;
+  if (age.months >= 1) return `${age.months} ${age.months === 1 ? 'mês' : 'meses'}`;
+  return `${age.days} ${age.days === 1 ? 'dia' : 'dias'}`;
+}
+// Night runs 18:00–04:59 and crosses midnight: hours 0–4 belong to the previous day's night.
+function turnoOf(dt) { const h = +dt.slice(11, 13); return h >= 5 && h < 12 ? 'manha' : h >= 12 && h < 18 ? 'tarde' : 'noite'; }
+function turnDay(dt) {
+  if (+dt.slice(11, 13) >= 5) return dt.slice(0, 10);
+  const d = new Date(dt.slice(0, 10) + 'T12:00:00'); d.setDate(d.getDate() - 1); return localISO(d).slice(0, 10);
+}
+
+/* ===== State ===== */
+const KEY = 'cardiolog:v1';
+const pad = (n) => String(n).padStart(2, '0');
+const localISO = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const fmtDate = (iso) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}`;
+const fmtDT = (dt) => `${fmtDate(dt)} ${dt.slice(11, 16)}`;
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+function load() {
+  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.profiles) && s.profiles.length) return s; } catch (e) {}
+  const p = { id: uid(), name: 'Meu perfil', birth: '', records: [] };
+  return { profiles: [p], activeId: p.id, reminders: { manha: '08:00', tarde: '14:00', noite: '20:00' }, driveClientId: '' };
+}
+let state = load();
+let readOnly = false;
+let editingId = null;
+const notified = {};
+
+function save() {
+  if (readOnly) return;
+  try { localStorage.setItem(KEY, JSON.stringify(state)); $('#storageError').hidden = true; }
+  catch (e) { $('#storageError').hidden = false; }
+}
+const active = () => state.profiles.find((p) => p.id === state.activeId) || state.profiles[0];
+const currentScheme = () => schemeFor(ageOf(active().birth));
+
+function validRecord(r) {
+  return r && typeof r.dt === 'string' && /^\d{4}-\d\d-\d\dT\d\d:\d\d/.test(r.dt) && Number.isFinite(+r.sys) && Number.isFinite(+r.dia);
+}
+function cleanRecord(r) {
+  return {
+    id: String(r.id || uid()), dt: r.dt.slice(0, 16), sys: +r.sys, dia: +r.dia, bpm: r.bpm ? +r.bpm : null,
+    arm: String(r.arm || ''), pos: String(r.pos || ''), med: String(r.med || ''),
+    feelings: Array.isArray(r.feelings) ? r.feelings.filter((f) => FEELINGS.includes(f)) : [], note: String(r.note || '').slice(0, 500),
+  };
+}
+
+/* ===== Read-only share link ===== */
+function tryShare() {
+  const m = location.hash.match(/^#share=(.+)$/);
+  if (!m || !window.LZString) return;
+  try {
+    const data = JSON.parse(LZString.decompressFromEncodedURIComponent(m[1]));
+    const p = { id: 'share', name: String(data.n || 'Compartilhado').slice(0, 40), birth: /^\d{4}-\d\d-\d\d$/.test(data.b) ? data.b : '', records: (data.r || []).filter(validRecord).map(cleanRecord) };
+    state = { profiles: [p], activeId: 'share', reminders: state.reminders, driveClientId: '' };
+    readOnly = true;
+  } catch (e) { $('#exportHelp').textContent = 'O link compartilhado está incompleto e não pôde ser aberto.'; }
+}
+
+/* ===== Filters (kept in the URL query) ===== */
+const filterEls = { periodo: '#flPeriod', turno: '#flTurno', sentimento: '#flFeel', faixa: '#flBand', busca: '#flText' };
+function readFilters() { const f = {}; for (const k in filterEls) f[k] = $(filterEls[k]).value; return f; }
+function writeFilterURL() {
+  const q = new URLSearchParams();
+  const f = readFilters();
+  for (const k in f) if (f[k] && !(k === 'periodo' && f[k] === '30')) q.set(k, f[k]);
+  history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash);
+}
+function filtered() {
+  const f = readFilters(), sc = currentScheme(), text = f.busca.trim().toLowerCase();
+  let min = null;
+  if (f.periodo !== 'all') { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - (+f.periodo - 1)); min = localISO(d); }
+  return active().records
+    .filter((r) => (!min || r.dt >= min)
+      && (!f.turno || turnoOf(r.dt) === f.turno)
+      && (!f.sentimento || r.feelings.includes(f.sentimento))
+      && (!f.faixa || classifyPA(sc, r.sys, r.dia).nome === f.faixa)
+      && (!text || (r.note || '').toLowerCase().includes(text)))
+    .sort((a, b) => a.dt.localeCompare(b.dt));
+}
+
+/* ===== Stats ===== */
+const avg = (a) => (a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length) : null);
+function stats(rs) {
+  const s = rs.map((r) => r.sys), d = rs.map((r) => r.dia), b = rs.map((r) => r.bpm).filter(Boolean);
+  return {
+    n: rs.length, sys: avg(s), dia: avg(d), bpm: avg(b), pam: avg(rs.map((r) => (r.sys + 2 * r.dia) / 3)),
+    sysMin: rs.length ? Math.min(...s) : null, sysMax: rs.length ? Math.max(...s) : null,
+    diaMin: rs.length ? Math.min(...d) : null, diaMax: rs.length ? Math.max(...d) : null,
+  };
+}
+const byTurno = (rs) => Object.keys(TURNOS).map((k) => ({ k, nome: TURNOS[k], ...stats(rs.filter((r) => turnoOf(r.dt) === k)) }));
+function byFeeling(rs) {
+  return FEELINGS.map((f) => ({ nome: f, ...stats(rs.filter((r) => r.feelings.includes(f))) }))
+    .filter((x) => x.n).sort((a, b) => b.sys - a.sys);
+}
+const v = (x) => (x == null ? '–' : x);
+
+/* ===== Rendering ===== */
+function renderProfiles() {
+  const sel = $('#profileSelect');
+  sel.innerHTML = state.profiles.map((p) => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
+  sel.value = active().id;
+  sel.disabled = readOnly;
+  const age = ageOf(active().birth);
+  $('#profileAge').textContent = age ? ageLabel(age) : 'idade não informada';
+  $('#birthBanner').hidden = readOnly || !!active().birth;
+  $('#btnProfiles').hidden = readOnly;
+  $('#btnReminders').hidden = readOnly;
+}
+
+function renderRefCard() {
+  const age = ageOf(active().birth), sc = currentScheme();
+  const rows = [['Faixa etária', sc.nome + (age ? '' : ', padrão')], ['Pressão esperada ou meta', sc.esperado], ['Batimentos em repouso', `${sc.bpm[0]}–${sc.bpm[1]} BPM`]];
+  if (age && age.years >= 1) rows.push(['Frequência cardíaca máxima', `${220 - age.years} BPM`]);
+  if (age && age.years >= 13) rows.push(['Zona alvo de exercício (50% a 85%)', `${Math.round((220 - age.years) * 0.5)}–${Math.round((220 - age.years) * 0.85)} BPM`]);
+  $('#refCard').innerHTML = `<h3 id="refTitle">Padrão de referência para ${age ? 'a idade' : 'adulto'}</h3>
+    <p class="small muted">${age ? `${esc(active().name)}, ${ageLabel(age)}` : 'Data de nascimento não informada; usando Adulto 18 a 64 anos (SBC 2025).'}</p>
+    <dl class="refcard__grid">${rows.map(([t, d]) => `<div><dt>${t}</dt><dd>${d}</dd></div>`).join('')}</dl>
+    <div class="refcard__notes">${sc.notas.map((n) => `<p>${n}</p>`).join('')}</div>`;
+}
+
+function renderToday() {
+  const now = new Date(), nowISO = localISO(now), day = turnDay(nowISO);
+  $('#todayDate').textContent = now.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+  const recs = active().records;
+  $('#organiser').innerHTML = Object.keys(TURNOS).map((k) => {
+    const done = recs.filter((r) => turnDay(r.dt) === day && turnoOf(r.dt) === k).sort((a, b) => b.dt.localeCompare(a.dt))[0];
+    const at = state.reminders[k];
+    let label;
+    if (done) {
+      label = `<div class="label-card"><span class="muted">Medido</span><span class="label-card__reading">${done.sys}/${done.dia}</span>${done.bpm ? `<span>${done.bpm} BPM</span>` : ''}<span class="stamp">Concluído às ${done.dt.slice(11, 16)}</span></div>`;
+    } else {
+      const late = turnoOf(nowISO) !== k ? Object.keys(TURNOS).indexOf(turnoOf(nowISO)) > Object.keys(TURNOS).indexOf(k) : nowISO.slice(11, 16) >= at;
+      label = `<div class="label-card"><span class="muted">${late ? 'Ainda sem medição' : 'Próxima medição'}</span><span class="label-card__reading">–/–</span><span class="stamp stamp--grey">${late ? 'Pendente' : 'Agendado ' + at}</span></div>`;
+    }
+    return `<div class="compartment" data-turno="${k}"><h3>${TURNOS[k]}</h3><span class="compartment__when">Lembrete ${at}</span>${label}<span class="compartment__stub">${k === 'manha' ? '05h às 11h59' : k === 'tarde' ? '12h às 17h59' : '18h às 04h59'}</span></div>`;
+  }).join('');
+}
+
+function renderFilterOptions() {
+  const sc = currentScheme();
+  const band = $('#flBand'), cur = band.value;
+  band.innerHTML = '<option value="">Todas</option>' + sc.classes.map((c) => `<option>${esc(c.nome)}</option>`).join('');
+  band.value = sc.classes.some((c) => c.nome === cur) ? cur : '';
+}
+
+function renderStats(rs) {
+  const s = stats(rs);
+  const cell = (t, val, sub) => `<div><dt>${t}</dt><dd>${v(val)}${sub ? `<small>${sub}</small>` : ''}</dd></div>`;
+  $('#stats').innerHTML = cell('Sistólica média', s.sys, s.n ? `mín. ${s.sysMin}, máx. ${s.sysMax}` : 'mmHg')
+    + cell('Diastólica média', s.dia, s.n ? `mín. ${s.diaMin}, máx. ${s.diaMax}` : 'mmHg')
+    + cell('Batimentos médios', s.bpm, 'BPM')
+    + cell('PAM média', s.pam, 'pressão arterial média')
+    + cell('Classificação média', s.n ? classifyPA(currentScheme(), s.sys, s.dia).nome : null, 'pela média do período')
+    + cell('Medições', s.n, 'no filtro atual');
+  const t = byTurno(rs);
+  $('#byTurno').innerHTML = `<thead><tr><th>Turno</th><th class="r">PA média</th><th class="r">BPM</th><th class="r">Medições</th></tr></thead><tbody>${t.map((x) => `<tr><td>${x.nome}</td><td class="r mono">${x.n ? `${x.sys}/${x.dia}` : '–'}</td><td class="r mono">${v(x.bpm)}</td><td class="r">${x.n}</td></tr>`).join('')}</tbody>`;
+  const f = byFeeling(rs);
+  $('#byFeel').innerHTML = f.length
+    ? `<thead><tr><th>Sentimento</th><th class="r">PA média</th><th class="r">BPM</th><th class="r">Medições</th></tr></thead><tbody>${f.map((x) => `<tr><td>${esc(x.nome)}</td><td class="r mono">${x.sys}/${x.dia}</td><td class="r mono">${v(x.bpm)}</td><td class="r">${x.n}</td></tr>`).join('')}</tbody>`
+    : '<tbody><tr><td class="muted">Marque como você estava ao registrar e a pressão média de cada sentimento aparece aqui.</td></tr></tbody>';
+}
+
+function renderRecords(rs) {
+  const sc = currentScheme();
+  const total = active().records.length;
+  $('#regCount').textContent = total ? `${rs.length} de ${total}` : '';
+  if (!total) {
+    $('#records').innerHTML = `<tbody><tr><td class="empty"><strong>Nenhuma medição ainda.</strong>${readOnly ? '' : 'Registre a primeira no formulário do topo.'}</td></tr></tbody>`;
+    return;
+  }
+  if (!rs.length) {
+    $('#records').innerHTML = '<tbody><tr><td class="empty"><strong>Nenhuma medição com esses filtros.</strong><button class="btn btn--text" type="button" data-act="clear">Limpar filtros</button></td></tr></tbody>';
+    return;
+  }
+  $('#records').innerHTML = `<thead><tr><th>Data e hora</th><th>PA</th><th>Classificação</th><th>BPM</th><th>Detalhes</th><th>Sentimentos e observações</th>${readOnly ? '' : '<th><span class="visually-hidden">Ações</span></th>'}</tr></thead><tbody>`
+    + rs.slice().reverse().map((r) => {
+      const pa = classifyPA(sc, r.sys, r.dia), bp = classifyBPM(sc, r.bpm);
+      return `<tr>
+        <td class="mono">${fmtDT(r.dt)}<br><span class="muted small">${TURNOS[turnoOf(r.dt)]}</span></td>
+        <td class="mono" data-l="PA">${r.sys}/${r.dia}</td>
+        <td data-l="Classificação"><span class="badge" data-sev="${pa.sev}">${esc(pa.nome)}</span></td>
+        <td data-l="BPM"><span class="mono">${v(r.bpm)}</span>${bp ? ` <span class="badge" data-sev="${bp.sev}">${bp.nome}</span>` : ''}</td>
+        <td class="small" data-l="Detalhes">${esc([r.arm && 'Braço ' + r.arm.toLowerCase(), r.pos, r.med && r.med !== 'Não se aplica' ? r.med + ' do remédio' : ''].filter(Boolean).join(', '))}</td>
+        <td class="cell-note" data-l="Notas">${esc([r.feelings.join(', '), r.note].filter(Boolean).join('. ')) || '–'}</td>
+        ${readOnly ? '' : `<td class="td-actions-cell"><div class="td-actions"><button class="btn btn--text" type="button" data-act="edit" data-id="${esc(r.id)}">Editar</button><button class="btn btn--text" type="button" data-act="del" data-id="${esc(r.id)}">Excluir</button></div></td>`}
+      </tr>`;
+    }).join('') + '</tbody>';
+}
+
+/* ===== Charts (Chart.js, colours from tokens) ===== */
+let charts = {};
+const cssVar = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function chartConfig(rs, sc, kind, pal) {
+  const labels = rs.map((r) => fmtDT(r.dt).slice(0, 5) + ' ' + r.dt.slice(11, 16));
+  const flat = (val, label) => ({ label, data: rs.map(() => val), borderColor: pal.ref, borderWidth: 1, borderDash: [5, 4], pointRadius: 0, fill: false });
+  const line = (data, label, color) => ({ label, data, borderColor: color, backgroundColor: color, borderWidth: 2, pointRadius: rs.length > 40 ? 0 : 3, tension: 0.25, spanGaps: true });
+  const datasets = kind === 'pa'
+    ? [line(rs.map((r) => r.sys), 'Sistólica', pal.sys), line(rs.map((r) => r.dia), 'Diastólica', pal.dia), ...sc.refs.map((r) => flat(r.v, r.label))]
+    : [line(rs.map((r) => r.bpm), 'BPM', pal.bpm), flat(sc.bpm[0], `Mín. ${sc.bpm[0]}`), flat(sc.bpm[1], `Máx. ${sc.bpm[1]}`)];
+  return {
+    type: 'line', data: { labels, datasets },
+    options: {
+      responsive: true, maintainAspectRatio: false, animation: false,
+      plugins: { legend: { display: false }, tooltip: { mode: 'index', intersect: false } },
+      scales: {
+        x: { ticks: { color: pal.muted, maxRotation: 0, autoSkipPadding: 16, font: { family: pal.font } }, grid: { display: false }, border: { color: pal.rule } },
+        y: { ticks: { color: pal.muted, font: { family: pal.font } }, grid: { color: pal.rule }, border: { display: false } },
+      },
+    },
+  };
+}
+function palette() {
+  return { sys: cssVar('--chart-sys'), dia: cssVar('--chart-dia'), bpm: cssVar('--chart-bpm'), ref: cssVar('--chart-ref'), muted: cssVar('--color-muted'), rule: cssVar('--color-rule'), font: 'Instrument Sans' };
+}
+function renderCharts(rs) {
+  if (!window.Chart) { $('#chartMsg').textContent = 'Gráficos indisponíveis: a biblioteca não carregou. Verifique a conexão e recarregue.'; return; }
+  const sc = currentScheme(), pal = palette();
+  const empty = !rs.length;
+  $('#chartMsg').textContent = empty ? 'Sem medições no período para desenhar os gráficos.' : '';
+  $('#charts').hidden = empty;
+  if (empty) return;
+  for (const [id, kind] of [['chartPA', 'pa'], ['chartBPM', 'bpm']]) {
+    charts[id]?.destroy();
+    charts[id] = new Chart($('#' + id), chartConfig(rs, sc, kind, pal));
+  }
+  $('#legendPA').innerHTML = `<span style="--sw:var(--chart-sys)">Sistólica</span><span style="--sw:var(--chart-dia)">Diastólica</span><span class="dash" style="--sw:var(--chart-ref)">Referência: ${sc.refs.map((r) => r.label).join(', ')}</span>`;
+  $('#legendBPM').innerHTML = `<span style="--sw:var(--chart-bpm)">BPM</span><span class="dash" style="--sw:var(--chart-ref)">Repouso ${sc.bpm[0]}–${sc.bpm[1]}</span>`;
+}
+
+function render() {
+  renderProfiles();
+  renderRefCard();
+  renderToday();
+  renderFilterOptions();
+  const rs = filtered();
+  const f = readFilters();
+  $('#filterSummary').textContent = f.periodo === 'all' ? 'Todo o período' : `Últimos ${f.periodo} dias`;
+  renderStats(rs);
+  renderRecords(rs);
+  renderCharts(rs);
+  $('#readingForm').hidden = readOnly;
+  $('#roBanner').hidden = !readOnly;
+  for (const id of ['#btnJson', '#btnDrive', '#restoreFile']) $(id).disabled = readOnly;
+  $('label[for="restoreFile"]').hidden = readOnly;
+}
+
+/* ===== Form ===== */
+function setNow() { $('#fDt').value = localISO(new Date()); }
+$('#feelChips').innerHTML = FEELINGS.map((f, i) => `<input type="checkbox" name="feel" id="feel${i}" value="${esc(f)}"><label for="feel${i}">${esc(f)}</label>`).join('');
+$('#flFeel').innerHTML += FEELINGS.map((f) => `<option>${esc(f)}</option>`).join('');
+
+function resetForm() {
+  $('#readingForm').reset();
+  editingId = null;
+  $('#formTitle').textContent = 'Registrar medição';
+  $('#btnSave').textContent = 'Salvar medição';
+  $('#btnCancelEdit').hidden = true;
+  for (const el of $('#readingForm').querySelectorAll('[aria-invalid]')) el.removeAttribute('aria-invalid');
+  setNow();
+}
+$('#readingForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const fm = e.target, help = $('#formHelp');
+  const sys = +fm.sys.value, dia = +fm.dia.value, bpm = fm.bpm.value ? +fm.bpm.value : null;
+  const errs = [];
+  const bad = (el, msg) => { el.setAttribute('aria-invalid', 'true'); errs.push([el, msg]); };
+  for (const el of fm.querySelectorAll('[aria-invalid]')) el.removeAttribute('aria-invalid');
+  if (!fm.sys.checkValidity() || !fm.sys.value) bad(fm.sys, 'Informe a sistólica entre 50 e 300 mmHg.');
+  if (!fm.dia.checkValidity() || !fm.dia.value) bad(fm.dia, 'Informe a diastólica entre 30 e 200 mmHg.');
+  if (!errs.length && dia >= sys) bad(fm.dia, 'A diastólica precisa ser menor que a sistólica. Confira se os valores não foram trocados.');
+  if (!fm.bpm.checkValidity()) bad(fm.bpm, 'Batimentos entre 25 e 250, ou deixe em branco.');
+  if (!fm.dt.value) bad(fm.dt, 'Informe a data e a hora da medição.');
+  if (errs.length) { help.className = 'help help--error'; help.textContent = errs[0][1]; errs[0][0].focus(); return; }
+  const rec = cleanRecord({
+    id: editingId || uid(), dt: fm.dt.value, sys, dia, bpm, arm: fm.arm.value, pos: fm.pos.value, med: fm.med.value,
+    feelings: [...fm.querySelectorAll('input[name="feel"]:checked')].map((c) => c.value), note: fm.note.value.trim(),
+  });
+  const recs = active().records, i = recs.findIndex((r) => r.id === rec.id);
+  if (i >= 0) recs[i] = rec; else recs.push(rec);
+  save();
+  const pa = classifyPA(currentScheme(), rec.sys, rec.dia);
+  help.className = 'help';
+  help.textContent = `${i >= 0 ? 'Medição atualizada' : 'Medição salva'}: ${rec.sys}/${rec.dia}, ${pa.nome.toLowerCase()}.`;
+  resetForm();
+  render();
+});
+$('#btnCancelEdit').addEventListener('click', () => { resetForm(); $('#formHelp').textContent = ''; });
+
+function startEdit(id) {
+  const r = active().records.find((x) => x.id === id); if (!r) return;
+  const fm = $('#readingForm');
+  fm.sys.value = r.sys; fm.dia.value = r.dia; fm.bpm.value = r.bpm ?? ''; fm.dt.value = r.dt; fm.note.value = r.note;
+  for (const n of ['arm', 'pos', 'med']) { const el = fm.querySelector(`input[name="${n}"][value="${CSS.escape(r[n])}"]`); if (el) el.checked = true; }
+  for (const c of fm.querySelectorAll('input[name="feel"]')) c.checked = r.feelings.includes(c.value);
+  editingId = id;
+  $('#formTitle').textContent = 'Editar medição';
+  $('#btnSave').textContent = 'Salvar alterações';
+  $('#btnCancelEdit').hidden = false;
+  fm.scrollIntoView({ block: 'start' });
+  fm.sys.focus({ preventScroll: true });
+}
+
+/* delete with undo */
+let undoTimer, undoData;
+function toast(msg, undo) {
+  $('#toastMsg').textContent = msg;
+  $('#toastUndo').hidden = !undo;
+  $('#toast').hidden = false;
+  clearTimeout(undoTimer);
+  undoTimer = setTimeout(() => { $('#toast').hidden = true; undoData = null; }, 7000);
+}
+function deleteRecord(id) {
+  const recs = active().records, i = recs.findIndex((r) => r.id === id); if (i < 0) return;
+  undoData = { profileId: active().id, rec: recs[i] };
+  recs.splice(i, 1);
+  if (editingId === id) resetForm();
+  save(); render();
+  toast(`Medição de ${fmtDT(undoData.rec.dt)} excluída.`, true);
+}
+$('#toastUndo').addEventListener('click', () => {
+  if (!undoData) return;
+  const p = state.profiles.find((x) => x.id === undoData.profileId);
+  if (p) { p.records.push(undoData.rec); save(); render(); }
+  undoData = null; $('#toast').hidden = true;
+});
+$('#records').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-act]'); if (!b) return;
+  if (b.dataset.act === 'edit') startEdit(b.dataset.id);
+  if (b.dataset.act === 'del') deleteRecord(b.dataset.id);
+  if (b.dataset.act === 'clear') { $('#filters').reset(); }
+});
+
+/* filters */
+$('#filters').addEventListener('input', () => { writeFilterURL(); render(); });
+$('#filters').addEventListener('reset', () => setTimeout(() => { writeFilterURL(); render(); }));
+
+/* ===== Profiles ===== */
+$('#profileSelect').addEventListener('change', (e) => { state.activeId = e.target.value; save(); resetForm(); render(); });
+$('#birthBanner').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const val = $('#birthQuick').value;
+  if (!ageOf(val)) { $('#birthQuick').setAttribute('aria-invalid', 'true'); $('#birthQuick').focus(); return; }
+  active().birth = val; save(); render();
+});
+function renderProfileList() {
+  $('#profileList').innerHTML = state.profiles.map((p) => `<div class="profile-row" data-id="${esc(p.id)}">
+    <div class="field"><label for="pn-${esc(p.id)}">Nome</label><input type="text" id="pn-${esc(p.id)}" data-k="name" value="${esc(p.name)}" maxlength="40"></div>
+    <div class="field"><label for="pb-${esc(p.id)}">Nascimento</label><input type="date" id="pb-${esc(p.id)}" data-k="birth" value="${esc(p.birth)}"></div>
+    <button class="btn btn--text" type="button" data-del ${state.profiles.length < 2 ? 'disabled' : ''}>Excluir</button>
+  </div>`).join('');
+}
+$('#btnProfiles').addEventListener('click', () => { renderProfileList(); $('#dlgProfiles').showModal(); });
+$('#profileList').addEventListener('change', (e) => {
+  const row = e.target.closest('[data-id]'), p = state.profiles.find((x) => x.id === row?.dataset.id); if (!p) return;
+  if (e.target.dataset.k === 'name') p.name = e.target.value.trim() || p.name;
+  if (e.target.dataset.k === 'birth') p.birth = !e.target.value || ageOf(e.target.value) ? e.target.value : p.birth;
+  save(); render();
+});
+$('#profileList').addEventListener('click', (e) => {
+  if (!e.target.matches('[data-del]')) return;
+  const id = e.target.closest('[data-id]').dataset.id, p = state.profiles.find((x) => x.id === id);
+  if (!confirm(`Excluir o perfil "${p.name}" e suas ${p.records.length} medições? Faça um backup antes se quiser guardar.`)) return;
+  state.profiles = state.profiles.filter((x) => x.id !== id);
+  if (state.activeId === id) state.activeId = state.profiles[0].id;
+  save(); renderProfileList(); render();
+});
+$('#newProfile').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const name = $('#npName').value.trim();
+  if (!name) { $('#npName').setAttribute('aria-invalid', 'true'); $('#npName').focus(); return; }
+  const birth = ageOf($('#npBirth').value) ? $('#npBirth').value : '';
+  const p = { id: uid(), name, birth, records: [] };
+  state.profiles.push(p); state.activeId = p.id;
+  e.target.reset(); $('#npName').removeAttribute('aria-invalid');
+  save(); renderProfileList(); render();
+});
+for (const b of document.querySelectorAll('dialog [data-close]')) b.addEventListener('click', () => b.closest('dialog').close());
+
+/* ===== Mode ===== */
+function syncModeBtn() {
+  const dark = document.documentElement.dataset.mode === 'dark' || (!document.documentElement.dataset.mode && matchMedia('(prefers-color-scheme: dark)').matches);
+  $('#btnMode').textContent = dark ? 'Modo claro' : 'Modo escuro';
+  $('#btnMode').setAttribute('aria-pressed', String(dark));
+  return dark;
+}
+if (!document.documentElement.dataset.mode && matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.dataset.mode = 'dark';
+$('#btnMode').addEventListener('click', () => {
+  const next = syncModeBtn() ? 'light' : 'dark';
+  document.documentElement.dataset.mode = next;
+  try { localStorage.setItem('cardiolog:mode', next); } catch (e) {}
+  syncModeBtn(); renderCharts(filtered());
+});
+
+/* ===== Reminders and notifications ===== */
+$('#btnReminders').addEventListener('click', () => {
+  for (const k in TURNOS) $('#rem' + k[0].toUpperCase() + k.slice(1)).value = state.reminders[k];
+  $('#notifHelp').textContent = !('Notification' in window) ? 'Este navegador não oferece notificações.' : Notification.permission === 'granted' ? 'Notificações ativadas.' : '';
+  $('#dlgReminders').showModal();
+});
+$('#remForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  for (const k in TURNOS) { const v = e.target[k].value; if (/^\d\d:\d\d$/.test(v)) state.reminders[k] = v; }
+  save(); render(); $('#dlgReminders').close();
+});
+$('#btnNotif').addEventListener('click', async () => {
+  if (!('Notification' in window)) return;
+  const r = await Notification.requestPermission();
+  $('#notifHelp').textContent = r === 'granted' ? 'Notificações ativadas.' : 'O navegador bloqueou as notificações. Libere nas configurações do site.';
+});
+function checkReminders() {
+  if (readOnly) return;
+  const nowISO = localISO(new Date()), day = turnDay(nowISO), k = turnoOf(nowISO), hm = nowISO.slice(11, 16);
+  renderToday();
+  if (!('Notification' in window) || Notification.permission !== 'granted') return;
+  const at = state.reminders[k];
+  const done = active().records.some((r) => turnDay(r.dt) === day && turnoOf(r.dt) === k);
+  if (!done && hm >= at && !notified[day + k]) {
+    notified[day + k] = true;
+    new Notification('CardioLog', { body: `Hora da medição da ${TURNOS[k].toLowerCase()} (${at}).` });
+  }
+}
+
+/* ===== Exports ===== */
+function download(name, blob) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+const slug = () => active().name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/gi, '-').toLowerCase();
+const today = () => localISO(new Date()).slice(0, 10);
+function guard(rs) { if (!rs.length) { $('#exportHelp').textContent = 'Não há medições no filtro atual para exportar.'; return false; } $('#exportHelp').textContent = ''; return true; }
+
+function csvBlob(rs) {
+  const sc = currentScheme(), q = (x) => `"${String(x ?? '').replace(/"/g, '""')}"`;
+  const head = ['Data', 'Hora', 'Turno', 'Sistólica', 'Diastólica', 'BPM', 'Classificação PA', 'Classificação BPM', 'Braço', 'Posição', 'Medicação', 'Sentimentos', 'Observações'];
+  const rows = rs.map((r) => [fmtDate(r.dt), r.dt.slice(11, 16), TURNOS[turnoOf(r.dt)], r.sys, r.dia, r.bpm ?? '', classifyPA(sc, r.sys, r.dia).nome, classifyBPM(sc, r.bpm)?.nome ?? '', r.arm, r.pos, r.med, r.feelings.join(', '), r.note].map(q).join(';'));
+  return new Blob(['\uFEFF' + [head.map(q).join(';'), ...rows].join('\r\n')], { type: 'text/csv;charset=utf-8' });
+}
+$('#btnCsv').addEventListener('click', () => { const rs = filtered(); if (guard(rs)) download(`cardiolog-${slug()}-${today()}.csv`, csvBlob(rs)); });
+
+function whatsText(rs) {
+  const s = stats(rs), sc = currentScheme(), age = ageOf(active().birth), last = rs[rs.length - 1];
+  const lines = [`*CardioLog: ${active().name}*${age ? ` (${ageLabel(age)})` : ''}`, `Período: ${$('#filterSummary').textContent.toLowerCase()}, ${s.n} medições`, '',
+    `Média: ${s.sys}/${s.dia} mmHg (${classifyPA(sc, s.sys, s.dia).nome})`, s.bpm ? `Batimentos médios: ${s.bpm} BPM` : '', `PAM média: ${s.pam} mmHg`, '', '*Por turno*',
+    ...byTurno(rs).filter((x) => x.n).map((x) => `${x.nome}: ${x.sys}/${x.dia}${x.bpm ? `, ${x.bpm} BPM` : ''} (${x.n})`), '',
+    `Última: ${last.sys}/${last.dia}${last.bpm ? `, ${last.bpm} BPM` : ''} em ${fmtDT(last.dt)}`, '', '_Registro pessoal; não substitui avaliação médica._'];
+  return lines.filter((l, i, a) => l !== '' || a[i - 1] !== '').join('\n');
+}
+$('#btnWhats').addEventListener('click', () => { const rs = filtered(); if (guard(rs)) window.open('https://wa.me/?text=' + encodeURIComponent(whatsText(rs)), '_blank', 'noopener'); });
+
+$('#btnLink').addEventListener('click', async () => {
+  const rs = filtered(); if (!guard(rs)) return;
+  if (!window.LZString) { $('#exportHelp').textContent = 'Não foi possível gerar o link: a biblioteca de compactação não carregou.'; return; }
+  const payload = { n: active().name, b: active().birth, r: rs.map(({ id, ...r }) => r) };
+  const url = location.origin + location.pathname + '#share=' + LZString.compressToEncodedURIComponent(JSON.stringify(payload));
+  try { await navigator.clipboard.writeText(url); $('#exportHelp').textContent = `Link copiado, com ${rs.length} medições. Quem abrir só consegue ver, não editar.`; }
+  catch (e) { prompt('Copie o link de leitura:', url); }
+});
+
+function backupBlob() {
+  const p = active();
+  return new Blob([JSON.stringify({ app: 'CardioLog', version: 1, exportedAt: new Date().toISOString(), profile: { name: p.name, birth: p.birth, records: p.records } }, null, 2)], { type: 'application/json' });
+}
+const backupName = () => `cardiolog-backup-${slug()}-${today()}.json`;
+$('#btnJson').addEventListener('click', () => download(backupName(), backupBlob()));
+$('#restoreFile').addEventListener('change', async (e) => {
+  const file = e.target.files[0]; e.target.value = ''; if (!file) return;
+  try {
+    const data = JSON.parse(await file.text());
+    const src = data.profile || data;
+    if (!src || !Array.isArray(src.records)) throw new Error('formato');
+    const records = src.records.filter(validRecord).map(cleanRecord);
+    const name = String(src.name || 'Perfil restaurado').slice(0, 40);
+    const birth = ageOf(src.birth) ? src.birth : '';
+    const existing = state.profiles.find((p) => p.name === name);
+    if (existing) {
+      if (!confirm(`Já existe o perfil "${name}". Substituir as ${existing.records.length} medições dele pelas ${records.length} do backup?`)) return;
+      existing.records = records; existing.birth = birth || existing.birth; state.activeId = existing.id;
+    } else {
+      const p = { id: uid(), name, birth, records }; state.profiles.push(p); state.activeId = p.id;
+    }
+    save(); render();
+    $('#exportHelp').textContent = `Backup restaurado: ${records.length} medições em "${name}".`;
+  } catch (err) { $('#exportHelp').textContent = 'Esse arquivo não é um backup do CardioLog válido.'; }
+});
+
+/* PDF. ponytail: colours are fixed RGB for print (jsPDF can't read CSS tokens) */
+const PDF_RGB = { ink: [24, 40, 36], muted: [92, 110, 104], accent: [16, 112, 80], rule: [214, 222, 210], sys: [16, 96, 68], dia: [92, 168, 132], bpm: [58, 92, 150], ref: [130, 140, 136] };
+function chartImage(rs, kind) {
+  const c = document.createElement('canvas'); c.width = 1000; c.height = 380;
+  const rgb = (a) => `rgb(${a.join(',')})`;
+  const pal = { sys: rgb(PDF_RGB.sys), dia: rgb(PDF_RGB.dia), bpm: rgb(PDF_RGB.bpm), ref: rgb(PDF_RGB.ref), muted: rgb(PDF_RGB.muted), rule: rgb(PDF_RGB.rule), font: 'Helvetica' };
+  const cfg = chartConfig(rs, currentScheme(), kind, pal);
+  cfg.options.responsive = false; cfg.options.devicePixelRatio = 2;
+  cfg.plugins = [{ id: 'bg', beforeDraw: (ch) => { const x = ch.ctx; x.save(); x.fillStyle = 'rgb(255,255,255)'; x.fillRect(0, 0, ch.width, ch.height); x.restore(); } }];
+  const ch = new Chart(c, cfg); const url = ch.toBase64Image('image/png'); ch.destroy(); return url;
+}
+function buildPdf(rs) {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+  const p = active(), age = ageOf(p.birth), sc = currentScheme(), s = stats(rs);
+  const W = 210, M = 14; let y = 18;
+  const text = (t, size = 10, color = PDF_RGB.ink, style = 'normal') => { doc.setFont('helvetica', style); doc.setFontSize(size); doc.setTextColor(...color); const lines = doc.splitTextToSize(t, W - 2 * M); doc.text(lines, M, y); y += lines.length * size * 0.42 + 2; };
+  const table = (head, body) => { doc.autoTable({ startY: y, head: [head], body, margin: { left: M, right: M }, styles: { fontSize: 8.5, textColor: PDF_RGB.ink, lineColor: PDF_RGB.rule, lineWidth: 0.1 }, headStyles: { fillColor: [255, 255, 255], textColor: PDF_RGB.muted, fontStyle: 'bold' }, theme: 'plain' }); y = doc.lastAutoTable.finalY + 8; };
+  const room = (h) => { if (y + h > 285) { doc.addPage(); y = 18; } };
+  text('CardioLog: relatório de pressão arterial', 16, PDF_RGB.ink, 'bold');
+  text(`${p.name}${age ? `, ${ageLabel(age)} (nascimento ${fmtDate(p.birth)})` : ', data de nascimento não informada'}. Gerado em ${fmtDT(localISO(new Date()))}.`, 9.5, PDF_RGB.muted);
+  text(`Filtro: ${$('#filterSummary').textContent.toLowerCase()}, ${s.n} medições de ${fmtDT(rs[0].dt)} a ${fmtDT(rs[rs.length - 1].dt)}.`, 9.5, PDF_RGB.muted);
+  y += 2;
+  text('Padrão de referência para a idade', 12, PDF_RGB.accent, 'bold');
+  const ref = [`Faixa: ${sc.nome}${age ? '' : ' (padrão, sem data de nascimento)'}`, `Pressão esperada ou meta: ${sc.esperado}`, `Batimentos em repouso: ${sc.bpm[0]}–${sc.bpm[1]} BPM`];
+  if (age && age.years >= 1) ref.push(`Frequência cardíaca máxima: ${220 - age.years} BPM`);
+  if (age && age.years >= 13) ref.push(`Zona alvo de exercício (50% a 85%): ${Math.round((220 - age.years) * 0.5)}–${Math.round((220 - age.years) * 0.85)} BPM`);
+  text(ref.concat(sc.notas).join('\n'), 9.5);
+  y += 2;
+  text('Médias do período', 12, PDF_RGB.accent, 'bold');
+  table(['Sistólica', 'Diastólica', 'BPM', 'PAM', 'Mín. / máx. PAS', 'Mín. / máx. PAD', 'Classificação da média'], [[s.sys, s.dia, v(s.bpm), s.pam, `${s.sysMin} / ${s.sysMax}`, `${s.diaMin} / ${s.diaMax}`, classifyPA(sc, s.sys, s.dia).nome]]);
+  text('Por turno', 12, PDF_RGB.accent, 'bold');
+  table(['Turno', 'PA média', 'BPM', 'Medições'], byTurno(rs).map((x) => [x.nome, x.n ? `${x.sys}/${x.dia}` : '–', v(x.bpm), x.n]));
+  const f = byFeeling(rs);
+  if (f.length) { room(30); text('Sentimentos e pressão média', 12, PDF_RGB.accent, 'bold'); table(['Sentimento', 'PA média', 'BPM', 'Medições'], f.map((x) => [x.nome, `${x.sys}/${x.dia}`, v(x.bpm), x.n])); }
+  if (window.Chart) {
+    for (const [kind, title] of [['pa', 'Pressão arterial (linhas tracejadas: referências da idade)'], ['bpm', 'Batimentos (linhas tracejadas: faixa de repouso)']]) {
+      room(80); text(title, 10.5, PDF_RGB.ink, 'bold');
+      doc.addImage(chartImage(rs, kind), 'PNG', M, y, W - 2 * M, (W - 2 * M) * 0.38); y += (W - 2 * M) * 0.38 + 6;
+    }
+  }
+  room(30); text('Medições', 12, PDF_RGB.accent, 'bold');
+  table(['Data e hora', 'Turno', 'PA', 'Classificação', 'BPM', 'BPM p/ idade', 'Braço / posição', 'Medicação', 'Sentimentos e notas'],
+    rs.slice().reverse().map((r) => [fmtDT(r.dt), TURNOS[turnoOf(r.dt)], `${r.sys}/${r.dia}`, classifyPA(sc, r.sys, r.dia).nome, v(r.bpm), classifyBPM(sc, r.bpm)?.nome ?? '–', [r.arm, r.pos].filter(Boolean).join(' / '), r.med, [r.feelings.join(', '), r.note].filter(Boolean).join('. ')]));
+  room(16);
+  text('Registro pessoal baseado em diretrizes públicas (SBC 2025, CONITEC/MS, AHA, NIH/NCBI). Não substitui acompanhamento ou avaliação médica.', 8.5, PDF_RGB.muted);
+  return doc;
+}
+const pdfName = () => `cardiolog-relatorio-${slug()}-${today()}.pdf`;
+$('#btnPdf').addEventListener('click', () => {
+  const rs = filtered(); if (!guard(rs)) return;
+  if (!window.jspdf) { $('#exportHelp').textContent = 'O gerador de PDF não carregou. Verifique a conexão e recarregue.'; return; }
+  buildPdf(rs).save(pdfName());
+});
+
+/* ===== Google Drive ===== */
+$('#btnDrive').addEventListener('click', () => { $('#driveClient').value = state.driveClientId || ''; $('#driveHelp').textContent = ''; $('#dlgDrive').showModal(); });
+async function shareFile(file) {
+  const help = $('#driveHelp');
+  if (!navigator.canShare || !navigator.canShare({ files: [file] })) { help.textContent = 'Este navegador não compartilha arquivos. Use o envio direto abaixo ou baixe o arquivo.'; return; }
+  try { await navigator.share({ files: [file], title: file.name }); help.textContent = 'Arquivo enviado ao compartilhamento.'; }
+  catch (e) { if (e.name !== 'AbortError') help.textContent = 'O compartilhamento falhou. Tente de novo.'; }
+}
+$('#btnShareJson').addEventListener('click', () => shareFile(new File([backupBlob()], backupName(), { type: 'application/json' })));
+$('#btnSharePdf').addEventListener('click', () => {
+  const rs = filtered();
+  if (!rs.length || !window.jspdf) { $('#driveHelp').textContent = 'Não há medições no filtro atual para gerar o PDF.'; return; }
+  shareFile(new File([buildPdf(rs).output('blob')], pdfName(), { type: 'application/pdf' }));
+});
+function loadGIS() {
+  if (window.google?.accounts?.oauth2) return Promise.resolve();
+  return new Promise((ok, fail) => { const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.onload = ok; s.onerror = fail; document.head.append(s); });
+}
+$('#driveForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const help = $('#driveHelp'), btn = $('#btnDriveUpload'), clientId = $('#driveClient').value.trim();
+  if (!/\.apps\.googleusercontent\.com$/.test(clientId)) { $('#driveClient').setAttribute('aria-invalid', 'true'); help.textContent = 'Cole o Client ID completo, terminado em .apps.googleusercontent.com.'; $('#driveClient').focus(); return; }
+  $('#driveClient').removeAttribute('aria-invalid');
+  if (location.protocol === 'file:') { help.textContent = 'O login do Google não funciona abrindo o arquivo direto. Publique o site ou use um servidor local.'; return; }
+  state.driveClientId = clientId; save();
+  btn.setAttribute('aria-busy', 'true'); btn.disabled = true; help.textContent = 'Abrindo o login do Google…';
+  const done = (msg) => { help.textContent = msg; btn.removeAttribute('aria-busy'); btn.disabled = false; };
+  try { await loadGIS(); } catch (err) { done('Não foi possível carregar o login do Google.'); return; }
+  const client = google.accounts.oauth2.initTokenClient({
+    client_id: clientId, scope: 'https://www.googleapis.com/auth/drive.file',
+    error_callback: () => done('Login cancelado ou bloqueado pelo navegador.'),
+    callback: async (tok) => {
+      if (tok.error) { done('O Google recusou a permissão: ' + tok.error); return; }
+      const body = new FormData();
+      body.append('metadata', new Blob([JSON.stringify({ name: backupName(), mimeType: 'application/json' })], { type: 'application/json' }));
+      body.append('file', backupBlob());
+      try {
+        const r = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart', { method: 'POST', headers: { Authorization: 'Bearer ' + tok.access_token }, body });
+        done(r.ok ? `Backup enviado ao seu Google Drive como ${backupName()}.` : `O Drive recusou o envio (erro ${r.status}). Confira a API e as origens autorizadas.`);
+      } catch (err) { done('Sem conexão com o Google Drive. Tente de novo.'); }
+    },
+  });
+  client.requestAccessToken();
+});
+
+/* ===== Boot ===== */
+tryShare();
+(function readFilterURL() {
+  const q = new URLSearchParams(location.search);
+  for (const k in filterEls) if (q.has(k)) $(filterEls[k]).value = q.get(k);
+})();
+window.addEventListener('hashchange', () => location.reload());
+syncModeBtn();
+setNow();
+render();
+// band filter options depend on the scheme, so re-apply it from the URL after the first render
+{ const q = new URLSearchParams(location.search); if (q.has('faixa')) { $('#flBand').value = q.get('faixa'); render(); } }
+setInterval(checkReminders, 30000);
+</script>
+</body>
+</html>
