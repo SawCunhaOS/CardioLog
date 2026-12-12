@@ -1,0 +1,21 @@
+# CardioLog: site público e estático. Buscadores e assistentes de IA podem indexar.
+# Os dados de saúde ficam só no navegador de quem usa; nada disso está no site.
+User-agent: *
+Allow: /
+
+# Buscadores e assistentes de IA, explicitamente liberados
+User-agent: Googlebot
+User-agent: Google-Extended
+User-agent: Bingbot
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: PerplexityBot
+User-agent: Applebot
+User-agent: Applebot-Extended
+Allow: /
+
+Sitemap: https://cardiolog.sawcunhaos.com.br/sitemap.xml
