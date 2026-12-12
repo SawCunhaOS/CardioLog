@@ -32,7 +32,8 @@ export function TopBar({ onProfiles, onReminders }: Props) {
           {/* the native select stays on top (transparent), so it opens the platform's own list */}
           <span className="langpick">
             <Icon name="globe" /><span aria-hidden="true">{LANG_CODE[lang]}</span>
-            <select aria-label={t.top.language} title={t.top.language} value={lang} onChange={(e) => setLang(e.target.value as Lang)}>
+            <label className="visually-hidden" htmlFor="langSelect">{t.top.language}</label>
+            <select id="langSelect" value={lang} onChange={(e) => setLang(e.target.value as Lang)}>
               {(Object.keys(LANGS) as Lang[]).map((l) => <option key={l} value={l} lang={LANGS[l].locale}>{LANGS[l].langName}</option>)}
             </select>
           </span>

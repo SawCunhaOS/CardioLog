@@ -54,10 +54,10 @@ export function DateField(p: Props) {
   return (
     <div className="datefield">
       <input {...d.attrs} inputMode="numeric" placeholder={t.fields.datePlaceholder} value={d.text} onChange={(e) => d.input(e, mask)} onBlur={d.blur} />
-      <button className="btn datefield__btn" type="button" aria-label={t.fields.calendar} onClick={() => { try { picker.current?.showPicker(); } catch { /* picker unavailable: typing still works */ } }}>
+      <button className="btn datefield__btn" type="button" id={`${p.id}-cal`} aria-label={t.fields.calendar} onClick={() => { try { picker.current?.showPicker(); } catch { /* picker unavailable: typing still works */ } }}>
         <Icon name="calendar" />
       </button>
-      <input ref={picker} className="datefield__picker" type="date" tabIndex={-1} aria-hidden="true" title={t.fields.calendar} value={d.value}
+      <input ref={picker} className="datefield__picker" type="date" tabIndex={-1} aria-hidden="true" aria-labelledby={`${p.id}-cal`} value={d.value}
         onChange={(e) => d.commit(e.target.value, e.target.value ? d.f.date(e.target.value) : '')} />
       {p.name && <input type="hidden" name={p.name} value={d.value} />}
     </div>
