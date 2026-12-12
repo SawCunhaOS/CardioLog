@@ -1,0 +1,23 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "instrument sans",
+        "createdAt": "2026-12-12T12:27:06.986Z",
+        "reason": "Corpo do tema Dose escolhido no deal do Hallmark; par com Schibsted Grotesk e DM Mono"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-12T12:27:06.994Z",
+        "reason": "Papel quente é o material do tema Dose (organizador de comprimidos à luz da manhã), escolhido deliberadamente"
+      }
+    ]
+  }
+}
