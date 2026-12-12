@@ -264,11 +264,20 @@ export const ptBR = {
     confirmDelete: (name: string, n: number) => `Excluir o perfil "${name}" e suas ${n} ${n === 1 ? 'medição' : 'medições'}? Faça um backup antes se quiser guardar.`,
   },
   reminders: {
-    title: 'Lembretes', hint: 'Os avisos aparecem enquanto o Cuidado Todo Dia estiver aberto em uma aba ou instalado no aparelho.',
+    title: 'Lembretes e medicamentos', hint: 'Os avisos aparecem enquanto o Cuidado Todo Dia estiver aberto em uma aba ou instalado no aparelho.',
     unsupported: 'Este navegador não oferece notificações.', enabled: 'Notificações ativadas.',
     blocked: 'O navegador bloqueou as notificações. Libere nas configurações do site.',
     enable: 'Ativar notificações', cancel: 'Cancelar', save: 'Salvar horários',
     notification: (shift: string, t: string) => `Hora da medição da ${shift.toLowerCase()} (${t}).`,
+  },
+  meds: {
+    title: (name: string) => `Medicamentos de ${name}`,
+    warning: 'Cadastre como está na sua receita. Não altere seu tratamento sem orientação médica.',
+    name: 'Medicamento', namePlaceholder: 'Ex.: Losartana', dose: 'Dose', dosePlaceholder: 'Ex.: 50 mg, 1 comprimido',
+    times: 'Horários', time: (n: number) => `Horário ${n}`, add: 'Adicionar medicamento', del: 'Remover', empty: 'Nenhum medicamento cadastrado.',
+    errName: 'Informe o nome do medicamento.',
+    notification: (name: string, dose: string) => `Hora do remédio: ${name}${dose ? `, ${dose}` : ''}.`,
+    report: 'Medicamentos informados pelo paciente', reportNone: 'Nenhum medicamento informado no app.',
   },
   report: {
     inRef: (pct: number) => `Dentro da referência: ${pct}% das medições`,

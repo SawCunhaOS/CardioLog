@@ -22,6 +22,9 @@ export async function mrpaPdfBlob(p: Profile, rep: MrpaReport, { t, f }: I18n): 
   text([P.valid(rep.valid, rep.minValid, MRPA.ideal.join('–')), P.excluded(rep.excluded), rep.accepted ? P.accepted : P.insufficient].join('\n'), 9.5);
   w.y += 2;
 
+  heading(t.meds.report);
+  if (p.meds?.length) table([t.meds.name, t.meds.dose, t.meds.times], p.meds.map((m) => [m.name, m.dose || '–', m.times.map(f.time).join(', ') || '–']));
+  else text(t.meds.reportNone, 9.5);
   heading(P.averages);
   table([P.total, t.mrpa.period.manha, t.mrpa.period.noite], [[pa(rep.total), pa(rep.manha), pa(rep.noite)]]);
   heading(P.daily);

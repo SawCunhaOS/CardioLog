@@ -81,6 +81,10 @@ export async function pdfBlob(p: Profile, rs: Reading[], period: string, i18n: I
   text(ref.concat(st.notes, !age || age.years >= 18 ? [t.ref.homeNote] : []).join('\n'), 9.5);
   w.y += 2;
 
+  if (p.meds?.length) {
+    heading(t.meds.report);
+    table([t.meds.name, t.meds.dose, t.meds.times], p.meds.map((m) => [m.name, m.dose || '–', m.times.map(f.time).join(', ') || '–']));
+  }
   heading(R.averages);
   table([R.sys, R.dia, t.history.cols.bpm, R.map, R.minMaxSys, R.minMaxDia, R.clsAvg],
     [[s.sys!, s.dia!, dash(s.bpm), s.pam!, `${s.sysMin} / ${s.sysMax}`, `${s.diaMin} / ${s.diaMax}`, t.classes[classifyPA(sc, s.sys!, s.dia!).key]]]);

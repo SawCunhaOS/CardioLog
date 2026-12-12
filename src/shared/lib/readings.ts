@@ -11,8 +11,10 @@ export interface Reading extends Measure {
   /** a series of 2–3 readings one minute apart; sys/dia/bpm then hold its average (seriesAverage) */
   series?: Measure[];
 }
-/** `mrpa`: an MRPA record in progress or done (day 0 and its length); see mrpa.ts. */
-export interface Profile { id: string; name: string; birth: string; records: Reading[]; mrpa?: { start: string; days: 4 | 5 | 6 } }
+/** A medicine as the person copied it from the prescription; the app never suggests doses or changes. */
+export interface Med { id: string; name: string; dose: string; times: string[] }
+/** `mrpa`: an MRPA record in progress or done (day 0 and its length); see mrpa.ts. `meds`: medicines and dose times. */
+export interface Profile { id: string; name: string; birth: string; records: Reading[]; mrpa?: { start: string; days: 4 | 5 | 6 }; meds?: Med[] }
 export interface Filters { periodo: string; turno: string; sentimento: string; faixa: string; busca: string }
 
 export const DEFAULT_FILTERS: Filters = { periodo: '30', turno: '', sentimento: '', faixa: '', busca: '' };
@@ -75,17 +77,28 @@ export function cleanRecord(r: Raw & { dt: string }): Reading {
   };
 }
 
+/** Medicines from untrusted data: a name is required, at most 20, 4 times each in 'HH:MM'. */
+export function cleanMeds(x: unknown): Med[] {
+  if (!Array.isArray(x)) return [];
+  return x.filter(isObject).map((m) => ({
+    id: text(m.id) || uid(), name: text(m.name).trim().slice(0, 60), dose: text(m.dose).trim().slice(0, 30),
+    times: (Array.isArray(m.times) ? m.times.map(text) : []).filter((t) => /^([01]\d|2[0-3]):[0-5]\d$/.test(t)).slice(0, 4).sort(),
+  })).filter((m) => m.name).slice(0, 20);
+}
+
 /** A profile from untrusted data, or null; invalid readings are dropped. */
 export function cleanProfile(p: unknown, fallbackName = 'Perfil'): Profile | null {
   if (!isObject(p) || !Array.isArray(p.records)) return null;
   const birth = text(p.birth), m = isObject(p.mrpa) ? p.mrpa : null;
   const mrpa = m && /^\d{4}-\d\d-\d\d$/.test(text(m.start)) && [4, 5, 6].includes(Number(m.days))
     ? { start: text(m.start), days: Number(m.days) as 4 | 5 | 6 } : null;
+  const meds = cleanMeds(p.meds);
   return {
     id: text(p.id) || uid(), name: text(p.name).slice(0, 40) || fallbackName,
     birth: /^\d{4}-\d\d-\d\d$/.test(birth) ? birth : '',
     records: p.records.filter(validRecord).map(cleanRecord),
     ...(mrpa ? { mrpa } : {}),
+    ...(meds.length ? { meds } : {}),
   };
 }
 

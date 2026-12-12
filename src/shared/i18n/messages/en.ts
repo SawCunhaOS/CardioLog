@@ -265,11 +265,20 @@ export const en: Messages = {
     confirmDelete: (name, n) => `Delete the profile "${name}" and its ${n} ${n === 1 ? 'reading' : 'readings'}? Download a backup first if you want to keep them.`,
   },
   reminders: {
-    title: 'Reminders', hint: 'Notifications appear while Cuidado Todo Dia is open in a tab or installed on the device.',
+    title: 'Reminders and medicines', hint: 'Notifications appear while Cuidado Todo Dia is open in a tab or installed on the device.',
     unsupported: 'This browser does not support notifications.', enabled: 'Notifications enabled.',
     blocked: 'The browser blocked notifications. Allow them in the site settings.',
     enable: 'Enable notifications', cancel: 'Cancel', save: 'Save times',
     notification: (shift, t) => `Time for your ${shift.toLowerCase()} reading (${t}).`,
+  },
+  meds: {
+    title: (name: string) => `Medicines for ${name}`,
+    warning: 'Enter them as written on your prescription. Do not change your treatment without medical advice.',
+    name: 'Medicine', namePlaceholder: 'E.g. Losartan', dose: 'Dose', dosePlaceholder: 'E.g. 50 mg, 1 tablet',
+    times: 'Times', time: (n: number) => `Time ${n}`, add: 'Add medicine', del: 'Remove', empty: 'No medicines added.',
+    errName: 'Enter the medicine name.',
+    notification: (name: string, dose: string) => `Time for your medicine: ${name}${dose ? `, ${dose}` : ''}.`,
+    report: 'Medicines reported by the patient', reportNone: 'No medicines entered in the app.',
   },
   report: {
     inRef: (pct: number) => `Within reference: ${pct}% of readings`,

@@ -92,3 +92,13 @@ describe('batimento irregular', () => {
     expect(r('2026-12-01T08:00', 120).irregular).toBeUndefined();
   });
 });
+
+describe('medicamentos', async () => {
+  const { cleanMeds } = await import('./readings');
+  it('valida nome, dose e horários vindos de backup', () => {
+    const ms = cleanMeds([{ name: ' Losartana ', dose: '50 mg', times: ['20:00', '08:00', '25:00', 'x'] }, { name: '' }, 'lixo']);
+    expect(ms).toHaveLength(1);
+    expect(ms[0]).toMatchObject({ name: 'Losartana', dose: '50 mg', times: ['08:00', '20:00'] });
+    expect(cleanMeds(null)).toEqual([]);
+  });
+});
