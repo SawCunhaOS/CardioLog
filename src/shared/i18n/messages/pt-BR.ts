@@ -3,8 +3,8 @@ export const ptBR = {
   locale: 'pt-BR',
   langName: 'Português',
   meta: {
-    title: 'Cuidado Todo Dia: histórico de pressão arterial',
-    description: 'Registre pressão arterial, batimentos e como você se sentiu, com padrões por idade, gráficos e relatórios em PDF, sem cadastro.',
+    title: 'Cuidado Todo Dia: pressão, glicemia, peso e remédios',
+    description: 'Registre pressão arterial, glicemia, peso e doses de remédio, com referências por idade e relatório para o médico em PDF. Sem cadastro: os dados ficam no seu aparelho.',
   },
   slogan: 'Meu cuidado, minha vida',
   loading: 'Carregando o Cuidado Todo Dia…',

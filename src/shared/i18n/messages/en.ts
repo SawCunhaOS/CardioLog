@@ -3,8 +3,8 @@ export const en: Messages = {
   locale: 'en-US',
   langName: 'English',
   meta: {
-    title: 'Cuidado Todo Dia: blood pressure log',
-    description: 'Log blood pressure, heart rate and how you felt, with age-based references, charts and PDF reports, no sign-up.',
+    title: 'Cuidado Todo Dia: blood pressure, glucose, weight and medicines',
+    description: 'Log blood pressure, glucose, weight and medicine doses, with age-based references and a PDF report for your doctor. No sign-up: your data stays on your device.',
   },
   slogan: 'My care, my life',
   loading: 'Loading Cuidado Todo Dia…',

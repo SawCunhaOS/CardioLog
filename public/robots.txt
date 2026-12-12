@@ -1,4 +1,4 @@
-# Cuidado Todo Dia: site público e estático. Buscadores e assistentes de IA podem indexar.
+# Cuidado Todo Dia: site público e estático (registro pessoal de pressão, glicemia, peso e remédios). Buscadores e assistentes de IA podem indexar.
 # Os dados de saúde ficam só no navegador de quem usa; nada disso está no site.
 User-agent: *
 Allow: /

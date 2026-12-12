@@ -3,8 +3,8 @@ export const es: Messages = {
   locale: 'es',
   langName: 'Español',
   meta: {
-    title: 'Cuidado Todo Dia: historial de presión arterial',
-    description: 'Registra la presión arterial, el pulso y cómo te sentiste, con referencias por edad, gráficos e informes en PDF, sin registro.',
+    title: 'Cuidado Todo Dia: presión, glucemia, peso y remedios',
+    description: 'Registra presión arterial, glucemia, peso y dosis de remedios, con referencias por edad e informe en PDF para el médico. Sin registro: los datos quedan en tu dispositivo.',
   },
   slogan: 'Mi cuidado, mi vida',
   loading: 'Cargando Cuidado Todo Dia…',

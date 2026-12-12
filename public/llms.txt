@@ -2,31 +2,41 @@
 
 *Meu cuidado, minha vida.*
 
-> Aplicativo web gratuito, em português, inglês e espanhol, para registrar pressão arterial, batimentos e bem-estar. Sem cadastro e sem servidor: os dados ficam no navegador do aparelho. Instalável no Android e no iPhone e funciona sem internet. Ferramenta de registro pessoal; não substitui avaliação médica.
+> Aplicativo web gratuito, em português, inglês e espanhol, para registrar pressão arterial, glicemia, peso e doses de remédio, e levar um relatório ao médico. Sem cadastro e sem servidor: os dados ficam no navegador do aparelho. Instalável no Android e no iPhone e funciona sem internet. Ferramenta de registro pessoal; não substitui avaliação médica, não faz diagnóstico e não indica conduta.
 
 Endereço: https://cuidadotododia.sawcunhaos.com.br/
+Código-fonte: https://github.com/SawCunhaOS/CuidadoTodoDia
 
-## O que faz
+## Telas
 
-- Registra pressão sistólica e diastólica, batimentos por minuto, braço, posição, uso de medicação, sentimentos e observações.
-- Organiza o dia em três turnos: manhã (05h–11h59), tarde (12h–17h59) e noite (18h–04h59).
-- Classifica cada medição pela idade da pessoa, segundo a diretriz de hipertensão da Sociedade Brasileira de Cardiologia (SBC 2025), com referências pediátricas e de idosos; sem data de nascimento, usa o padrão adulto de 18 a 64 anos.
-- Mostra histórico com filtros por período, turno, sentimento e faixa de pressão, gráficos e médias por turno.
-- Exporta relatório em PDF para levar à consulta, planilha CSV, resumo para WhatsApp e link somente leitura.
-- Faz backup em arquivo JSON e, opcionalmente, envia ao Google Drive da própria pessoa.
-- Vários perfis no mesmo aparelho (por exemplo, para acompanhar pai e mãe).
+- Hoje: próximo remédio e o tempo que falta; registrar pressão, glicemia, peso ou dose; cartões por turno (manhã 05h–11h59, tarde 12h–17h59, noite 18h–04h59) para pressão e glicemia; cartões de peso, IMC e cintura/altura; doses de hoje.
+- Remédios: cadastro copiado da receita (nome, concentração, forma, quanto tomar, horários, dias, período, instruções), sem banco de remédios nem sugestão de dose. Lembretes com avisos e arquivo de agenda (.ics).
+- Histórico: uma aba por tipo de registro (pressão, glicemia, peso, medicamentos), com filtros, gráficos e tabelas.
+- Relatório: resumo sem gráficos para a consulta; a página, a impressão e o PDF saem iguais; link somente leitura com código do pacote.
+- Exportar: CSV, PDF, WhatsApp, link de leitura, backup JSON e Google Drive da própria pessoa.
 
-## Privacidade
+## Como classifica
 
-- Não há cadastro, conta nem banco de dados no servidor. Tudo fica no armazenamento local do navegador.
+- Pressão: faixas por idade da Diretriz Brasileira de Hipertensão Arterial 2025 (SBC); sem data de nascimento, padrão adulto de 18 a 64 anos. Medição guiada, com 1 ou 3 medidas (média das duas últimas). Registro no formato MRPA (Diretrizes de Medidas da PA 2023).
+- Glicemia: Sociedade Brasileira de Diabetes; alerta de hipoglicemia em qualquer perfil; sem diagnóstico, só o jejum tem referência; em tratamento, metas por grupo.
+- Peso e IMC: SISVAN / Ministério da Saúde (adulto 20–59, idoso a partir de 60); cintura/altura com faixas de risco (NICE).
+- Frequência cardíaca máxima: 220 − idade (AHA).
+
+## Privacidade e integridade
+
+- Não há cadastro, conta nem banco de dados no servidor. Tudo fica no IndexedDB do navegador.
 - Os dados só saem do aparelho quando a pessoa exporta, compartilha ou envia um backup.
+- Cada registro recebe um código SHA-256 encadeado, que mostra se algo foi alterado fora do app. Não é assinatura digital.
+- Registros não são apagados: são anulados com motivo e saem das médias.
 
 ## Fontes clínicas
 
-- Sociedade Brasileira de Cardiologia, diretriz de hipertensão de 2025 (SBC 2025)
-- CONITEC / Ministério da Saúde
-- American Heart Association (AHA)
-- NIH / NCBI
+- Diretriz Brasileira de Hipertensão Arterial 2025 (SBC): https://www.scielo.br/j/abc/a/BXT7Vk4B9VKQnJFsJhgJ4Hn/?lang=pt
+- Diretrizes Brasileiras de Medidas da PA 2023: https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11186661/
+- PCDT Hipertensão Arterial Sistêmica (CONITEC/MS): https://www.gov.br/conitec/pt-br/midias/protocolos/pcdt-hipertensao-arterial-sistemica.pdf
+- Sociedade Brasileira de Diabetes, metas de controle glicêmico: https://diretriz.diabetes.org.br/metas-de-controle-glicemico/
+- SISVAN / Ministério da Saúde: https://www.gov.br/saude/pt-br/composicao/saps/vigilancia-alimentar-e-nutricional/sisvan
+- American Heart Association (AHA), NICE, NIH / NCBI
 
 ## Aviso
 
