@@ -6,7 +6,7 @@ import { DateField, TimeField } from '@/shared/ui/DateField';
 import { cleanRecord, seriesAverage, seriesSpread, uid, validMeasure, type Measure, type Reading } from '@/shared/lib/readings';
 
 export type MeasureCount = 1 | 3;
-interface Props { editing: Reading | null; count: MeasureCount; onSave: (r: Reading) => void; onCancel: () => void }
+interface Props { count: MeasureCount; onSave: (r: Reading) => void; onCancel: () => void }
 
 /** Ids of row i's inputs; the first row keeps the ids the rest of the app focuses (fSys...). */
 const ids = (i: number) => ({ sys: `fSys${i || ''}`, dia: `fDia${i || ''}`, bpm: `fBpm${i || ''}` });
@@ -29,17 +29,17 @@ function MinuteTimer() {
   );
 }
 
-/** Uncontrolled form: the page remounts it (via key) to reset or to load a reading for editing. */
-export function ReadingForm({ editing: e, count, onSave, onCancel }: Props) {
+/** Uncontrolled form: the page remounts it (via key) to reset. Saved readings are never edited, only annulled. */
+export function ReadingForm({ count, onSave, onCancel }: Props) {
   const { t } = useI18n();
   const [error, setError] = useState('');
   const [invalid, setInvalid] = useState<string[]>([]);
   // optional details (medication, feelings, notes) fold away on phones; the count says how many are filled
   const countExtras = (med: string, feelings: number, note: string) => (med && med !== 'na' ? 1 : 0) + feelings + (note.trim() ? 1 : 0);
-  const [extras, setExtras] = useState(() => (e ? countExtras(e.med, e.feelings.length, e.note) : 0));
+  const [extras, setExtras] = useState(0);
   const [more, setMore] = useState(extras > 0);
-  const rows: (Measure | undefined)[] = Array.from({ length: count }, (_, i) => (e?.series ?? (e ? [e] : []))[i]);
-  const [live, setLive] = useState<Measure[]>(() => rows.filter((m): m is Measure => !!m));
+  const rows: undefined[] = Array.from({ length: count }, () => undefined);
+  const [live, setLive] = useState<Measure[]>([]);
 
   const readRows = (fd: FormData) => rows.map((_, i) => ({ sys: field(fd, `sys${i}`), dia: field(fd, `dia${i}`), bpm: field(fd, `bpm${i}`) }));
   const toMeasures = (raw: ReturnType<typeof readRows>) =>
@@ -65,14 +65,14 @@ export function ReadingForm({ editing: e, count, onSave, onCancel }: Props) {
     setError('');
     const ms = toMeasures(raw);
     onSave(cleanRecord({
-      id: e?.id || uid(), dt: `${date}T${time}`, ...ms[0], ...(count > 1 ? { series: ms } : {}),
+      id: uid(), dt: `${date}T${time}`, ...ms[0], ...(count > 1 ? { series: ms } : {}),
       irregular: fd.get('irregular') === 'on', arm: field(fd, 'arm'), pos: field(fd, 'pos'), med: field(fd, 'med'),
       feelings: fd.getAll('feel').filter((f) => typeof f === 'string'), note: field(fd, 'note').trim(),
     }));
   }
 
   const inv = (n: string) => (invalid.includes(n) ? true : undefined);
-  const dt0 = e?.dt ?? localISO(new Date());
+  const dt0 = localISO(new Date());
   const keys = (name: string, opts: readonly string[], labels: Record<string, string>, checked: string) => (
     <div className="keys">
       {opts.map((v) => (
@@ -83,21 +83,21 @@ export function ReadingForm({ editing: e, count, onSave, onCancel }: Props) {
       ))}
     </div>
   );
-  const row = (m: Measure | undefined, i: number) => {
+  const row = (i: number) => {
     const id = ids(i);
     return (
       <>
         <div className="field reading">
           <label htmlFor={id.sys}>{t.form.sys}</label>
-          <input type="number" id={id.sys} name={`sys${i}`} inputMode="numeric" min={50} max={300} required defaultValue={m?.sys} aria-invalid={inv(id.sys)} />
+          <input type="number" id={id.sys} name={`sys${i}`} inputMode="numeric" min={50} max={300} required aria-invalid={inv(id.sys)} />
         </div>
         <div className="field reading">
           <label htmlFor={id.dia}>{t.form.dia}</label>
-          <input type="number" id={id.dia} name={`dia${i}`} inputMode="numeric" min={30} max={200} required defaultValue={m?.dia} aria-invalid={inv(id.dia)} />
+          <input type="number" id={id.dia} name={`dia${i}`} inputMode="numeric" min={30} max={200} required aria-invalid={inv(id.dia)} />
         </div>
         <div className="field reading">
           <label htmlFor={id.bpm}>{t.form.bpm}</label>
-          <input type="number" id={id.bpm} name={`bpm${i}`} inputMode="numeric" min={25} max={250} defaultValue={m?.bpm ?? ''} aria-invalid={inv(id.bpm)} />
+          <input type="number" id={id.bpm} name={`bpm${i}`} inputMode="numeric" min={25} max={250} aria-invalid={inv(id.bpm)} />
         </div>
       </>
     );
@@ -111,12 +111,12 @@ export function ReadingForm({ editing: e, count, onSave, onCancel }: Props) {
         setExtras(countExtras(field(fd, 'med'), fd.getAll('feel').length, field(fd, 'note')));
         if (count > 1) setLive(toMeasures(readRows(fd)));
       }}>
-      <h2 id="formTitle" tabIndex={-1}>{e ? t.form.editTitle : count > 1 ? t.measure.three : t.form.title}</h2>
+      <h2 id="formTitle" tabIndex={-1}>{count > 1 ? t.measure.three : t.form.title}</h2>
       <div className="form-grid">
-        {count === 1 ? row(rows[0], 0) : rows.map((m, i) => (
+        {count === 1 ? row(0) : rows.map((_, i) => (
           <fieldset className="span-3 series-row" key={i}>
             <legend>{t.measure.nth(i + 1)}</legend>
-            <div className="form-grid">{row(m, i)}</div>
+            <div className="form-grid">{row(i)}</div>
             {i < count - 1 && <MinuteTimer />}
           </fieldset>
         ))}
@@ -127,7 +127,7 @@ export function ReadingForm({ editing: e, count, onSave, onCancel }: Props) {
           </div>
         )}
         <label className="check span-3">
-          <input type="checkbox" name="irregular" defaultChecked={e?.irregular} />
+          <input type="checkbox" name="irregular" />
           {t.irregular.label}
         </label>
         <div className="field span-2">
@@ -138,19 +138,19 @@ export function ReadingForm({ editing: e, count, onSave, onCancel }: Props) {
           <label htmlFor="fTime">{t.form.time}</label>
           <TimeField id="fTime" name="time" required defaultValue={dt0.slice(11, 16)} invalid={inv('fTime')} />
         </div>
-        <fieldset className="span-3"><legend>{t.form.arm}</legend>{keys('arm', ARMS, t.arm, e?.arm || 'left')}</fieldset>
-        <fieldset className="span-3"><legend>{t.form.position}</legend>{keys('pos', POSITIONS, t.position, e?.pos || 'sitting')}</fieldset>
+        <fieldset className="span-3"><legend>{t.form.arm}</legend>{keys('arm', ARMS, t.arm, 'left')}</fieldset>
+        <fieldset className="span-3"><legend>{t.form.position}</legend>{keys('pos', POSITIONS, t.position, 'sitting')}</fieldset>
         <button className="btn form-more__toggle" type="button" aria-expanded={more} aria-controls="formMore" onClick={() => setMore((m) => !m)}>
           {t.form.more(extras)}
         </button>
         <div className="form-more" id="formMore" data-open={more}>
-        <fieldset className="span-3"><legend>{t.form.medication}</legend>{keys('med', MEDS, t.med, e?.med || 'na')}</fieldset>
+        <fieldset className="span-3"><legend>{t.form.medication}</legend>{keys('med', MEDS, t.med, 'na')}</fieldset>
         <fieldset className="span-3">
           <legend>{t.form.feeling}</legend>
           <div className="keys keys--chips">
             {FEELINGS.map((f) => (
               <span key={f} className="key">
-                <input type="checkbox" name="feel" id={`feel-${f}`} value={f} defaultChecked={e?.feelings.includes(f)} />
+                <input type="checkbox" name="feel" id={`feel-${f}`} value={f} />
                 <label htmlFor={`feel-${f}`}>{t.feelings[f]}</label>
               </span>
             ))}
@@ -158,13 +158,13 @@ export function ReadingForm({ editing: e, count, onSave, onCancel }: Props) {
         </fieldset>
         <div className="field span-3">
           <label htmlFor="fNote">{t.form.notes}</label>
-          <textarea id="fNote" name="note" maxLength={500} placeholder={t.form.notesPlaceholder} defaultValue={e?.note} />
+          <textarea id="fNote" name="note" maxLength={500} placeholder={t.form.notesPlaceholder} />
         </div>
         </div>
       </div>
       <div className="form-actions">
-        <button className="btn btn--primary" type="submit">{e ? t.form.saveEdit : t.form.save}</button>
-        <button className="btn btn--text" type="button" onClick={onCancel}>{e ? t.form.cancelEdit : t.measure.cancel}</button>
+        <button className="btn btn--primary" type="submit">{t.form.save}</button>
+        <button className="btn btn--text" type="button" onClick={onCancel}>{t.measure.cancel}</button>
       </div>
       <p className={error ? 'help help--error' : 'help'} aria-live="polite">{error}</p>
     </form>

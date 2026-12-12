@@ -3,10 +3,12 @@ import { classifyGlucose, shareInRange, targetGroup } from '@/shared/lib/glucose
 import { periodStart } from '@/shared/lib/readings';
 import { useI18n } from '@/shared/i18n';
 import { Badge } from '@/shared/ui/Badge';
+import { IntegrityBadge, useAnnul, type Checks } from '@/features/integrity/integrity';
 
 /** Glucose readings of the chosen period, newest first, with the reference that applies to this profile. */
-export function GlucoseHistory({ periodo }: { periodo: string }) {
-  const { profile, age, now, readOnly, patchProfile } = useStore();
+export function GlucoseHistory({ periodo, checks }: { periodo: string; checks: Checks }) {
+  const { profile, age, now, readOnly } = useStore();
+  const annul = useAnnul();
   const { t, f } = useI18n(), G = t.glucose;
   const all = profile.glucose ?? [];
   if (!all.length) return null;
@@ -28,12 +30,12 @@ export function GlucoseHistory({ periodo }: { periodo: string }) {
                   const c = classifyGlucose(g.value, g.moment, profile.diabetesMode, group);
                   return (
                     <tr key={g.id}>
-                      <td>{f.dateTime(g.dt)}</td>
+                      <td>{f.dateTime(g.dt)} <IntegrityBadge checks={checks} category="glucose" id={g.id} hash={g.hash} /></td>
                       <td className="mono">{g.value} mg/dL</td>
                       <td>{G.momentsShort[g.moment]}</td>
                       <td>{c.sev !== null && <Badge sev={c.sev}>{G.cls[c.key]}</Badge>}{c.range && <><br /><small className="muted">{G.target(c.range[0], c.range[1])}</small></>}</td>
                       <td className="cell-note">{[...g.tags.map((x) => G.tagLabels[x]), g.note].filter(Boolean).join(' · ')}</td>
-                      {!readOnly && <td className="td-actions"><button className="btn btn--text" type="button" onClick={() => confirm(t.records.confirmDelete) && patchProfile(profile.id, { glucose: all.filter((x) => x.id !== g.id) })}>{t.records.del}</button></td>}
+                      {!readOnly && <td className="td-actions"><button className="btn btn--text" type="button" onClick={() => annul('glucose', g.id)}>{t.integrity.annul}</button></td>}
                     </tr>
                   );
                 })}

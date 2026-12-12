@@ -1,7 +1,8 @@
+import { cleanSignature, type Signature } from './integrity';
 import { BMI, type Sev } from './clinical';
 import { isObject, text, uid } from './readings';
 
-export interface Anthro { id: string; dt: string; weightKg: number; heightCm: number; waistCm?: number; note: string }
+export interface Anthro extends Partial<Signature> { id: string; dt: string; weightKg: number; heightCm: number; waistCm?: number; note: string }
 export type BmiKey = 'low' | 'adequate' | 'over' | 'ob1' | 'ob2' | 'ob3';
 export type WhtrKey = 'ok' | 'increased' | 'high';
 
@@ -16,6 +17,7 @@ export function cleanAnthro(x: unknown): Anthro | null {
     id: text(x.id) || uid(), dt, weightKg, heightCm,
     ...(Number.isFinite(waist) && waist >= 30 && waist <= 250 ? { waistCm: round(waist, 1) } : {}),
     note: text(x.note).slice(0, 200),
+    ...cleanSignature(x),
   };
 }
 

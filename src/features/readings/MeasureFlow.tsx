@@ -8,7 +8,7 @@ import { AnthroForm } from '@/features/anthro/AnthroForm';
 
 type Step = 'start' | 'guide' | 'kind' | 'form' | 'glucose' | 'anthro';
 interface Prefs { skipGuide: boolean; count: MeasureCount }
-interface Props { editing: Reading | null; message: string; onSave: (r: Reading) => void; onCancel: () => void }
+interface Props { message: string; onSave: (r: Reading) => void; onCancel: () => void }
 
 /* device preference, not profile data: kept apart from the readings */
 const KEY = 'cardiolog:measure';
@@ -23,14 +23,13 @@ function savePrefs(p: Prefs) { try { localStorage.setItem(KEY, JSON.stringify(p)
 
 /**
  * "Log a reading" as a short guided flow: how to measure (SBC 2025, Fig. 3.1), one or three readings, then the form.
- * Editing jumps straight to the form with the reading's own series.
  */
-export function MeasureFlow({ editing, message, onSave, onCancel }: Props) {
+export function MeasureFlow({ message, onSave, onCancel }: Props) {
   const { profile } = useStore();
   const { t } = useI18n();
   const [prefs, setPrefs] = useState(loadPrefs);
-  const [step, setStep] = useState<Step>(editing ? 'form' : 'start');
-  const [count, setCount] = useState<MeasureCount>(editing ? (editing.series ? 3 : 1) : prefs.count);
+  const [step, setStep] = useState<Step>('start');
+  const [count, setCount] = useState<MeasureCount>(prefs.count);
   const [own, setOwn] = useState<{ msg: string; alert: boolean } | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const first = useRef(true);
@@ -114,7 +113,7 @@ export function MeasureFlow({ editing, message, onSave, onCancel }: Props) {
       )}
 
       {step === 'form' && (
-        <ReadingForm editing={editing} count={count}
+        <ReadingForm count={count}
           onSave={(r) => { setStep('start'); onSave(r); }}
           onCancel={() => { setStep('start'); onCancel(); }} />
       )}

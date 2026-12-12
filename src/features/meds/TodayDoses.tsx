@@ -8,7 +8,7 @@ import { medLabel } from './lib/schedule';
 
 /** The day's doses in time order, each marked taken or skipped; "when needed" medicines log an extra dose. */
 export function TodayDoses() {
-  const { profile, now, readOnly, patchProfile } = useStore();
+  const { profile, now, readOnly, patchProfile, annul } = useStore();
   const { t, f } = useI18n(), D = t.doses;
   const [skipping, setSkipping] = useState<string | null>(null);
   const meds = (profile.meds ?? []).filter((m) => m.active);
@@ -26,7 +26,7 @@ export function TodayDoses() {
       { id: status === 'extra' ? uid() : logId(m.id, date, time), medId: m.id, medName: m.name, date, time: status === 'extra' ? '' : time, status, at, ...(reason ? { reason } : {}) }]);
     setSkipping(null);
   };
-  const undo = (id: string) => save(logs.filter((l) => l.id !== id));
+  const undo = (id: string) => annul('medLog', id, t.integrity.undone);
 
   return (
     <article className="refcard doses" aria-labelledby="dosesTitle">

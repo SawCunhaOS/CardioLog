@@ -168,8 +168,6 @@ dialog ol { margin: 0; padding-left: 1.2em; display: grid; gap: var(--space-2xs)
 .dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-xs); margin-top: var(--space-lg); }
 .profile-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 11rem) auto; gap: var(--space-xs); align-items: end; padding-bottom: var(--space-sm); border-bottom: 1px solid var(--color-rule); }
 
-.toast { position: fixed; left: 50%; bottom: var(--space-lg); z-index: var(--z-toast); display: flex; align-items: center; gap: var(--space-md); max-width: calc(100% - 32px); padding: var(--space-xs) var(--space-xs) var(--space-xs) var(--space-md); border-radius: var(--radius-input); background: var(--color-ink); color: var(--color-paper); transform: translateX(-50%); }
-.toast .btn--text { color: var(--color-paper); text-decoration-color: currentColor; }
 
 footer { padding-block: var(--space-xl); border-top: 1px solid var(--color-rule); font-size: var(--text-sm); color: var(--color-ink-2); }
 footer p + p { margin-top: var(--space-xs); }
@@ -211,8 +209,7 @@ footer p + p { margin-top: var(--space-xs); }
   .tabs a[aria-current="page"] .icon { color: var(--color-accent); }
   .tabs .icon { display: block; }
   body:has(.tabs) { padding-bottom: calc(var(--space-2xl) + env(safe-area-inset-bottom)); }
-  body:has(.tabs) .toast { bottom: calc(80px + env(safe-area-inset-bottom)); }
-
+  body:has(.tabs) 
   .today { gap: var(--space-lg); }
   .refcard { padding: var(--space-md); }
   .tray { padding: var(--space-md); }
@@ -265,18 +262,16 @@ footer p + p { margin-top: var(--space-xs); }
   .label-card { grid-column: 1; grid-row: auto; }
   .compartment__stub { order: 1; }
 }
-/* motion is state: a new reading's stamp lands, dialogs and the toast arrive */
+/* motion is state: a new reading's stamp lands, dialogs arrive */
 @keyframes stamp-land { from { opacity: 0; transform: rotate(-8deg) scale(1.35); } to { opacity: 1; transform: rotate(-2deg) scale(1); } }
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
 .stamp--new { animation: stamp-land var(--dur-short) var(--ease-out) both; }
 dialog[open] { animation: rise var(--dur-short) var(--ease-out); }
 dialog[open]::backdrop { animation: fade var(--dur-short) var(--ease-out); }
-.toast:not([hidden]) { animation: rise var(--dur-short) var(--ease-out); }
 @media (prefers-reduced-motion: reduce) {
   /* keep the state change, drop the travel: fades only, presses don't move */
-  .stamp--new, dialog[open], .toast:not([hidden]) { animation-name: fade; }
-  .btn:active, .keys input:active + label { transform: none; }
+  .stamp--new, dialog[open],   .btn:active, .keys input:active + label { transform: none; }
 }
 @media print {
   .bar, .tray, .filters, #exportar, .td-actions-cell, .notice { display: none !important; }
@@ -334,3 +329,5 @@ dialog[open]::backdrop { animation: fade var(--dur-short) var(--ease-out); }
 .measure__more { margin-top: var(--space-xs); }
 .doses__skip { display: flex; gap: var(--space-2xs); align-items: center; }
 .doses__skip select { min-height: 2.5rem; }
+.annulled { display: grid; gap: var(--space-xs); margin: var(--space-xs) 0 0; padding: 0; list-style: none; }
+.integrity__title { font-size: var(--text-lg); }

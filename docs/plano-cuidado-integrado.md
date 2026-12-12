@@ -143,14 +143,23 @@ escolher com o médico. O app não deduz a categoria.
   hoje, só as doses cujo horário já passou. As doses previstas vêm dos horários atuais (limitação anotada no código).
 - Histórico: "Adesão aos medicamentos" no período, só como dado, com a nota de como a conta é feita.
 
-### F7. Integridade SHA-256 e anulação 🟠 (depende da decisão 4)
+### F7. Integridade SHA-256 e anulação ✅
 
-- `crypto.subtle.digest('SHA-256')` sobre o payload canônico (§6.2), cadeia por categoria iniciando em `GENESIS`.
-  Assíncrono, em lotes para 10 anos de dados.
-- Anular com motivo: o registro fica riscado e sai das médias. Excluir medição deixa de existir. Perfil e dados
-  inteiros continuam apagáveis (conflito 5).
-- Selos ✅ Válida / 🚫 Anulada / ⚠️ Não confere, hash abreviado (`#8f3a1c`), com a nota de limitação.
-- Registros antigos, sem hash, recebem a cadeia na migração, marcados como "assinado na migração".
+- `shared/lib/integrity.ts`: SHA-256 (`crypto.subtle`) sobre um payload canônico (categoria, id, perfil, campos
+  do registro, `signedAt`, `prevHash`), cadeia por categoria (pressão, glicemia, peso, doses) iniciando em `GENESIS`.
+  `shared/lib/signing.ts` assina o perfil e verifica as cadeias; a store assina em segundo plano, uma passada por vez.
+- Registros antigos, sem hash, entram na cadeia na primeira abertura, em ordem de data. O `signedAt` mostra que a
+  assinatura é posterior ao registro; o selo "assinado na migração" ficou de fora (o `signedAt` já diz isso).
+- Anular com motivo (`prompt`) substitui Excluir e Editar: o registro vai para `Profile.annulled` e sai de listas,
+  médias, gráficos e exportações, mas continua na cadeia e aparece riscado em "Registros anulados". O "Desfazer"
+  das doses de hoje anula com o motivo "Desfeito no app logo após registrar". Excluir o perfil inteiro continua.
+- Medição de pressão deixou de ser editável (editar quebraria a assinatura): para corrigir, anula e registra de novo.
+  O aviso com "Desfazer" da exclusão saiu junto.
+- Selos "Confere #xxxxxx" e "Não confere" no Histórico, resumo da verificação e a nota de limitação (não é
+  assinatura digital ICP-Brasil, não impede falsificação deliberada), nos três idiomas.
+- O backup leva o `id` do perfil, as assinaturas e os anulados; a restauração substitui o perfil inteiro, para a
+  cadeia continuar conferindo.
+- Testado no navegador: nota alterada direto no IndexedDB aparece como "Não confere".
 
 ### F8. Página Relatório Médico unificada 🔴
 

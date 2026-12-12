@@ -1,3 +1,4 @@
+import { cleanSignature, type Category, type Signature } from './integrity';
 import { cleanMedLogs, cleanMeds, type Med, type MedLog } from './meds';
 import { cleanGlucose, type Glucose } from './glucose';
 import { cleanAnthro, type Anthro } from './anthro';
@@ -5,7 +6,7 @@ import { ARMS, FEELINGS, MEDS, POSITIONS, TURNO_KEYS, classifyPA, localISO, turn
 
 /** One cuff reading. */
 export interface Measure { sys: number; dia: number; bpm: number | null }
-export interface Reading extends Measure {
+export interface Reading extends Measure, Partial<Signature> {
   id: string; dt: string;
   /** language-neutral keys (see clinical.ts); labels come from i18n */
   arm: string; pos: string; med: string; feelings: Feeling[]; note: string;
@@ -21,7 +22,10 @@ export type ElderlyCare = 'healthy' | 'compromised' | 'veryCompromised';
 /** `mrpa`: an MRPA record in progress or done (day 0 and its length); see mrpa.ts. `meds`: medicines and dose times. */
 export interface Profile { id: string; name: string; birth: string; records: Reading[]; mrpa?: { start: string; days: 4 | 5 | 6 }; meds?: Med[];
   heightCm?: number; diabetesMode?: DiabetesMode; elderlyCare?: ElderlyCare;
-  glucose?: Glucose[]; anthro?: Anthro[]; medLogs?: MedLog[] }
+  glucose?: Glucose[]; anthro?: Anthro[]; medLogs?: MedLog[]; annulled?: Annulled[] }
+
+/** An entry taken out of every average and list but kept, signature and all, with when and why (spec §6.3). */
+export interface Annulled { category: Category; record: Reading | Glucose | Anthro | MedLog; at: string; reason: string }
 export interface Filters { periodo: string; turno: string; sentimento: string; faixa: string; busca: string }
 
 export const DEFAULT_FILTERS: Filters = { periodo: '30', turno: '', sentimento: '', faixa: '', busca: '' };
@@ -81,6 +85,7 @@ export function cleanRecord(r: Raw & { dt: string }): Reading {
     note: text(r.note).slice(0, 500),
     ...(series.length >= 2 ? { series } : {}),
     ...(r.irregular === true ? { irregular: true } : {}),
+    ...cleanSignature(r),
   };
 }
 
@@ -90,13 +95,26 @@ function list<K extends 'glucose' | 'anthro', T extends { dt: string }>(key: K, 
   return items.length ? ({ [key]: items } as Record<K, T[]>) : {};
 }
 
+const CLEAN: Record<Category, (x: unknown) => Annulled['record'] | null> = {
+  bp: (x) => (validRecord(x) ? cleanRecord(x) : null),
+  glucose: cleanGlucose, anthro: cleanAnthro, medLog: (x) => cleanMedLogs([x])[0] ?? null,
+};
+function cleanAnnulled(x: unknown): Annulled[] {
+  if (!Array.isArray(x)) return [];
+  return x.filter(isObject).flatMap((a): Annulled[] => {
+    const category = text(a.category) as Category, at = text(a.at);
+    const record = category in CLEAN ? CLEAN[category](a.record) : null;
+    return record && /^\d{4}-\d\d-\d\dT\d\d:\d\d/.test(at) ? [{ category, record, at, reason: text(a.reason).slice(0, 200) }] : [];
+  });
+}
+
 /** A profile from untrusted data, or null; invalid readings are dropped. */
 export function cleanProfile(p: unknown, fallbackName = 'Perfil'): Profile | null {
   if (!isObject(p) || !Array.isArray(p.records)) return null;
   const birth = text(p.birth), m = isObject(p.mrpa) ? p.mrpa : null;
   const mrpa = m && /^\d{4}-\d\d-\d\d$/.test(text(m.start)) && [4, 5, 6].includes(Number(m.days))
     ? { start: text(m.start), days: Number(m.days) as 4 | 5 | 6 } : null;
-  const meds = cleanMeds(p.meds), medLogs = cleanMedLogs(p.medLogs), h = Number(p.heightCm);
+  const meds = cleanMeds(p.meds), medLogs = cleanMedLogs(p.medLogs), h = Number(p.heightCm), annulled = cleanAnnulled(p.annulled);
   const mode: DiabetesMode | null = p.diabetesMode === 'monitoring' || p.diabetesMode === 'treatment' ? p.diabetesMode : null;
   const extra = {
     ...(Number.isInteger(h) && h >= 50 && h <= 250 ? { heightCm: h } : {}),
@@ -113,6 +131,7 @@ export function cleanProfile(p: unknown, fallbackName = 'Perfil'): Profile | nul
     ...list('glucose', p.glucose, cleanGlucose),
     ...list('anthro', p.anthro, cleanAnthro),
     ...(medLogs.length ? { medLogs } : {}),
+    ...(annulled.length ? { annulled } : {}),
   };
 }
 
@@ -211,3 +230,12 @@ export const byFeeling = (rs: Reading[]) =>
 export const dash = (x: number | null | undefined) => (x == null ? '–' : x);
 /** The individual readings of a series, '128/84 · 124/82 · 126/80'; empty for a single reading. */
 export const seriesText = (r: Reading) => (r.series ?? []).map((m) => `${m.sys}/${m.dia}`).join(' · ');
+
+/** Moves an entry from its list to `annulled` (spec §6.3); unknown ids leave the profile as it was. */
+export function annulIn(p: Profile, category: Category, id: string, reason: string, at: string): Profile {
+  const key = ({ bp: 'records', glucose: 'glucose', anthro: 'anthro', medLog: 'medLogs' } as const)[category];
+  const list = (p[key] ?? []) as Annulled['record'][];
+  const record = list.find((r) => r.id === id);
+  if (!record) return p;
+  return { ...p, [key]: list.filter((r) => r.id !== id), annulled: [...(p.annulled ?? []), { category, record, at, reason: reason.trim().slice(0, 200) }] };
+}

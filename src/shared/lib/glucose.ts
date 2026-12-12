@@ -1,10 +1,11 @@
+import { cleanSignature, type Signature } from './integrity';
 import { GLUCOSE, type GlucoseMoment, type Sev, type TargetGroup } from './clinical';
 import { isObject, text, uid, type DiabetesMode, type ElderlyCare } from './readings';
 
 export const MOMENTS: GlucoseMoment[] = ['fasting', 'preMeal', 'postMeal', 'bedtime', 'random'];
 export const GLUCOSE_TAGS = ['normal', 'shaky', 'dizzy', 'thirsty', 'exercise', 'medDose'] as const;
 export type GlucoseTag = (typeof GLUCOSE_TAGS)[number];
-export interface Glucose { id: string; dt: string; value: number; moment: GlucoseMoment; tags: GlucoseTag[]; note: string }
+export interface Glucose extends Partial<Signature> { id: string; dt: string; value: number; moment: GlucoseMoment; tags: GlucoseTag[]; note: string }
 
 /**
  * hypo2/hypo1: hypoglycaemia levels, in any profile. ref*: fasting reference when there is no diabetes diagnosis
@@ -18,7 +19,7 @@ export function cleanGlucose(x: unknown): Glucose | null {
   if (!Number.isInteger(value) || value < GLUCOSE.limits[0] || value > GLUCOSE.limits[1]) return null;
   if (!/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(dt) || !MOMENTS.includes(moment)) return null;
   const tags = (Array.isArray(x.tags) ? x.tags.map(text) : []).filter((t): t is GlucoseTag => (GLUCOSE_TAGS as readonly string[]).includes(t));
-  return { id: text(x.id) || uid(), dt, value, moment, tags: [...new Set(tags)], note: text(x.note).slice(0, 200) };
+  return { id: text(x.id) || uid(), dt, value, moment, tags: [...new Set(tags)], note: text(x.note).slice(0, 200), ...cleanSignature(x) };
 }
 
 /** Which SBD target column applies; the older-adult status is the one the person chose. */

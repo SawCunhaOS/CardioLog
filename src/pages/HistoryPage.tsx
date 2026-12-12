@@ -7,6 +7,7 @@ import { SummaryTables } from '@/features/history/SummaryTables';
 import type { Reading } from '@/shared/lib/readings';
 import { useFilteredRows, useFilters, usePreviousRows } from '@/features/history/useFilters';
 import { ReadingsTable } from '@/features/readings/ReadingsTable';
+import { IntegritySection, useIntegrity } from '@/features/integrity/integrity';
 import { GlucoseHistory } from '@/features/glucose/GlucoseHistory';
 import { AnthroHistory } from '@/features/anthro/AnthroHistory';
 import { DEFAULT_FILTERS } from '@/shared/lib/readings';
@@ -22,6 +23,7 @@ export function HistoryPage() {
   const { filters, setFilters } = useFilters();
   const rows = useFilteredRows(filters);
   const previous = usePreviousRows(filters);
+  const checks = useIntegrity();
   return (
     <>
       <section aria-labelledby="pageTitle">
@@ -36,10 +38,11 @@ export function HistoryPage() {
         <HistoryCharts rows={rows} />
         <SummaryTables rows={rows} />
       </section>
-      <ReadingsTable rows={rows} onClearFilters={() => setFilters(DEFAULT_FILTERS)} />
+      <ReadingsTable rows={rows} onClearFilters={() => setFilters(DEFAULT_FILTERS)} checks={checks} />
       <AdherenceNote periodo={filters.periodo} />
-      <GlucoseHistory periodo={filters.periodo} />
-      <AnthroHistory periodo={filters.periodo} />
+      <GlucoseHistory periodo={filters.periodo} checks={checks} />
+      <AnthroHistory periodo={filters.periodo} checks={checks} />
+      <IntegritySection checks={checks} />
       {readOnly && (
         <section aria-labelledby="expTitle">
           <div className="section-head"><h2 id="expTitle">{t.exports.title}</h2></div>

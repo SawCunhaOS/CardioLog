@@ -1,3 +1,4 @@
+import { cleanSignature, type Signature } from './integrity';
 import { isObject, text, uid } from './readings';
 
 /**
@@ -58,7 +59,7 @@ export function dosesOn(m: Med, date: string): string[] {
  */
 export const SKIP_REASONS = ['forgot', 'ranOut', 'sideEffect', 'doctor'] as const;
 export type SkipReason = (typeof SKIP_REASONS)[number];
-export interface MedLog { id: string; medId: string; medName: string; date: string; time: string; status: 'taken' | 'skipped' | 'extra'; at: string; reason?: SkipReason }
+export interface MedLog extends Partial<Signature> { id: string; medId: string; medName: string; date: string; time: string; status: 'taken' | 'skipped' | 'extra'; at: string; reason?: SkipReason }
 
 export const logId = (medId: string, date: string, time: string) => `${medId}_${date}_${time}`;
 
@@ -72,6 +73,7 @@ export function cleanMedLogs(x: unknown): MedLog[] {
     return [{
       id: status === 'extra' ? text(l.id) || uid() : logId(medId, date, time), medId, medName: text(l.medName).slice(0, 60),
       date, time: status === 'extra' ? '' : time, status, at, ...(status === 'skipped' && reason ? { reason } : {}),
+      ...cleanSignature(l),
     }];
   }).sort((a, b) => a.at.localeCompare(b.at));
 }

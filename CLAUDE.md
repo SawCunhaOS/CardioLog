@@ -30,6 +30,7 @@ Respostas em português (pt-BR).
 - **Glicemia** (`shared/lib/glucose.ts`, SBD Ed. 2026): hipoglicemia em qualquer perfil; sem diagnóstico, só o jejum tem referência (os cortes 140/200 de 2 h são do TTGO, nunca de refeição); em tratamento, metas da Tabela 1 por grupo. Nunca escreva conduta ("regra dos 15").
 - **Peso e IMC** (`shared/lib/anthro.ts`, SISVAN/MS): adulto 20–59, idoso ≥ 60 (≤ 22 / > 22 e < 27 / ≥ 27), sem classificação abaixo de 20 anos.
 - **FC máxima** = 220 − idade; zona alvo (50–85%) só acima de 13 anos.
+- **Integridade** (`shared/lib/integrity.ts`, `signing.ts`): SHA-256 encadeado por categoria, assinado em segundo plano pela store. Não é assinatura digital; a UI diz isso. Registros não se editam nem se excluem: são anulados com motivo (`Profile.annulled`), saem das médias e continuam na cadeia.
 - **Turnos:** Manhã 05h–11h59, Tarde 12h–17h59, Noite 18h–04h59. A Noite atravessa a meia-noite (`turnDay`).
 - **Exportações** partem do mesmo conjunto filtrado: PDF, CSV (UTF-8 com BOM), WhatsApp, link somente leitura; backup JSON é o perfil inteiro.
 - **Google Drive:** botão "Conectar ao Google" (OAuth, escopo `drive.file`) com o Client ID do site, lido de `VITE_GOOGLE_CLIENT_ID` no build (variável `GOOGLE_CLIENT_ID` do GitHub Actions; localmente em `.env.local`). Nunca escreva o Client ID no código-fonte. Sem a variável, o envio direto some e fica só o compartilhamento do aparelho (Web Share API).

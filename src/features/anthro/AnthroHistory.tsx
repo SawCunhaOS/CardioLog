@@ -3,10 +3,12 @@ import { adequateWeight, bmiOf, classifyBmi, classifyWhtr, whtrOf } from '@/shar
 import { periodStart } from '@/shared/lib/readings';
 import { useI18n } from '@/shared/i18n';
 import { Badge } from '@/shared/ui/Badge';
+import { IntegrityBadge, useAnnul, type Checks } from '@/features/integrity/integrity';
 
 /** Weight entries of the chosen period with BMI, the SISVAN reference for the age and the change since the previous entry. */
-export function AnthroHistory({ periodo }: { periodo: string }) {
-  const { profile, age, now, readOnly, patchProfile } = useStore();
+export function AnthroHistory({ periodo, checks }: { periodo: string; checks: Checks }) {
+  const { profile, age, now, readOnly } = useStore();
+  const annul = useAnnul();
   const { t, f } = useI18n(), A = t.anthro;
   const all = profile.anthro ?? [];
   if (!all.length) return null;
@@ -30,12 +32,12 @@ export function AnthroHistory({ periodo }: { periodo: string }) {
                 const bmi = bmiOf(a.weightKg, a.heightCm), c = classifyBmi(bmi, years), w = a.waistCm ? whtrOf(a.waistCm, a.heightCm) : null;
                 return (
                   <tr key={a.id}>
-                    <td>{f.date(a.dt)}</td>
+                    <td>{f.date(a.dt)} <IntegrityBadge checks={checks} category="anthro" id={a.id} hash={a.hash} /></td>
                     <td className="mono">{f.number(a.weightKg)} kg</td>
                     <td className="mono">{f.number(bmi)}</td>
                     <td>{c && <Badge sev={c.sev}>{A.cls[c.key]}</Badge>}</td>
                     <td>{w !== null && <><span className="mono">{f.number(w)}</span> <Badge sev={classifyWhtr(w).sev}>{A.whtrCls[classifyWhtr(w).key]}</Badge></>}</td>
-                    {!readOnly && <td className="td-actions"><button className="btn btn--text" type="button" onClick={() => confirm(t.records.confirmDelete) && patchProfile(profile.id, { anthro: all.filter((x) => x.id !== a.id) })}>{t.records.del}</button></td>}
+                    {!readOnly && <td className="td-actions"><button className="btn btn--text" type="button" onClick={() => annul('anthro', a.id)}>{t.integrity.annul}</button></td>}
                   </tr>
                 );
               })}

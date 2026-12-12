@@ -10,10 +10,9 @@ import { CalendarExport } from '@/features/reminders/CalendarExport';
 import { useReminderNotifications } from '@/features/reminders/useReminderNotifications';
 import { WelcomeDialog, markWelcomed, shouldWelcome } from '@/features/welcome/WelcomeDialog';
 import { Dialog } from '@/shared/ui/Dialog';
-import { Toast } from '@/shared/ui/Toast';
 import { useI18n } from '@/shared/i18n';
 
-/** App chrome shared by every route: top bar, tabs, storage alert, footer, dialogs and toast. */
+/** App chrome shared by every route: top bar, tabs, storage alert, footer and dialogs. */
 export function Layout() {
   const store = useStore();
   const { t } = useI18n();
@@ -52,7 +51,6 @@ export function Layout() {
       <Dialog open={dialog === 'welcome'} onClose={close} labelledBy="dlgWelcomeTitle">
         <WelcomeDialog onClose={close} />
       </Dialog>
-      <Toast toast={store.toast} onDone={store.clearToast} undoLabel={t.records.undo} />
     </>
   );
 }

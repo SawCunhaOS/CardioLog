@@ -1,22 +1,22 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router';
 import { useStore } from '@/app/store';
 import { classifyBPM, classifyPA, turnoOf } from '@/shared/lib/clinical';
 import { useI18n } from '@/shared/i18n';
 import { detailLabels } from '@/shared/i18n/labels';
 import { dash, seriesText, type Reading } from '@/shared/lib/readings';
 import { Badge } from '@/shared/ui/Badge';
+import { IntegrityBadge, useAnnul, type Checks } from '@/features/integrity/integrity';
 
-interface Props { rows: Reading[]; onClearFilters: () => void }
+interface Props { rows: Reading[]; onClearFilters: () => void; checks: Checks }
 
 /** Ten years are ~11,000 rows; the page shows the newest in pages of this size. */
 const PAGE = 200;
 
 /** Filtered readings, newest first; editing opens the form on the Today page (?editar=id). */
-export function ReadingsTable({ rows, onClearFilters }: Props) {
-  const { profile, scheme, readOnly, deleteReading } = useStore();
+export function ReadingsTable({ rows, onClearFilters, checks }: Props) {
+  const { profile, scheme, readOnly } = useStore();
+  const annul = useAnnul();
   const { t, f } = useI18n();
-  const navigate = useNavigate();
   const total = profile.records.length, c = t.records.cols;
   const [limit, setLimit] = useState(PAGE);
   const shown = rows.slice(-limit).reverse();
@@ -45,7 +45,7 @@ export function ReadingsTable({ rows, onClearFilters }: Props) {
                 const details = [d.arm && t.armDetail(d.arm), d.pos, r.med && r.med !== 'na' ? d.med : ''].filter(Boolean).join(', ');
                 return (
                   <tr key={r.id}>
-                    <td className="mono">{f.dateTime(r.dt)}<br /><span className="muted small">{t.turnos[turnoOf(r.dt)]}</span></td>
+                    <td className="mono">{f.dateTime(r.dt)}<br /><span className="muted small">{t.turnos[turnoOf(r.dt)]}</span> <IntegrityBadge checks={checks} category="bp" id={r.id} hash={r.hash} /></td>
                     <td className="mono" data-l={c.pa}>{r.sys}/{r.dia}{r.series && <><br /><span className="muted small">{t.records.avgOf(r.series.length, seriesText(r))}</span></>}</td>
                     <td data-l={c.cls}><Badge sev={pa.sev}>{t.classes[pa.key]}</Badge></td>
                     <td data-l={c.bpm}><span className="mono">{dash(r.bpm)}</span>{bp && <> <Badge sev={bp.sev}>{t.bpmClass[bp.key]}</Badge></>}{r.irregular && <><br /><span className="small">{t.irregular.short}</span></>}</td>
@@ -54,8 +54,7 @@ export function ReadingsTable({ rows, onClearFilters }: Props) {
                     {!readOnly && (
                       <td className="td-actions-cell">
                         <div className="td-actions">
-                          <button className="btn btn--text" type="button" onClick={() => void navigate(`/?editar=${encodeURIComponent(r.id)}`)}>{t.records.edit}</button>
-                          <button className="btn btn--text" type="button" onClick={() => deleteReading(r)}>{t.records.del}</button>
+                          <button className="btn btn--text" type="button" onClick={() => annul('bp', r.id)}>{t.integrity.annul}</button>
                         </div>
                       </td>
                     )}
