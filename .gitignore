@@ -1,1 +1,32 @@
+# dependências e build
+node_modules/
+dist/
+dist-ssr/
+*.tsbuildinfo
+.vite/
+.vitest/
+coverage/
+
+# variáveis de ambiente (o Client ID do Google fica em .env.local; no deploy, numa variável do GitHub Actions)
+.env
+.env.*
+!.env.example
+*.local
+
+# Claude Code: preferências locais da máquina
 .claude/settings.local.json
+
+# grafo do graphify (gerado; refaça com `graphify update .`)
+graphify-out/
+
+# logs
+*.log
+npm-debug.log*
+
+# sistema e editores
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
