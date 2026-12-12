@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { SCHEMES } from '@/shared/lib/clinical';
-import { LANGS, refLabel, schemeText } from '.';
+import { LANGS, loadLang, makeI18n, refLabel, schemeText, type Lang } from '.';
 import { makeFormat } from './format';
 
 describe('datas no formato de cada idioma', () => {
@@ -43,8 +43,9 @@ describe('datas e horas digitadas', () => {
 });
 
 describe('dicionários', () => {
-  it('cada idioma traduz todas as faixas e classificações', () => {
-    for (const { t } of Object.values(LANGS).map((m) => ({ t: m }))) {
+  it('cada idioma traduz todas as faixas e classificações', async () => {
+    const langs = await Promise.all((Object.keys(LANGS) as Lang[]).map(loadLang));
+    for (const { t } of langs.map(makeI18n)) {
       for (const sc of Object.values(SCHEMES)) {
         expect(schemeText(t, sc).name).not.toBe('');
         for (const c of sc.classes) expect(t.classes[c.key]).toBeTruthy();

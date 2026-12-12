@@ -1,11 +1,10 @@
 # Cuidado Todo Dia
 
-*Meu cuidado, minha vida.*
+> Meu cuidado, minha vida. Aplicativo web gratuito, em português, inglês e espanhol, para registrar pressão arterial, glicemia, peso e doses de remédio, e levar um relatório ao médico. Sem cadastro e sem servidor: os dados ficam no navegador do aparelho. Instalável no Android e no iPhone e funciona sem internet. Ferramenta de registro pessoal; não substitui avaliação médica, não faz diagnóstico e não indica conduta.
 
-> Aplicativo web gratuito, em português, inglês e espanhol, para registrar pressão arterial, glicemia, peso e doses de remédio, e levar um relatório ao médico. Sem cadastro e sem servidor: os dados ficam no navegador do aparelho. Instalável no Android e no iPhone e funciona sem internet. Ferramenta de registro pessoal; não substitui avaliação médica, não faz diagnóstico e não indica conduta.
-
-Endereço: https://cuidadotododia.sawcunhaos.com.br/
-Código-fonte: https://github.com/SawCunhaOS/CuidadoTodoDia
+- [Abrir o aplicativo](https://cuidadotododia.sawcunhaos.com.br/): página inicial (Hoje)
+- [Relatório](https://cuidadotododia.sawcunhaos.com.br/#/relatorio): resumo para a consulta, imprimível e em PDF
+- [Código-fonte](https://github.com/SawCunhaOS/CuidadoTodoDia): React + TypeScript, licença e documentação no repositório
 
 ## Telas
 
@@ -31,12 +30,12 @@ Código-fonte: https://github.com/SawCunhaOS/CuidadoTodoDia
 
 ## Fontes clínicas
 
-- Diretriz Brasileira de Hipertensão Arterial 2025 (SBC): https://www.scielo.br/j/abc/a/BXT7Vk4B9VKQnJFsJhgJ4Hn/?lang=pt
-- Diretrizes Brasileiras de Medidas da PA 2023: https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11186661/
-- PCDT Hipertensão Arterial Sistêmica (CONITEC/MS): https://www.gov.br/conitec/pt-br/midias/protocolos/pcdt-hipertensao-arterial-sistemica.pdf
-- Sociedade Brasileira de Diabetes, metas de controle glicêmico: https://diretriz.diabetes.org.br/metas-de-controle-glicemico/
-- SISVAN / Ministério da Saúde: https://www.gov.br/saude/pt-br/composicao/saps/vigilancia-alimentar-e-nutricional/sisvan
-- American Heart Association (AHA), NICE, NIH / NCBI
+- [Diretriz Brasileira de Hipertensão Arterial 2025 (SBC)](https://www.scielo.br/j/abc/a/BXT7Vk4B9VKQnJFsJhgJ4Hn/?lang=pt)
+- [Diretrizes Brasileiras de Medidas da PA 2023](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11186661/)
+- [PCDT Hipertensão Arterial Sistêmica (CONITEC/MS)](https://www.gov.br/conitec/pt-br/midias/protocolos/pcdt-hipertensao-arterial-sistemica.pdf)
+- [Sociedade Brasileira de Diabetes, metas de controle glicêmico](https://diretriz.diabetes.org.br/metas-de-controle-glicemico/)
+- [SISVAN / Ministério da Saúde](https://www.gov.br/saude/pt-br/composicao/saps/vigilancia-alimentar-e-nutricional/sisvan)
+- [American Heart Association (AHA)](https://www.heart.org/), [NICE](https://www.nice.org.uk/), [NIH / NCBI](https://www.ncbi.nlm.nih.gov/)
 
 ## Aviso
 

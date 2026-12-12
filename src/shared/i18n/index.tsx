@@ -1,12 +1,22 @@
 import { createContext, use, useState, type ReactNode } from 'react';
 import type { Age, RefLine, Scheme } from '@/shared/lib/clinical';
 import { makeFormat, type Format } from './format';
-import { en } from './messages/en';
-import { es } from './messages/es';
 import { ptBR, type Messages } from './messages/pt-BR';
 
-export const LANGS = { 'pt-BR': ptBR, en, es } as const;
+/** Picker labels. Only pt-BR ships in the main bundle; en and es load on demand (loadLang). */
+export const LANGS = {
+  'pt-BR': { locale: 'pt-BR', langName: 'Português' },
+  en: { locale: 'en-US', langName: 'English' },
+  es: { locale: 'es', langName: 'Español' },
+} as const;
 export type Lang = keyof typeof LANGS;
+const dicts: Partial<Record<Lang, Messages>> = { 'pt-BR': ptBR };
+
+/** Loads a dictionary once; must resolve before makeI18n(lang). */
+export async function loadLang(lang: Lang): Promise<Lang> {
+  dicts[lang] ??= lang === 'en' ? (await import('./messages/en')).en : (await import('./messages/es')).es;
+  return lang;
+}
 /** What non-React code (PDF, CSV, WhatsApp) needs to speak the user's language. */
 export interface I18n { lang: Lang; t: Messages; f: Format }
 
@@ -22,7 +32,11 @@ export function initialLang(): Lang {
   return nav.startsWith('pt') ? 'pt-BR' : nav.startsWith('es') ? 'es' : 'en';
 }
 
-export const makeI18n = (lang: Lang): I18n => ({ lang, t: LANGS[lang], f: makeFormat(LANGS[lang].locale) });
+export function makeI18n(lang: Lang): I18n {
+  const t = dicts[lang];
+  if (!t) throw new Error(`dictionary ${lang} not loaded: await loadLang first`);
+  return { lang, t, f: makeFormat(t.locale) };
+}
 
 function applyToDocument({ t }: I18n) {
   document.documentElement.lang = t.locale;
@@ -32,13 +46,16 @@ function applyToDocument({ t }: I18n) {
 
 const I18nContext = createContext<(I18n & { setLang: (l: Lang) => void }) | null>(null);
 
-export function I18nProvider({ children }: { children: ReactNode }) {
-  const [i18n, setI18n] = useState(() => { const v = makeI18n(initialLang()); applyToDocument(v); return v; });
-  const setLang = (lang: Lang) => {
-    const next = makeI18n(lang);
-    try { localStorage.setItem(KEY, lang); } catch { /* preference only */ }
-    applyToDocument(next);
-    setI18n(next);
+/** `lang` must already be loaded (main.tsx awaits loadLang before the first render). */
+export function I18nProvider({ lang, children }: { lang: Lang; children: ReactNode }) {
+  const [i18n, setI18n] = useState(() => { const v = makeI18n(lang); applyToDocument(v); return v; });
+  const setLang = (next: Lang) => {
+    loadLang(next).then(() => {
+      const v = makeI18n(next);
+      try { localStorage.setItem(KEY, next); } catch { /* preference only */ }
+      applyToDocument(v);
+      setI18n(v);
+    }).catch(() => { /* offline before that language was ever cached: keep the current one */ });
   };
   return <I18nContext value={{ ...i18n, setLang }}>{children}</I18nContext>;
 }

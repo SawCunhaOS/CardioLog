@@ -61,12 +61,12 @@ describe('link somente leitura', () => {
 describe('resumo para WhatsApp', () => {
   it('monta o texto completo em cada idioma, sem campos vazios', async () => {
     const { whatsText, waURL } = await import('./whatsapp');
-    const { makeI18n } = await import('@/shared/i18n');
+    const { loadLang, makeI18n } = await import('@/shared/i18n');
     const { cleanRecord } = await import('@/shared/lib/readings');
     const rs = [cleanRecord({ dt: '2026-12-01T08:00', sys: 135, dia: 85, bpm: 72 }), cleanRecord({ dt: '2026-12-01T20:00', sys: 128, dia: 80 })];
     const p = { id: 'x', name: 'Mãe', birth: '1950-02-02', records: rs };
     for (const lang of ['pt-BR', 'en', 'es'] as const) {
-      const i18n = makeI18n(lang);
+      const i18n = makeI18n(await loadLang(lang));
       const txt = whatsText(p, rs, i18n.t.history.period('30'), i18n);
       expect(txt).not.toMatch(/undefined|null|NaN/);
       expect(txt).toMatch(/\d{3}\/\d{2} mmHg/);
