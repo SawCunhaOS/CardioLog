@@ -28,6 +28,7 @@ export function Layout() {
       <TopBar onProfiles={() => setDialog('profiles')} onReminders={() => setDialog('reminders')} />
       <main className="container">
         {!store.storageOk && <p className="notice" role="alert">{t.storageError}</p>}
+        {store.storageOk && store.nearFull && <p className="notice" role="status">{t.storageNearFull}</p>}
         <Outlet />
       </main>
       <footer>

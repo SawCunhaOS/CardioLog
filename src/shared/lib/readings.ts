@@ -108,6 +108,43 @@ export function stats(rs: Reading[]): Stats {
     diaMin: rs.length ? Math.min(...d) : null, diaMax: rs.length ? Math.max(...d) : null,
   };
 }
+/** A group of readings averaged over a week, a month or a year; `dt` is the first day, at noon. */
+export interface Bucket extends Measure { dt: string; n: number }
+export type BucketUnit = 'week' | 'month' | 'year';
+
+/** Monday of the week, the 1st of the month or 1 January, as 'YYYY-MM-DD'. */
+function bucketKey(dt: string, unit: BucketUnit): string {
+  if (unit === 'year') return dt.slice(0, 4) + '-01-01';
+  if (unit === 'month') return dt.slice(0, 7) + '-01';
+  const d = new Date(dt.slice(0, 10) + 'T12:00:00');
+  d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+  return localISO(d).slice(0, 10);
+}
+
+/** Averages per week, month or year, oldest first; `rs` is sorted by date (as filterReadings returns it). */
+export function bucketAverages(rs: Reading[], unit: BucketUnit): Bucket[] {
+  const out: Bucket[] = [];
+  let key = '', group: Reading[] = [];
+  const flush = () => { if (group.length) { const s = stats(group); out.push({ dt: key + 'T12:00', n: s.n, sys: s.sys!, dia: s.dia!, bpm: s.bpm }); } };
+  for (const r of rs) {
+    const k = bucketKey(r.dt, unit);
+    if (k !== key) { flush(); key = k; group = []; }
+    group.push(r);
+  }
+  flush();
+  return out;
+}
+
+/**
+ * How a chart groups its points so it stays readable and fast: every reading up to 180 days,
+ * weekly averages up to two years, monthly averages beyond.
+ */
+export function chartUnit(rs: Reading[]): 'reading' | 'week' | 'month' {
+  if (rs.length < 2) return 'reading';
+  const days = (+new Date(rs[rs.length - 1].dt) - +new Date(rs[0].dt)) / 864e5;
+  return days > 730 ? 'month' : days > 180 ? 'week' : 'reading';
+}
+
 export const byTurno = (rs: Reading[]) => TURNO_KEYS.map((k) => ({ k, ...stats(rs.filter((r) => turnoOf(r.dt) === k)) }));
 export const byFeeling = (rs: Reading[]) =>
   FEELINGS.map((f) => ({ k: f, ...stats(rs.filter((r) => r.feelings.includes(f))) }))

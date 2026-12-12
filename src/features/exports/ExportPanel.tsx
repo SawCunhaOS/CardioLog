@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useStore } from '@/app/store';
 import { useI18n } from '@/shared/i18n';
 import type { Reading } from '@/shared/lib/readings';
@@ -6,29 +6,38 @@ import { Dialog } from '@/shared/ui/Dialog';
 import { backupBlob, parseBackup } from './lib/backup';
 import { csvBlob } from './lib/csv';
 import { backupName, csvName, download, pdfName } from './lib/files';
-import { pdfBlob } from './lib/pdf';
+import { PDF_FULL_LIMIT, pdfBlob } from './lib/pdf';
 import { shareURL } from './lib/share';
 import { waURL, whatsText } from './lib/whatsapp';
 import { DriveDialog } from './DriveDialog';
+
+/** A URL carries the readings compressed; past this it gets too long for browsers and messengers. */
+const LINK_LIMIT = 1500;
 
 /** Every export starts from the same filtered set; the backup is the whole active profile. */
 export function ExportPanel({ rows, period }: { rows: Reading[]; period: string }) {
   const { profile, readOnly, restoreProfile } = useStore();
   const i18n = useI18n(), { t } = i18n, E = t.exports;
   const [msg, setMsg] = useState('');
-  const [busy, setBusy] = useState(false);
+  const [progress, setProgress] = useState<number | null>(null);
+  const [full, setFull] = useState(false);
+  const abort = useRef<AbortController | null>(null);
+  const busy = progress !== null;
+  const long = rows.length > PDF_FULL_LIMIT;
   const [drive, setDrive] = useState(false);
   const guard = () => { if (!rows.length) { setMsg(E.none); return false; } setMsg(''); return true; };
 
   async function pdf() {
     if (!guard()) return;
-    setBusy(true);
-    try { download(pdfName(profile), await pdfBlob(profile, rows, period, i18n)); }
-    catch { setMsg(E.pdfError); }
-    finally { setBusy(false); }
+    abort.current = new AbortController();
+    setProgress(0);
+    try { download(pdfName(profile), await pdfBlob(profile, rows, period, i18n, { full: !long || full, onProgress: setProgress, signal: abort.current.signal })); }
+    catch (e) { setMsg(e instanceof DOMException && e.name === 'AbortError' ? E.pdfCancelled : E.pdfError); }
+    finally { setProgress(null); abort.current = null; }
   }
   async function link() {
     if (!guard()) return;
+    if (rows.length > LINK_LIMIT) { setMsg(E.linkTooBig(LINK_LIMIT)); return; }
     const url = shareURL(profile, rows);
     try { await navigator.clipboard.writeText(url); setMsg(E.linkCopied(rows.length)); }
     catch { window.prompt(E.linkPrompt, url); }
@@ -45,8 +54,16 @@ export function ExportPanel({ rows, period }: { rows: Reading[]; period: string 
         <div>
           <h2>{E.doctor}</h2>
           <p className="small muted">{E.doctorBody}</p>
+          {long && (
+            <label className="check small">
+              <input type="checkbox" checked={full} onChange={(e) => setFull(e.target.checked)} disabled={busy} />
+              {E.includeAll(rows.length)}
+            </label>
+          )}
+          {busy && <progress className="progress" max={100} value={progress} aria-label={E.pdfProgress(progress)} />}
           <div className="row">
-            <button className="btn" type="button" onClick={() => void pdf()} disabled={busy} aria-busy={busy}>{busy ? E.pdfBusy : E.pdf}</button>
+            <button className="btn" type="button" onClick={() => void pdf()} disabled={busy} aria-busy={busy}>{busy ? E.pdfProgress(progress) : E.pdf}</button>
+            {busy && <button className="btn btn--text" type="button" onClick={() => abort.current?.abort()}>{E.cancel}</button>}
             <button className="btn" type="button" onClick={() => guard() && download(csvName(profile), csvBlob(profile, rows, i18n))}>{E.csv}</button>
           </div>
         </div>

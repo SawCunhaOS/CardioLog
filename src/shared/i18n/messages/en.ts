@@ -23,6 +23,7 @@ export const en: Messages = {
     disclaimer: 'Personal logging tool. It does not replace medical follow-up or evaluation.',
     sources: 'References: Brazilian Hypertension Guideline (SBC 2025), CONITEC/Brazilian Ministry of Health, American Heart Association and NIH/NCBI. Your data stays in this browser only.',
   },
+  storageNearFull: 'This browser\'s storage is almost full. Download a JSON backup in the Export tab.',
   storageError: 'This browser could not save (storage full or blocked). Download a JSON backup before closing the page.',
   readOnly: {
     title: 'Read-only view.',
@@ -144,7 +145,7 @@ export const en: Messages = {
   refLine: { sys: 'SBP', dia: 'DBP', target: 'Target', max: 'max.', min: 'Min.', maxShort: 'Max.' },
   history: {
     title: 'History',
-    period: (p) => (p === 'all' ? 'All time' : `Last ${p} days`),
+    period: (p) => (p === 'all' ? 'All time' : +p >= 365 ? `Last ${+p / 365} ${+p === 365 ? 'year' : 'years'}` : `Last ${p} days`),
     filters: {
       period: 'Period', shift: 'Time of day', feeling: 'Feeling', band: 'Pressure range', search: 'Search notes',
       all: 'All', allBands: 'All', clear: 'Clear filters', more: (n) => (n ? `Filters (${n})` : 'Filters'), everything: 'All time',
@@ -154,6 +155,7 @@ export const en: Messages = {
       range: (a, b) => `min. ${a}, max. ${b}`, mapSub: 'mean arterial pressure', clsSub: 'from the period average', countSub: 'in the current filter',
     },
     charts: {
+      bucket: { reading: '', week: 'Each point is a weekly average.', month: 'Each point is a monthly average.' },
       pa: 'Blood pressure (mmHg)', bpm: 'Heart rate (BPM)', sys: 'Systolic', dia: 'Diastolic',
       paAria: 'Chart of systolic and diastolic pressure in the filtered period', bpmAria: 'Chart of heart rate in the filtered period',
       ref: (labels) => `Reference: ${labels}`, resting: (a, b) => `Resting ${a}–${b}`,
@@ -164,6 +166,7 @@ export const en: Messages = {
     feelEmpty: 'Tick how you felt when logging, and the average pressure for each feeling shows up here.',
   },
   records: {
+    showMore: (n: number) => `Show ${n} more`, showing: (a: number, b: number) => `Showing the ${a} most recent of ${b}.`,
     avgOf: (n: number, list: string) => `average of ${n}: ${list}`,
     title: 'Readings', count: (a, b) => `${a} of ${b}`,
     empty: 'No readings yet.', emptyHint: 'Log the first one on the Today page.', filtered: 'No readings match these filters.',
@@ -172,11 +175,14 @@ export const en: Messages = {
     deleted: (dt) => `Reading from ${dt} deleted.`, undo: 'Undo',
   },
   exports: {
+    pdfProgress: (p: number) => `Creating PDF… ${p}%`, cancel: 'Cancel', pdfCancelled: 'PDF creation cancelled.',
+    includeAll: (n: number) => `Include the full list of readings in the PDF (${n}, may take a while)`,
+    linkTooBig: (max: number) => `Too long a period for a link (more than ${max} readings). Use the PDF or the backup.`,
     title: 'Take it to the appointment',
     summary: (period, n) => `${period}, ${n} ${n === 1 ? 'reading' : 'readings'}.`,
     adjust: 'Adjust filters',
     doctor: 'For the doctor', doctorBody: 'PDF with age, reference, averages, times of day, feelings, charts and every reading.',
-    pdf: 'Download PDF report', pdfBusy: 'Creating PDF…', csv: 'CSV spreadsheet',
+    pdf: 'Download PDF report', csv: 'CSV spreadsheet',
     share: 'Share', shareBody: 'A summary for WhatsApp or a link that opens read-only.',
     whatsapp: 'WhatsApp summary', link: 'Copy read-only link',
     backup: 'Backup', backupBody: 'Everything in the active profile, birth date included.',
@@ -223,6 +229,8 @@ export const en: Messages = {
     notification: (shift, t) => `Time for your ${shift.toLowerCase()} reading (${t}).`,
   },
   report: {
+    byYear: 'Averages by year', byMonth: 'Averages by month', period: 'Period',
+    noFullList: 'The full list of readings is not in this PDF. It is in the CSV spreadsheet.',
     title: 'Cuidado Todo Dia: blood pressure report',
     who: (name, age, birth) => `${name}, ${age} (born ${birth}).`,
     whoNoBirth: (name) => `${name}, birth date not set.`,

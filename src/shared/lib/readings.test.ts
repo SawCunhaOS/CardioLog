@@ -52,3 +52,18 @@ describe('série de medições (SBC 2025, Quadro 3.1)', () => {
     expect(seriesSpread([m(160, 90), m(130, 80), m(134, 82)])).toBe(false);
   });
 });
+
+describe('médias por período (gráficos e PDF longos)', async () => {
+  const { bucketAverages, chartUnit } = await import('./readings');
+  const rs = [r('2026-01-05T08:00', 120), r('2026-01-11T20:00', 130), r('2026-01-12T08:00', 140), r('2026-02-01T08:00', 110)];
+  it('agrupa por semana (segunda a domingo), mês e ano, em ordem', () => {
+    expect(bucketAverages(rs, 'week').map((b) => [b.dt, b.n, b.sys])).toEqual([['2026-01-05T12:00', 2, 125], ['2026-01-12T12:00', 1, 140], ['2026-01-26T12:00', 1, 110]]);
+    expect(bucketAverages(rs, 'month').map((b) => [b.dt, b.n])).toEqual([['2026-01-01T12:00', 3], ['2026-02-01T12:00', 1]]);
+    expect(bucketAverages(rs, 'year')).toHaveLength(1);
+  });
+  it('escolhe medições, semanas ou meses pelo tamanho do período', () => {
+    expect(chartUnit(rs)).toBe('reading');
+    expect(chartUnit([r('2026-01-01T08:00', 120), r('2026-12-01T08:00', 120)])).toBe('week');
+    expect(chartUnit([r('2016-01-01T08:00', 120), r('2026-12-01T08:00', 120)])).toBe('month');
+  });
+});

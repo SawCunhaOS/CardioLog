@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useStore } from '@/app/store';
 import { classifyBPM, classifyPA, turnoOf } from '@/shared/lib/clinical';
@@ -8,12 +9,17 @@ import { Badge } from '@/shared/ui/Badge';
 
 interface Props { rows: Reading[]; onClearFilters: () => void }
 
+/** Ten years are ~11,000 rows; the page shows the newest in pages of this size. */
+const PAGE = 200;
+
 /** Filtered readings, newest first; editing opens the form on the Today page (?editar=id). */
 export function ReadingsTable({ rows, onClearFilters }: Props) {
   const { profile, scheme, readOnly, deleteReading } = useStore();
   const { t, f } = useI18n();
   const navigate = useNavigate();
   const total = profile.records.length, c = t.records.cols;
+  const [limit, setLimit] = useState(PAGE);
+  const shown = rows.slice(-limit).reverse();
   return (
     <section aria-labelledby="regTitle">
       <div className="section-head">
@@ -34,7 +40,7 @@ export function ReadingsTable({ rows, onClearFilters }: Props) {
               </tr>
             </thead>
             <tbody>
-              {rows.slice().reverse().map((r) => {
+              {shown.map((r) => {
                 const pa = classifyPA(scheme, r.sys, r.dia), bp = classifyBPM(scheme, r.bpm), d = detailLabels(t, r);
                 const details = [d.arm && t.armDetail(d.arm), d.pos, r.med && r.med !== 'na' ? d.med : ''].filter(Boolean).join(', ');
                 return (
@@ -58,6 +64,12 @@ export function ReadingsTable({ rows, onClearFilters }: Props) {
               })}
             </tbody>
           </table>
+          {rows.length > shown.length && (
+            <p className="help">
+              {t.records.showing(shown.length, rows.length)}{' '}
+              <button className="btn btn--text" type="button" onClick={() => setLimit((l) => l + PAGE)}>{t.records.showMore(Math.min(PAGE, rows.length - shown.length))}</button>
+            </p>
+          )}
         </div>
       )}
     </section>

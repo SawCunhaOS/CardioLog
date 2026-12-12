@@ -22,6 +22,7 @@ export const ptBR = {
     disclaimer: 'Ferramenta de registro pessoal. Não substitui acompanhamento ou avaliação médica.',
     sources: 'Referências: Diretriz Brasileira de Hipertensão Arterial (SBC 2025), CONITEC/Ministério da Saúde, American Heart Association e NIH/NCBI. Os dados ficam só neste navegador.',
   },
+  storageNearFull: 'O armazenamento deste navegador está quase cheio. Faça um backup em JSON na aba Exportar.',
   storageError: 'Não foi possível salvar neste navegador (armazenamento cheio ou bloqueado). Faça um backup em JSON antes de fechar a página.',
   readOnly: {
     title: 'Visualização somente leitura.',
@@ -143,7 +144,7 @@ export const ptBR = {
   refLine: { sys: 'PAS', dia: 'PAD', target: 'Meta', max: 'máx.', min: 'Mín.', maxShort: 'Máx.' },
   history: {
     title: 'Histórico',
-    period: (p: string) => (p === 'all' ? 'Todo o período' : `Últimos ${p} dias`),
+    period: (p: string) => (p === 'all' ? 'Todo o período' : +p >= 365 ? `Últimos ${+p / 365} ${+p === 365 ? 'ano' : 'anos'}` : `Últimos ${p} dias`),
     filters: {
       period: 'Período', shift: 'Turno', feeling: 'Sentimento', band: 'Faixa de pressão', search: 'Buscar nas observações',
       all: 'Todos', allBands: 'Todas', clear: 'Limpar filtros', more: (n: number) => (n ? `Filtros (${n})` : 'Filtros'), everything: 'Tudo',
@@ -153,6 +154,7 @@ export const ptBR = {
       range: (a: number, b: number) => `mín. ${a}, máx. ${b}`, mapSub: 'pressão arterial média', clsSub: 'pela média do período', countSub: 'no filtro atual',
     },
     charts: {
+      bucket: { reading: '', week: 'Cada ponto é a média de uma semana.', month: 'Cada ponto é a média de um mês.' },
       pa: 'Pressão arterial (mmHg)', bpm: 'Batimentos (BPM)', sys: 'Sistólica', dia: 'Diastólica',
       paAria: 'Gráfico da pressão sistólica e diastólica no período filtrado', bpmAria: 'Gráfico dos batimentos no período filtrado',
       ref: (labels: string) => `Referência: ${labels}`, resting: (a: number, b: number) => `Repouso ${a}–${b}`,
@@ -163,6 +165,7 @@ export const ptBR = {
     feelEmpty: 'Marque como você estava ao registrar e a pressão média de cada sentimento aparece aqui.',
   },
   records: {
+    showMore: (n: number) => `Mostrar mais ${n}`, showing: (a: number, b: number) => `Mostrando as ${a} mais recentes de ${b}.`,
     avgOf: (n: number, list: string) => `média de ${n}: ${list}`,
     title: 'Medições', count: (a: number, b: number) => `${a} de ${b}`,
     empty: 'Nenhuma medição ainda.', emptyHint: 'Registre a primeira no formulário de Hoje.', filtered: 'Nenhuma medição com esses filtros.',
@@ -171,11 +174,14 @@ export const ptBR = {
     deleted: (dt: string) => `Medição de ${dt} excluída.`, undo: 'Desfazer',
   },
   exports: {
+    pdfProgress: (p: number) => `Gerando PDF… ${p}%`, cancel: 'Cancelar', pdfCancelled: 'Geração do PDF cancelada.',
+    includeAll: (n: number) => `Incluir a lista completa de medições no PDF (${n}, pode demorar)`,
+    linkTooBig: (max: number) => `Período grande demais para um link (mais de ${max} medições). Use o PDF ou o backup.`,
     title: 'Levar para a consulta',
     summary: (period: string, n: number) => `${period}, ${n} ${n === 1 ? 'medição' : 'medições'}.`,
     adjust: 'Ajustar filtros',
     doctor: 'Para o médico', doctorBody: 'PDF com idade, padrão de referência, médias, turnos, sentimentos, gráficos e todas as medições.',
-    pdf: 'Baixar relatório PDF', pdfBusy: 'Gerando PDF…', csv: 'Planilha CSV',
+    pdf: 'Baixar relatório PDF', csv: 'Planilha CSV',
     share: 'Compartilhar', shareBody: 'Um resumo para WhatsApp ou um link que abre só para leitura.',
     whatsapp: 'Resumo para WhatsApp', link: 'Copiar link de leitura',
     backup: 'Backup', backupBody: 'Tudo do perfil ativo, incluindo a data de nascimento.',
@@ -222,6 +228,8 @@ export const ptBR = {
     notification: (shift: string, t: string) => `Hora da medição da ${shift.toLowerCase()} (${t}).`,
   },
   report: {
+    byYear: 'Médias por ano', byMonth: 'Médias por mês', period: 'Período',
+    noFullList: 'A lista completa de medições não foi incluída neste PDF. Ela está na planilha CSV.',
     title: 'Cuidado Todo Dia: relatório de pressão arterial',
     who: (name: string, age: string, birth: string) => `${name}, ${age} (nascimento ${birth}).`,
     whoNoBirth: (name: string) => `${name}, data de nascimento não informada.`,

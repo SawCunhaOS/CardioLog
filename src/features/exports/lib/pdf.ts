@@ -2,7 +2,7 @@ import { ageOf, classifyBPM, classifyPA, fcMax, localISO, schemeFor, targetZone,
 import { Chart, chartConfig, type ChartKind } from '@/shared/lib/chart';
 import { ageText, schemeText, type I18n } from '@/shared/i18n';
 import { detailLabels } from '@/shared/i18n/labels';
-import { byFeeling, byTurno, dash, seriesText, stats, type Profile, type Reading } from '@/shared/lib/readings';
+import { bucketAverages, byFeeling, byTurno, chartUnit, dash, seriesText, stats, type Profile, type Reading } from '@/shared/lib/readings';
 
 /* ponytail: colours are fixed RGB for print (jsPDF can't read CSS tokens) */
 type RGB = [number, number, number];
@@ -20,8 +20,24 @@ function chartImage(rs: Reading[], p: Profile, kind: ChartKind, i18n: I18n): str
   return url;
 }
 
-/** Medical report in the active language; jsPDF loads only when a report is asked for. */
-export async function pdfBlob(p: Profile, rs: Reading[], period: string, i18n: I18n): Promise<Blob> {
+/** Above this many readings the full list in the PDF is opt-in (the CSV always carries every reading). */
+export const PDF_FULL_LIMIT = 2000;
+const CHUNK = 500;
+export interface PdfOptions { full?: boolean; onProgress?: (pct: number) => void; signal?: AbortSignal }
+
+/** Lets the page paint and respond between batches; throws when the user cancelled. */
+async function breathe(signal?: AbortSignal) {
+  await new Promise((r) => setTimeout(r, 0));
+  if (signal?.aborted) throw new DOMException('cancelled', 'AbortError');
+}
+
+/**
+ * Medical report in the active language; jsPDF loads only when a report is asked for.
+ * Built in batches so ten years of readings never freeze the page; long periods add yearly and monthly averages.
+ */
+export async function pdfBlob(p: Profile, rs: Reading[], period: string, i18n: I18n, opt: PdfOptions = {}): Promise<Blob> {
+  const { full = rs.length <= PDF_FULL_LIMIT, onProgress, signal } = opt;
+  onProgress?.(0);
   const { t, f } = i18n, R = t.report;
   const [{ jsPDF }, { autoTable }] = await Promise.all([import('jspdf'), import('jspdf-autotable')]);
   const doc = new jsPDF({ unit: 'mm', format: 'a4' });
@@ -32,6 +48,7 @@ export async function pdfBlob(p: Profile, rs: Reading[], period: string, i18n: I
     const lines = doc.splitTextToSize(str, W - 2 * M) as string[]; doc.text(lines, M, y); y += lines.length * size * 0.42 + 2;
   };
   const table = (head: string[], body: (string | number)[][]) => {
+    if (y > 270) { doc.addPage(); y = 18; }
     autoTable(doc, {
       startY: y, head: [head], body, margin: { left: M, right: M }, theme: 'plain',
       styles: { fontSize: 8.5, textColor: PDF_RGB.ink, lineColor: PDF_RGB.rule, lineWidth: 0.1 },
@@ -65,20 +82,45 @@ export async function pdfBlob(p: Profile, rs: Reading[], period: string, i18n: I
     room(30); heading(R.feelings);
     table([cols.feeling, cols.pa, cols.bpm, cols.count], feel.map((x) => [t.feelings[x.k], `${x.sys}/${x.dia}`, dash(x.bpm), x.n]));
   }
-  for (const [kind, title] of [['pa', R.paChart], ['bpm', R.bpmChart]] as const) {
-    room(80); text(title, 10.5, PDF_RGB.ink, 'bold');
-    const h = (W - 2 * M) * 0.38;
-    doc.addImage(chartImage(rs, p, kind, i18n), 'PNG', M, y, W - 2 * M, h); y += h + 6;
+  const days = (+new Date(rs[rs.length - 1].dt) - +new Date(rs[0].dt)) / 864e5;
+  if (days > 365) {
+    const avgRow = (b: { dt: string; n: number; sys: number; dia: number; bpm: number | null }, label: string) => [label, `${b.sys}/${b.dia}`, dash(b.bpm), b.n];
+    room(30); heading(R.byYear);
+    table([R.period, cols.pa, cols.bpm, cols.count], bucketAverages(rs, 'year').map((b) => avgRow(b, b.dt.slice(0, 4))));
+    await breathe(signal);
+    room(30); heading(R.byMonth);
+    table([R.period, cols.pa, cols.bpm, cols.count], bucketAverages(rs, 'month').map((b) => avgRow(b, f.monthYear(b.dt))));
   }
+  onProgress?.(10);
+  await breathe(signal);
+  const unitNote = t.history.charts.bucket[chartUnit(rs)];
+  for (const [kind, title] of [['pa', R.paChart], ['bpm', R.bpmChart]] as const) {
+    room(80); text(unitNote ? `${title}. ${unitNote}` : title, 10.5, PDF_RGB.ink, 'bold');
+    const h = (W - 2 * M) * 0.38;
+    doc.addImage(chartImage(rs, p, kind, i18n), 'PNG', M, y, W - 2 * M, h, undefined, 'FAST'); y += h + 6;
+    await breathe(signal);
+  }
+  onProgress?.(20);
   room(30); heading(R.readings);
-  const rc = t.records.cols;
-  table([rc.dt, cols.shift, rc.pa, rc.cls, rc.bpm, R.bpmAge, R.armPos, t.form.medication, R.notes],
-    rs.slice().reverse().map((r) => {
-      const d = detailLabels(t, r), bpm = classifyBPM(sc, r.bpm);
-      return [f.dateTime(r.dt), t.turnos[turnoOf(r.dt)], r.series ? `${r.sys}/${r.dia}\n(${t.records.avgOf(r.series.length, seriesText(r))})` : `${r.sys}/${r.dia}`, t.classes[classifyPA(sc, r.sys, r.dia).key], dash(r.bpm),
-        bpm ? t.bpmClass[bpm.key] : '–', [d.arm, d.pos].filter(Boolean).join(' / '), d.med, [d.feelings, r.note].filter(Boolean).join('. ')];
-    }));
+  if (!full) text(R.noFullList, 9.5, PDF_RGB.muted);
+  else {
+    const rc = t.records.cols, head = [rc.dt, cols.shift, rc.pa, rc.cls, rc.bpm, R.bpmAge, R.armPos, t.form.medication, R.notes];
+    const newest = rs.slice().reverse();
+    // one table per batch; each later batch starts a new page so its header sits on top
+    for (let i = 0; i < newest.length; i += CHUNK) {
+      if (i) { doc.addPage(); y = 18; }
+      table(head, newest.slice(i, i + CHUNK).map((r) => {
+        const d = detailLabels(t, r), bpm = classifyBPM(sc, r.bpm);
+        return [f.dateTime(r.dt), t.turnos[turnoOf(r.dt)], r.series ? `${r.sys}/${r.dia}\n(${t.records.avgOf(r.series.length, seriesText(r))})` : `${r.sys}/${r.dia}`, t.classes[classifyPA(sc, r.sys, r.dia).key], dash(r.bpm),
+          bpm ? t.bpmClass[bpm.key] : '–', [d.arm, d.pos].filter(Boolean).join(' / '), d.med, [d.feelings, r.note].filter(Boolean).join('. ')];
+      }));
+      onProgress?.(20 + Math.round((75 * Math.min(i + CHUNK, newest.length)) / newest.length));
+      await breathe(signal);
+    }
+  }
   room(16);
   text(R.footer, 8.5, PDF_RGB.muted);
-  return doc.output('blob');
+  const blob = doc.output('blob');
+  onProgress?.(100);
+  return blob;
 }

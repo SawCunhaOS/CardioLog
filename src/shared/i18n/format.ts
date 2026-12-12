@@ -7,6 +7,8 @@ export interface Format {
   dateTime: (iso: string) => string;
   /** day, month and time, for chart axes */
   dayMonth: (iso: string) => string;
+  /** month and year, for monthly averages */
+  monthYear: (iso: string) => string;
   time: (hhmm: string) => string;
   longDay: (d: Date) => string;
   number: (n: number) => string;
@@ -23,6 +25,7 @@ const asDate = (iso: string) => new Date(iso.length === 10 ? `${iso}T12:00:00` :
 export function makeFormat(locale: string): Format {
   const date = new Intl.DateTimeFormat(locale, { day: '2-digit', month: '2-digit', year: 'numeric' });
   const dayMonth = new Intl.DateTimeFormat(locale, { day: '2-digit', month: '2-digit' });
+  const monthYear = new Intl.DateTimeFormat(locale, { month: '2-digit', year: 'numeric' });
   // 24h locales pad the hour (07:40); 12h locales do not (7:40 AM)
   const h12 = new Intl.DateTimeFormat(locale, { hour: 'numeric' }).resolvedOptions().hour12;
   const time = new Intl.DateTimeFormat(locale, { hour: h12 ? 'numeric' : '2-digit', minute: '2-digit' });
@@ -59,6 +62,7 @@ export function makeFormat(locale: string): Format {
     date: (iso) => date.format(asDate(iso)),
     dateTime: (iso) => `${date.format(asDate(iso))} ${time.format(asDate(iso))}`,
     dayMonth: (iso) => `${dayMonth.format(asDate(iso))} ${time.format(asDate(iso))}`,
+    monthYear: (iso) => monthYear.format(asDate(iso)),
     time: (hhmm) => time.format(new Date(`2000-01-01T${hhmm}`)),
     longDay: (d) => longDay.format(d),
     number: (n) => number.format(n),

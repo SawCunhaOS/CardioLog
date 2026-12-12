@@ -124,11 +124,10 @@ O `.label-card` (bloco interno com status, `–/–` e selos), o layout, os espa
 O JSON fica perto de 2 a 3 MB, ainda dentro do limite de cerca de 5 MB do `localStorage`.
 
 - **Período:** o filtro ganha as opções "1 ano", "2 anos", "5 anos" e "10 anos", além de 7, 15, 30 e "Tudo". O valor continua em dias (`'365'`, `'730'`, `'1825'`, `'3650'`) para não mudar `filterReadings`; só muda o rótulo (`history.period`).
-- **PDF em Web Worker** (`features/exports/lib/pdf.worker.ts`): o jsPDF e o autoTable rodam fora da thread da tela, e o gráfico é desenhado com `OffscreenCanvas` (o Chart.js tem suporte). A tela mostra o progresso ("Gerando PDF… 40%") e um botão **Cancelar** (`worker.terminate()`).
-  Sem suporte a `OffscreenCanvas` (Safari antigo), o PDF é gerado na thread principal, em partes, com `await` entre lotes de 500 linhas, para a tela continuar respondendo.
+- **PDF em lotes** (decisão na implementação): o primeiro plano era um Web Worker com `OffscreenCanvas`. A medição mostrou que basta montar a tabela em lotes de 500 linhas com uma pausa (`setTimeout`) entre eles. A tela mostra o progresso ("Gerando PDF… 40%") e tem o botão **Cancelar** (`AbortController`). Medido com 10 anos (10.953 medições): o bloqueio caiu de **1.829 ms** de uma vez para **no máximo 99 ms** por lote. Os gráficos entram comprimidos (`'FAST'`), e o PDF de 10 anos caiu de 9,2 MB para 348 KB.
 - **Gráficos em períodos longos:** acima de 180 dias, os pontos viram **médias semanais**; acima de 2 anos, **médias mensais**. A função pura `bucketAverages(rs, 'week' | 'month')` serve à tela e ao PDF. Mil pontos por linha já ficam ilegíveis e deixam a renderização lenta.
 - **Conteúdo do PDF acima de 1 ano:** médias por ano e por mês, gráficos agregados e a tabela completa de medições como **anexo opcional** (caixa "Incluir todas as medições (N páginas)", desmarcada por padrão quando passa de 2 mil linhas). O CSV sempre leva tudo.
-- **CSV:** montado em partes (`Blob` de vários pedaços) em vez de uma string única, o que mantém 33 mil linhas rápidas.
+- **CSV:** sem mudança. 10 anos saem em cerca de 50 ms (medido).
 - **Link somente leitura:** a URL tem limite prático. Acima de cerca de 1.500 medições, o botão avisa: "Período grande demais para link; use o PDF ou o backup".
 - **Histórico na tela:** a tabela de medições mostra as 200 mais recentes, com "Mostrar mais", para a página não montar 11 mil linhas.
 - **Armazenamento:** passando de 4 MB, aparece um aviso para fazer backup. A migração para IndexedDB fica anotada para quando esse aviso aparecer para usuários reais.

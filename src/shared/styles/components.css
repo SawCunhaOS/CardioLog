@@ -321,3 +321,4 @@ dialog[open]::backdrop { animation: fade var(--dur-short) var(--ease-out); }
   dialog:has(.welcome) { width: 100%; max-width: 100%; height: 100dvh; max-height: 100dvh; margin: 0; border-radius: 0; }
   .welcome { min-height: calc(100dvh - 2 * var(--space-lg)); align-content: center; }
 }
+.progress { width: 100%; height: 8px; accent-color: var(--color-accent); }

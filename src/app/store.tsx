@@ -10,7 +10,7 @@ export type Mode = 'light' | 'dark';
 
 interface Store {
   state: AppState; profile: Profile; age: Age | null; scheme: Scheme;
-  readOnly: boolean; storageOk: boolean; now: Date; mode: Mode; justSaved: string | null; toast: ToastData | null;
+  readOnly: boolean; storageOk: boolean; nearFull: boolean; now: Date; mode: Mode; justSaved: string | null; toast: ToastData | null;
   toggleMode: () => void; clearToast: () => void;
   selectProfile: (id: string) => void; patchProfile: (id: string, patch: Partial<Profile>) => void;
   createProfile: (p: Profile) => void; deleteProfile: (id: string) => void; restoreProfile: (p: Profile) => string;
@@ -34,7 +34,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [shared] = useState(() => parseShare(location.hash, t.exports.sharedName));
   const readOnly = !!shared;
   const [appStore] = useState(() => createAppStore(shared ? { ...newState(t.profiles.defaultName), profiles: [shared], activeId: shared.id } : load(t.profiles.defaultName), !shared));
-  const { state, storageOk } = useSyncExternalStore(appStore.subscribe, appStore.getSnapshot);
+  const { state, storageOk, nearFull } = useSyncExternalStore(appStore.subscribe, appStore.getSnapshot);
   const setState = appStore.update;
   const [now, setNow] = useState(() => new Date());
   const [mode, setMode] = useState<Mode>(currentMode);
@@ -55,7 +55,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setState((s) => ({ ...s, profiles: s.profiles.map((p) => (p.id === id ? { ...p, records: fn(p.records) } : p)) }));
 
   const store: Store = {
-    state, profile, age, scheme, readOnly, storageOk, now, mode, justSaved, toast, clearToast,
+    state, profile, age, scheme, readOnly, storageOk, nearFull, now, mode, justSaved, toast, clearToast,
 
     toggleMode() {
       const next: Mode = currentMode() === 'dark' ? 'light' : 'dark';
