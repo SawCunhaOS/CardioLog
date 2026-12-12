@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CardioLog: histórico de pressão arterial</title>
+<meta name="description" content="Registre pressão arterial, batimentos e como você se sentiu, com padrões por idade, gráficos e relatórios em PDF, sem cadastro.">
+<meta name="theme-color" content="#006b40">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="icon" href="./icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="manifest" href="./manifest.webmanifest">
+<!-- installed on iPhone/iPad: full screen, app name under the icon -->
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CardioLog">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<!-- link previews (WhatsApp, social networks) -->
+<link rel="canonical" href="https://cardiolog.sawcunhaos.com.br/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CardioLog">
+<meta property="og:title" content="CardioLog: histórico de pressão arterial">
+<meta property="og:description" content="Registre pressão arterial, batimentos e como você se sentiu, com gráficos e relatórios em PDF, sem cadastro.">
+<meta property="og:url" content="https://cardiolog.sawcunhaos.com.br/">
+<meta property="og:image" content="https://cardiolog.sawcunhaos.com.br/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "CardioLog",
+  "url": "https://cardiolog.sawcunhaos.com.br/",
+  "image": "https://cardiolog.sawcunhaos.com.br/og-image.png",
+  "description": "Registre pressão arterial, batimentos e como você se sentiu, com padrões por idade (SBC 2025), gráficos e relatórios em PDF, sem cadastro. Registro pessoal; não substitui avaliação médica.",
+  "applicationCategory": "HealthApplication",
+  "operatingSystem": "Android, iOS, Windows, macOS, Linux (navegador)",
+  "inLanguage": ["pt-BR", "en", "es"],
+  "isAccessibleForFree": true,
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "BRL" }
+}
+</script>
+<script>
+  // apply the saved or system colour mode before first paint
+  (function () {
+    var m = null; try { m = localStorage.getItem('cardiolog:mode'); } catch (e) {}
+    if (!m && window.matchMedia('(prefers-color-scheme: dark)').matches) m = 'dark';
+    if (m) document.documentElement.dataset.mode = m;
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@700&family=Instrument+Sans:wght@400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+<div id="root"></div>
+<noscript><p style="padding:24px">O CardioLog precisa de JavaScript ativado. CardioLog needs JavaScript enabled. CardioLog necesita JavaScript activado.</p></noscript>
+<script type="module" src="/src/main.tsx"></script>
+</body>
+</html>

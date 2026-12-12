@@ -1,0 +1,23 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "instrument sans",
+        "createdAt": "2026-12-12T12:27:06.986Z",
+        "reason": "Corpo do tema Dose escolhido no deal do Hallmark; par com Schibsted Grotesk e DM Mono"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "src/shared/styles/tokens.css"
+        ],
+        "createdAt": "2026-12-12T12:48:25.261Z",
+        "reason": "Papel quente \u00e9 o material do tema Dose, escolhido deliberadamente; tokens migrados do index.html antigo"
+      }
+    ]
+  }
+}

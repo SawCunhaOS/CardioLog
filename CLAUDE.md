@@ -1,0 +1,31 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Comandos
+
+- `npm run dev`: servidor local (Vite). O OAuth do Google exige origem HTTP(S), não `file://`.
+- `npm run build`: `tsc --noEmit` e build em `dist/`.
+- `npm test`: Vitest (regras clínicas, turnos, filtros, migração de dados, backup, link e formatos de data).
+- `npm run lint`: ESLint com type-check e `@typescript-eslint/no-deprecated: error`. Não use APIs depreciadas.
+- Validação visual: `node ~/.claude/skills/hallmark/scripts/sloplint.mjs src/shared/styles/*.css --scope app` e `/impeccable audit`.
+
+Respostas em português (pt-BR).
+
+## Arquitetura
+
+- **React 19 + TypeScript + Vite**, estático, publicado no GitHub Pages por GitHub Actions (`.github/workflows/deploy.yml`, push em `main`; em Settings > Pages, Source = GitHub Actions). Sem backend, sem cadastro. `base: './'`.
+- **Pastas:** `src/app` (store, rotas, layout), `src/pages` (uma por rota), `src/features/<funcionalidade>` (componentes e `lib/` próprios), `src/shared` (`lib` com as regras puras, `ui`, `styles`, `i18n`). Alias `@/` aponta para `src/`.
+- **Rotas por hash:** `/`, `/historico`, `/exportar`, `/compartilhado?d=<LZ-String>` (somente leitura). Os filtros vivem na query string e passam entre Histórico e Exportar.
+- **Idiomas:** `src/shared/i18n`, dicionários tipados em `messages/` (pt-BR é a fonte do tipo `Messages`; en e es precisam ter as mesmas chaves). Datas e horas sempre via `fmt` (`Intl`), nunca montadas à mão. Código fora do React recebe `{ t, f }` por parâmetro.
+- **Dados em `localStorage`**, por perfil, com chaves neutras de idioma (`left`, `sitting`, `calm`...). Valores em português da primeira versão são convertidos na leitura (`LEGACY` em `readings.ts`). Entrada não confiável (backup, link) é `unknown` e passa por `cleanProfile`.
+- **Regras clínicas** em `src/shared/lib/clinical.ts`, só com chaves e números; os textos ficam nos dicionários. A idade (data de nascimento) escolhe o esquema; sem data, Adulto 18–64 (SBC 2025) com banner. O esquema alimenta badges, linhas do gráfico, filtro "Faixa de Pressão" e o PDF.
+- **FC máxima** = 220 − idade; zona alvo (50–85%) só acima de 13 anos.
+- **Turnos:** Manhã 05h–11h59, Tarde 12h–17h59, Noite 18h–04h59. A Noite atravessa a meia-noite (`turnDay`).
+- **Exportações** partem do mesmo conjunto filtrado: PDF, CSV (UTF-8 com BOM), WhatsApp, link somente leitura; backup JSON é o perfil inteiro.
+- **Google Drive:** botão "Conectar ao Google" (OAuth, escopo `drive.file`) com o Client ID do site, lido de `VITE_GOOGLE_CLIENT_ID` no build (variável `GOOGLE_CLIENT_ID` do GitHub Actions; localmente em `.env.local`). Nunca escreva o Client ID no código-fonte. Sem a variável, o envio direto some e fica só o compartilhamento do aparelho (Web Share API).
+
+## Convenções
+
+- Ferramenta de registro pessoal, não substitui avaliação médica. Mantenha o aviso nos relatórios e na UI, nos três idiomas.
+- Fontes clínicas: SBC 2025, CONITEC/MS, AHA, NIH/NCBI. Ao mudar um limite, atualize `clinical.ts`, os textos dos três dicionários e a documentação em `docs/`.

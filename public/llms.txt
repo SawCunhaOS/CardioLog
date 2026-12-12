@@ -1,0 +1,31 @@
+# CardioLog
+
+> Aplicativo web gratuito, em português, inglês e espanhol, para registrar pressão arterial, batimentos e bem-estar. Sem cadastro e sem servidor: os dados ficam no navegador do aparelho. Instalável no Android e no iPhone e funciona sem internet. Ferramenta de registro pessoal; não substitui avaliação médica.
+
+Endereço: https://cardiolog.sawcunhaos.com.br/
+
+## O que faz
+
+- Registra pressão sistólica e diastólica, batimentos por minuto, braço, posição, uso de medicação, sentimentos e observações.
+- Organiza o dia em três turnos: manhã (05h–11h59), tarde (12h–17h59) e noite (18h–04h59).
+- Classifica cada medição pela idade da pessoa, segundo a diretriz de hipertensão da Sociedade Brasileira de Cardiologia (SBC 2025), com referências pediátricas e de idosos; sem data de nascimento, usa o padrão adulto de 18 a 64 anos.
+- Mostra histórico com filtros por período, turno, sentimento e faixa de pressão, gráficos e médias por turno.
+- Exporta relatório em PDF para levar à consulta, planilha CSV, resumo para WhatsApp e link somente leitura.
+- Faz backup em arquivo JSON e, opcionalmente, envia ao Google Drive da própria pessoa.
+- Vários perfis no mesmo aparelho (por exemplo, para acompanhar pai e mãe).
+
+## Privacidade
+
+- Não há cadastro, conta nem banco de dados no servidor. Tudo fica no armazenamento local do navegador.
+- Os dados só saem do aparelho quando a pessoa exporta, compartilha ou envia um backup.
+
+## Fontes clínicas
+
+- Sociedade Brasileira de Cardiologia, diretriz de hipertensão de 2025 (SBC 2025)
+- CONITEC / Ministério da Saúde
+- American Heart Association (AHA)
+- NIH / NCBI
+
+## Aviso
+
+O CardioLog é uma ferramenta de registro pessoal e não substitui avaliação, diagnóstico ou tratamento médico.

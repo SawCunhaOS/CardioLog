@@ -1,0 +1,47 @@
+import { useState } from 'react';
+import { Navigate, Outlet, useLocation } from 'react-router';
+import { useStore } from '@/app/store';
+import { TopBar } from '@/app/TopBar';
+import { SHARE_ROUTE } from '@/features/exports/lib/share';
+import { ProfilesDialog } from '@/features/profiles/ProfilesDialog';
+import { RemindersDialog } from '@/features/reminders/RemindersDialog';
+import { useReminderNotifications } from '@/features/reminders/useReminderNotifications';
+import { Dialog } from '@/shared/ui/Dialog';
+import { Toast } from '@/shared/ui/Toast';
+import { useI18n } from '@/shared/i18n';
+
+/** App chrome shared by every route: top bar, tabs, storage alert, footer, dialogs and toast. */
+export function Layout() {
+  const store = useStore();
+  const { t } = useI18n();
+  const { pathname } = useLocation();
+  const [dialog, setDialog] = useState<'profiles' | 'reminders' | null>(null);
+  useReminderNotifications();
+  const close = () => setDialog(null);
+
+  // a shared link only ever shows its read-only view
+  if (store.readOnly && pathname !== SHARE_ROUTE) return <Navigate to={SHARE_ROUTE} replace />;
+
+  return (
+    <>
+      <TopBar onProfiles={() => setDialog('profiles')} onReminders={() => setDialog('reminders')} />
+      <main className="container">
+        {!store.storageOk && <p className="notice" role="alert">{t.storageError}</p>}
+        <Outlet />
+      </main>
+      <footer>
+        <div className="container">
+          <p>{t.footer.disclaimer}</p>
+          <p>{t.footer.sources}</p>
+        </div>
+      </footer>
+      <Dialog open={dialog === 'profiles'} onClose={close} labelledBy="dlgProfilesTitle">
+        <ProfilesDialog profiles={store.state.profiles} onChange={store.patchProfile} onCreate={store.createProfile} onDelete={store.deleteProfile} onClose={close} />
+      </Dialog>
+      <Dialog open={dialog === 'reminders'} onClose={close} labelledBy="dlgRemTitle">
+        <RemindersDialog reminders={store.state.reminders} onSave={(r) => { store.setReminders(r); close(); }} onClose={close} />
+      </Dialog>
+      <Toast toast={store.toast} onDone={store.clearToast} undoLabel={t.records.undo} />
+    </>
+  );
+}

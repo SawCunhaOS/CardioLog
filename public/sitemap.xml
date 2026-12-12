@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- As rotas do app usam # (hash), que buscadores não indexam: só a página inicial entra. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://cardiolog.sawcunhaos.com.br/</loc><lastmod>2026-12-12</lastmod></url>
+</urlset>
