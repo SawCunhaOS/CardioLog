@@ -59,14 +59,23 @@ Ficam aqui para decisão antes de programar. Cada um tem uma recomendação.
 
 Ordem pensada para cada fase ser utilizável sozinha. 🔴 = alta prioridade, 🟠 = média.
 
-### F0. Conferir fontes antes de programar 🔴
+### F0. Fontes conferidas (12/12/2026) ✅
 
-- SBD (diretriz vigente): metas glicêmicas por perfil, incluindo idoso saudável, comprometido e muito comprometido;
-  níveis de hipoglicemia; critérios diagnósticos.
-- SISVAN/MS: IMC adulto (20–59) e idoso (≥ 60, Lipschitz).
-- Fonte do corte de RCEst ≥ 0,50: a especificação não cita.
-- Protocolo de Segurança na Prescrição (MS/ANVISA): texto do aviso "não dobrar a dose".
-- Resultado: tabela de constantes e citações no topo de `clinical.ts` e em `docs/`.
+| Regra | Valor conferido no documento original | Fonte |
+|---|---|---|
+| IMC adulto (20–59 anos) | < 18,5 baixo peso; 18,5 a < 25 adequado; 25 a < 30 sobrepeso; ≥ 30 obesidade | SISVAN/MS, *Orientações para a coleta e análise de dados antropométricos* (2011), Quadro 16 (WHO 1995) |
+| Graus de obesidade | 30–34,9 grau I; 35–39,9 grau II; ≥ 40 grau III | OMS |
+| IMC idoso (≥ 60) | **≤ 22** baixo peso; **> 22 e < 27** adequado; **≥ 27** sobrepeso | SISVAN/MS, Quadro 18 (Nutrition Screening Initiative / Lipschitz 1994). **Corrige a especificação**, que punha 22,0 e 27,0 como adequado |
+| Abaixo de 20 anos | IMC por idade e sexo (escore-z), fora do escopo | SISVAN/MS |
+| Cintura (SISVAN) | ≥ 80 cm mulheres, ≥ 94 cm homens. Exige sexo, que o perfil não tem: **não usar** | SISVAN/MS, Quadro 17 |
+| RCEst | < 0,5 sem aumento; 0,5–0,59 risco aumentado; ≥ 0,6 alto. Não há fonte oficial brasileira; usar o NICE | NICE (guideline de obesidade, atualização 2022) |
+| Diagnóstico de DM | Jejum < 100 / 100–125 / ≥ 126; acaso + sintomas ≥ 200. **Os cortes 140/200 de 2 h são do TTGO com 75 g de glicose**, o que confirma o conflito 1 | Diretriz SBD, Ed. 2026, *Diagnóstico de DM*, Tabela 1 |
+| Metas (Tabela 1, Ed. 2026) | Adultos e idoso saudável: jejum e pré 80–130, 2 h < 180, ao deitar 90–150. Idoso comprometido: 90–150, < 180, 100–180. Idoso muito comprometido: 100–180, **sem meta de 2 h**, 110–200 | Diretriz SBD, Ed. 2026, *Metas de controle glicêmico*, Tabela 1 e Tabela 2 (estado clínico do idoso) |
+| Hipoglicemia | Nível 1: 70 a 54 mg/dL; nível 2: < 54; nível 3: evento grave com ajuda de terceiros, qualquer valor | SBD, *Orientações sobre hipoglicemia* (2023), Tabela 1 |
+| "Regra dos 15" | Existe na orientação da SBD, mas é conduta: o app não reproduz (conflito 2) | idem |
+
+A Tabela 2 da SBD (saudável / comprometido / muito comprometido) vai como texto de ajuda no perfil, para a pessoa
+escolher com o médico. O app não deduz a categoria.
 
 ### F1. Armazenamento em IndexedDB e modelo de dados v2 🔴
 
