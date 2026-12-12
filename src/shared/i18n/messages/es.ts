@@ -55,15 +55,18 @@ export const es: Messages = {
   },
   welcome: {
     step: (a: number, b: number) => `Paso ${a} de ${b}`,
-    skip: 'Saltar', back: 'Volver', next: 'Siguiente', start: 'Empezar', reopen: 'Cómo funciona',
+    back: 'Volver', next: 'Siguiente', start: 'Empezar', reopen: 'Cómo funciona',
     steps: [
       { title: 'Cuidado Todo Dia', body: 'Anota presión, glucemia y peso, y marca las dosis de tus remedios. Cada tipo tiene su historial, y la pantalla Hoy muestra el próximo remedio.' },
       { title: 'Medir bien', body: 'Antes de cada registro, la app muestra el paso a paso de la Directriz Brasileña de Hipertensión (SBC 2025) y te ayuda a hacer 1 o 3 mediciones, con el promedio calculado solo.' },
       { title: 'Para llevar al médico', body: 'La pestaña Informe junta todo sin gráficos, en PDF, impreso o en un enlace de lectura. Los recordatorios avisan la hora de medir y de tomar el remedio.' },
       { title: 'Tus datos son tuyos', body: 'Sin registro: todo se guarda solo en este dispositivo. Haz una copia de seguridad de vez en cuando en la pestaña Exportar.' },
+      { title: 'Tu perfil', body: 'Completa ahora lo que quieras. Solo el nombre es obligatorio; lo demás es opcional y se puede cambiar después en Perfiles.' },
     ],
     disclaimer: 'Herramienta de registro personal. No sustituye el seguimiento ni la evaluación médica.',
-    birthHint: 'Opcional: indica tu fecha de nacimiento para usar la referencia de tu edad.',
+    birthHint: 'La fecha de nacimiento elige la referencia para tu edad.',
+    optional: (label) => `${label} (opcional)`, errName: 'Escribe un nombre para el perfil.',
+    heightHint: 'Se usa para calcular el IMC.',
   },
   measure: {
     start: 'Registrar medición', startBp: 'Registrar presión', intro: 'Presión: mira cómo medir, elige 1 o 3 mediciones y guarda. La glucemia y el peso también se registran aquí.', howTo: 'Cómo medir',

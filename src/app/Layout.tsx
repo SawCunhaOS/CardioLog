@@ -46,7 +46,7 @@ export function Layout() {
         <RemindersDialog reminders={store.state.reminders} onSave={(r) => { store.setReminders(r); close(); }} onClose={close} />
         <CalendarExport />
       </Dialog>
-      <Dialog open={dialog === 'welcome'} onClose={close} labelledBy="dlgWelcomeTitle">
+      <Dialog open={dialog === 'welcome'} onClose={close} labelledBy="dlgWelcomeTitle" dismissible={false}>
         <WelcomeDialog onClose={close} />
       </Dialog>
     </>

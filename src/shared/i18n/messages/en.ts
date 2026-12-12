@@ -55,15 +55,18 @@ export const en: Messages = {
   },
   welcome: {
     step: (a: number, b: number) => `Step ${a} of ${b}`,
-    skip: 'Skip', back: 'Back', next: 'Next', start: 'Get started', reopen: 'How it works',
+    back: 'Back', next: 'Next', start: 'Get started', reopen: 'How it works',
     steps: [
       { title: 'Cuidado Todo Dia', body: 'Log blood pressure, glucose and weight, and tick off your medicine doses. Each kind has its own history, and Today shows your next medicine.' },
       { title: 'Measure the right way', body: 'Before each entry, the app shows the steps from the Brazilian Hypertension Guideline (SBC 2025) and helps you take 1 or 3 readings, averaging them for you.' },
       { title: 'Ready for your doctor', body: 'The Report tab gathers everything without charts, as a PDF, a printout or a read-only link. Reminders tell you when to measure and when to take your medicine.' },
       { title: 'Your data is yours', body: 'No sign-up: everything stays on this device only. Make a backup now and then in the Export tab.' },
+      { title: 'Your profile', body: 'Fill in what you like now. Only the name is required; the rest is optional and can be changed later in Profiles.' },
     ],
     disclaimer: 'A personal logging tool. It does not replace medical care or assessment.',
-    birthHint: 'Optional: enter your date of birth to use the reference for your age.',
+    birthHint: 'The birth date picks the reference for your age.',
+    optional: (label) => `${label} (optional)`, errName: 'Enter a name for the profile.',
+    heightHint: 'Used to calculate BMI.',
   },
   measure: {
     start: 'Log a reading', startBp: 'Log blood pressure', intro: 'Blood pressure: see how to measure, choose 1 or 3 readings and save. Glucose and weight are logged here too.', howTo: 'How to measure',

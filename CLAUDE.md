@@ -14,7 +14,7 @@ Respostas em português (pt-BR).
 
 ## Arquitetura
 
-- **React 19 + TypeScript + Vite**, estático, publicado no GitHub Pages por GitHub Actions (`.github/workflows/deploy.yml`, push em `main`; em Settings > Pages, Source = GitHub Actions). Sem backend, sem cadastro. `base: './'`.
+- **React 19 + TypeScript + Vite**, estático, publicado no GitHub Pages por GitHub Actions (`.github/workflows/deploy.yml`, push em `develop`; em Settings > Pages, Source = GitHub Actions). Sem backend, sem cadastro. `base: './'`.
 - **Pastas:** `src/app` (store, rotas, layout), `src/pages` (uma por rota), `src/features/<funcionalidade>` (componentes e `lib/` próprios), `src/shared` (`lib` com as regras puras, `ui`, `styles`, `i18n`). Alias `@/` aponta para `src/`.
 - **Rotas por hash:** `/` (Hoje: próximo remédio, Registrar por tipo, cartões por turno de pressão e glicemia, cartões de peso/IMC/cintura, doses de hoje), `/medicamentos` (cadastro; o diálogo Lembretes cuida só dos alertas), `/historico?tipo=pressao|glicemia|peso|remedios` (um histórico por tipo), `/relatorio` (relatório sem gráficos; com `?d=<LZ-String>` abre o link somente leitura), `/exportar`. Os filtros vivem na query string e passam entre Histórico e Exportar.
 - **Idiomas:** `src/shared/i18n`, dicionários tipados em `messages/` (pt-BR é a fonte do tipo `Messages`; en e es precisam ter as mesmas chaves). Datas e horas sempre via `fmt` (`Intl`), nunca montadas à mão. Código fora do React recebe `{ t, f }` por parâmetro.
