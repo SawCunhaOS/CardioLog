@@ -49,3 +49,12 @@ describe('resumo para WhatsApp', () => {
     }
   });
 });
+
+describe('MRPA no backup', () => {
+  it('guarda e valida o registro em andamento', () => {
+    const ok = parseBackup(JSON.stringify({ profile: { name: 'A', records: [], mrpa: { start: '2026-12-01', days: 5 } } }), 'R');
+    expect(ok.mrpa).toEqual({ start: '2026-12-01', days: 5 });
+    const bad = parseBackup(JSON.stringify({ profile: { name: 'A', records: [], mrpa: { start: 'x', days: 9 } } }), 'R');
+    expect(bad.mrpa).toBeUndefined();
+  });
+});

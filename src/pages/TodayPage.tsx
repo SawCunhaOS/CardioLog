@@ -6,6 +6,7 @@ import { BirthBanner } from '@/features/profiles/BirthBanner';
 import { MeasureFlow } from '@/features/readings/MeasureFlow';
 import { DayOrganiser } from '@/features/today/DayOrganiser';
 import { ReferenceCard } from '@/features/today/ReferenceCard';
+import { MrpaCard } from '@/features/mrpa/MrpaCard';
 import { useI18n } from '@/shared/i18n';
 
 /** Daily use: register a reading, see the three shifts of the day and the reference for the age. */
@@ -37,6 +38,7 @@ export function TodayPage() {
         <div className="today__side">
           <DayOrganiser />
           <ReferenceCard />
+          <MrpaCard />
         </div>
       </div>
     </>

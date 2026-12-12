@@ -16,7 +16,7 @@ Todas as fases seguem estas fontes. Os trechos citados foram conferidos no texto
 | Norma | O que define para o CardioLog |
 |---|---|
 | **Diretriz Brasileira de Hipertensão Arterial 2025** (SBC/SBN/SBH, Arq Bras Cardiol 122(9):e20250624) | Técnica de medida (Fig. 3.1); classificação **de consultório** (Quadro 3.2); limiar **MRPA ≥ 130 e/ou ≥ 80** (Quadro 3.4); meta MRPA < 130/80 (Tab. 5.2); AMPA "apenas como meio de triagem" (3.7.1); aparelhos validados e calibrados, de braço (3.1) |
-| **Diretrizes Brasileiras de Medidas da PA Dentro e Fora do Consultório 2023** (SBC, DOI 10.36660/abc.20240113) | Protocolo MRPA: dia 0 excluído; 4, 5 ou 6 dias; 3 medidas de manhã e 3 à noite; mínimos de 14/15/18 medidas válidas; ideal de 24 a 36; laudo com médias total, diárias, de manhã e de noite *(a conferir no PDF completo)* |
+| **Diretrizes Brasileiras de Medidas da PA Dentro e Fora do Consultório 2023** (SBC, DOI 10.36660/abc.20240113) | Protocolo MRPA: dia 0 excluído; 4, 5 ou 6 dias; 3 medidas de manhã e 3 à noite; mínimos de 14/15/18 medidas válidas; ideal de 24 a 36; laudo com médias total, diárias, de manhã e de noite; exclusão de medidas discrepantes; ressalva de que a avaliação é do médico assistente (conferido no texto, Parte 4) |
 | **ANVISA RDC 657/2022 e RDC 751/2022** (software como dispositivo médico) | Para ficar fora do enquadramento como SaMD, o app mantém a finalidade de **registro pessoal**: não diagnostica, não recomenda tratamento e não sugere dose |
 | **LGPD, Lei 13.709/2018, art. 5º, II, e art. 11** | Dado de saúde é dado pessoal sensível: mínimo necessário, ficar no aparelho, avisar antes de enviar para fora (calendário, link, Drive) |
 | AHA/ACC 2025, NIH/NCBI | Fontes complementares, já usadas em `clinical.ts` |
@@ -170,8 +170,7 @@ A diretriz 2025 não trata de detecção de arritmia por aparelho automático, e
 **Enquadramento:** a MRPA é um exame que o médico solicita e interpreta. O app **organiza as medidas no
 formato do protocolo e gera o relatório para o médico**, sem dar resultado diagnóstico.
 
-**Antes de codar:** conferir no PDF completo da Diretriz de Medidas 2023 o número de medidas por
-período em cada protocolo, os horários (antes do café da manhã e da medicação; antes do jantar) e os mínimos.
+**Conferido no texto (Parte 4):** dia 0 excluído; 4, 5 ou 6 dias; 3 medidas de manhã e 3 ao entardecer ou à noite, após 5 min de repouso, antes das refeições, de bexiga vazia e antes do anti-hipertensivo; mínimo de 14/15/18 válidas com medidas em todos os dias nos dois períodos; exclusão de discrepantes (PAD > 140 ou < 40, PAS < 70 ou > 250, pressão de pulso < 20 ou > 100, PAS menor que a PAD vizinha ou PAD maior que a PAS vizinha); anormal com média ≥ 130 e/ou ≥ 80.
 
 - `clinical.ts`:
   ```ts

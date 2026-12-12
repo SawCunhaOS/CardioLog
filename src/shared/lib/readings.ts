@@ -11,7 +11,8 @@ export interface Reading extends Measure {
   /** a series of 2–3 readings one minute apart; sys/dia/bpm then hold its average (seriesAverage) */
   series?: Measure[];
 }
-export interface Profile { id: string; name: string; birth: string; records: Reading[] }
+/** `mrpa`: an MRPA record in progress or done (day 0 and its length); see mrpa.ts. */
+export interface Profile { id: string; name: string; birth: string; records: Reading[]; mrpa?: { start: string; days: 4 | 5 | 6 } }
 export interface Filters { periodo: string; turno: string; sentimento: string; faixa: string; busca: string }
 
 export const DEFAULT_FILTERS: Filters = { periodo: '30', turno: '', sentimento: '', faixa: '', busca: '' };
@@ -77,11 +78,14 @@ export function cleanRecord(r: Raw & { dt: string }): Reading {
 /** A profile from untrusted data, or null; invalid readings are dropped. */
 export function cleanProfile(p: unknown, fallbackName = 'Perfil'): Profile | null {
   if (!isObject(p) || !Array.isArray(p.records)) return null;
-  const birth = text(p.birth);
+  const birth = text(p.birth), m = isObject(p.mrpa) ? p.mrpa : null;
+  const mrpa = m && /^\d{4}-\d\d-\d\d$/.test(text(m.start)) && [4, 5, 6].includes(Number(m.days))
+    ? { start: text(m.start), days: Number(m.days) as 4 | 5 | 6 } : null;
   return {
     id: text(p.id) || uid(), name: text(p.name).slice(0, 40) || fallbackName,
     birth: /^\d{4}-\d\d-\d\d$/.test(birth) ? birth : '',
     records: p.records.filter(validRecord).map(cleanRecord),
+    ...(mrpa ? { mrpa } : {}),
   };
 }
 

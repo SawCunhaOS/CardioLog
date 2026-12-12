@@ -134,3 +134,17 @@ export function turnDay(dt: string): string {
   d.setDate(d.getDate() - 1);
   return localISO(d).slice(0, 10);
 }
+
+/*
+ * MRPA (home blood pressure monitoring), Diretrizes Brasileiras de Medidas da PA Dentro e Fora do Consultório 2023, Part 4:
+ * day 0 (set-up) is left out; then 4, 5 or 6 days with 3 readings in the morning and 3 in the late afternoon or evening;
+ * at least 14 / 15 / 18 valid readings, with readings every day in both periods; 24–36 is ideal;
+ * abnormal when the overall mean is >= 130 and/or >= 80 mmHg (also SBC 2025, Quadro 3.4).
+ */
+export const MRPA = {
+  minValid: { 4: 14, 5: 15, 6: 18 } as Record<4 | 5 | 6, number>,
+  perSession: 3, ideal: [24, 36] as const, ref: { sys: 130, dia: 80 },
+  /* discrepant readings, excluded unless the doctor keeps them */
+  limits: { sys: [70, 250], dia: [40, 140], pulse: [20, 100] },
+} as const;
+export type MrpaDays = 4 | 5 | 6;
