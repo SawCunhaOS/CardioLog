@@ -37,6 +37,7 @@ export function Layout() {
         <div className="container">
           <p>{t.footer.disclaimer}</p>
           <p>{t.footer.sources}</p>
+          {!store.readOnly && <p className="small">{t.footer.engine(store.engine)}</p>}
           {!store.readOnly && <p><button className="btn btn--text" type="button" onClick={() => setDialog('welcome')}>{t.welcome.reopen}</button></p>}
         </div>
       </footer>

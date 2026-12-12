@@ -21,6 +21,7 @@ export const ptBR = {
   footer: {
     disclaimer: 'Ferramenta de registro pessoal. Não substitui acompanhamento ou avaliação médica.',
     sources: 'Referências: Diretriz Brasileira de Hipertensão Arterial (SBC 2025), CONITEC/Ministério da Saúde, American Heart Association e NIH/NCBI. Os dados ficam só neste navegador.',
+    engine: (e: string) => `Armazenamento: ${e === 'indexeddb' ? 'IndexedDB' : 'localStorage (limite de cerca de 5 MB)'}.`,
   },
   storageNearFull: 'O armazenamento deste navegador está quase cheio. Faça um backup em JSON na aba Exportar.',
   storageError: 'Não foi possível salvar neste navegador (armazenamento cheio ou bloqueado). Faça um backup em JSON antes de fechar a página.',

@@ -77,16 +77,19 @@ Ordem pensada para cada fase ser utilizável sozinha. 🔴 = alta prioridade, �
 A Tabela 2 da SBD (saudável / comprometido / muito comprometido) vai como texto de ajuda no perfil, para a pessoa
 escolher com o médico. O app não deduz a categoria.
 
-### F1. Armazenamento em IndexedDB e modelo de dados v2 🔴
+### F1. Armazenamento em IndexedDB ✅
 
-- `src/shared/lib/storage.ts`: banco `CuidadoTodoDiaDB`, stores `profiles`, `bpRecords`, `glucoseRecords`, `anthroRecords`,
-  `medications`, `medLogs`, `settings`. Fallback em `localStorage` quando o IndexedDB falhar (modo privado, Safari antigo).
-- Migração única de `cardiolog:v1` → IndexedDB. A chave antiga fica intacta até a gravação ser confirmada.
-- A store carrega de forma assíncrona, com a tela de carregamento que já existe (`LoadingFallback`).
-- Backup v6 no formato da §7.1. `parseBackup` continua aceitando os formatos antigos (CardioLog, v1–v5).
-  Toda entrada passa por `clean*`.
-- Rodapé: motor ativo (`IndexedDB` / `localStorage`). O aviso `storageNearFull` passa a valer só no fallback.
-- Testes: migração, fallback, backup antigo e novo, link antigo.
+- Banco `CuidadoTodoDiaDB`, store `kv`, um único registro `state` com o estado inteiro. A especificação listava sete
+  stores, mas o app sempre lê e grava o perfil inteiro: separar só somaria código. Dá para dividir depois, se um dia
+  só uma parte precisar ser lida.
+- O estado é lido antes da primeira renderização (`boot()` em `main.tsx`). Na primeira vez, `cardiolog:v1` é copiado
+  para o IndexedDB e apagado **só depois** do commit da transação. Se algo falhar, o `localStorage` continua em uso.
+- As preferências pequenas (idioma, modo, boas-vindas, instalação, medição) seguem no `localStorage`, porque são
+  lidas de forma síncrona na abertura.
+- O rodapé mostra o motor ativo. O aviso "quase cheio" vale só no fallback.
+- Teste manual com 10 anos (10.953 medições, 1,84 MB): migração feita e chave antiga removida, dados mantidos após
+  recarregar, nova gravação persistida.
+- O backup no formato novo fica para a F4, quando houver glicemia e peso para levar.
 
 ### F2. Perfil ampliado e subtítulo 🔴
 
