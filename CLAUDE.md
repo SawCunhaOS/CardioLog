@@ -24,6 +24,9 @@ Respostas em português (pt-BR).
 - **Classificação:** usa as faixas de consultório como referência; a nota `ref.homeNote` lembra o limiar domiciliar da SBC (≥ 130/80). Nunca escreva texto de diagnóstico ou de conduta (ver `docs/plano-melhorias-clinicas.md`, regras transversais).
 - **Nome:** Cuidado Todo Dia (slogan "Meu cuidado, minha vida"), antes CardioLog. As chaves do `localStorage` continuam `cardiolog:*` de propósito: trocá-las apaga os dados de quem já usa.
 - **Períodos longos (até 10 anos):** gráficos com médias semanais/mensais (`chartUnit`, `bucketAverages`), PDF em lotes com progresso e cancelamento, tabela do Histórico paginada. Teste de desempenho em `exports.perf.test.ts`.
+- **MRPA** (`src/shared/lib/mrpa.ts`, Diretriz de Medidas da PA 2023, Parte 4): `Profile.mrpa = { start, days }`, dia 0 fora; manhã 05h–11h59 e noite 17h–04h59; mínimo 14/15/18 válidas; exclui discrepantes. O relatório cita a referência ≥ 130/80 e a ressalva do médico assistente, sem conclusão. Escondido abaixo de 13 anos.
+- **Medicamentos** (`Profile.meds`): texto copiado da receita; sem banco de remédios nem sugestão de dose. Vão no backup e nos PDFs, **não** no link compartilhado.
+- **Agenda** (`features/reminders/lib/ics.ts`): `.ics` com horário flutuante e UID estável; o nome do remédio só vai se a pessoa marcar.
 - **FC máxima** = 220 − idade; zona alvo (50–85%) só acima de 13 anos.
 - **Turnos:** Manhã 05h–11h59, Tarde 12h–17h59, Noite 18h–04h59. A Noite atravessa a meia-noite (`turnDay`).
 - **Exportações** partem do mesmo conjunto filtrado: PDF, CSV (UTF-8 com BOM), WhatsApp, link somente leitura; backup JSON é o perfil inteiro.

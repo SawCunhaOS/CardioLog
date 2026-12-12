@@ -232,6 +232,21 @@ formato do protocolo e gera o relatório para o médico**, sem dar resultado dia
 - Teste manual: backup antigo, link antigo e localStorage da primeira versão abrem sem erro.
 - PR para `develop`.
 
+## Situação (12/12/2026)
+
+Fases 0 a 6 implementadas na branch `feat/melhorias-clinicas`, com testes (68), lint, build e sloplint passando.
+Diferenças em relação ao que estava planejado:
+
+- **Fase 5:** os medicamentos ficam dentro do diálogo "Lembretes e medicamentos", para não somar outro botão ao topo.
+  O aviso de dose dispara até 30 min depois do horário, para não repetir as doses do dia quando o app é aberto à noite.
+- **Fase 6:** os horários do `.ics` são "flutuantes" (sem `TZID`), porque um `TZID` exigiria um `VTIMEZONE`
+  completo. O calendário mostra o evento naquela hora onde a pessoa estiver, que é o que um horário de remédio quer dizer.
+  O nome do remédio fica **fora** da agenda por padrão e entra só se a pessoa marcar a caixa (LGPD).
+  Não foram feitos o atalho "Abrir no Google Agenda" (um evento por link, ruim com vários horários) nem o
+  `navigator.share` (o download já abre a agenda no celular). Ficam para quando houver pedido.
+- **Fase 4:** dentro da MRPA, cada medida da série conta sozinha. A tarde (12h–16h59) fica fora, e o protocolo
+  pede manhã e fim de tarde ou noite.
+
 ## Decisões tomadas
 
 1. **Domínio:** `cuidadotododia.sawcunhaos.com.br`. Passos de quem administra o DNS (o domínio está na Cloudflare):

@@ -53,6 +53,14 @@ O sistema utiliza a data de nascimento do perfil ativo para classificar automati
 
 ---
 
+## 🏠 Registro MRPA (Diretriz de Medidas da PA 2023, Parte 4)
+
+- Dia 0 (instalação) fora das médias; depois 4, 5 ou 6 dias.
+- 3 medidas de manhã e 3 no fim da tarde ou à noite, após 5 min de repouso, antes das refeições e do anti-hipertensivo.
+- Aceito com pelo menos 14 (4 dias), 15 (5 dias) ou 18 (6 dias) medidas válidas, com medidas em todos os dias nos dois períodos; ideal 24 a 36.
+- Excluídas as discrepantes: PAD > 140 ou < 40, PAS < 70 ou > 250, pressão de pulso < 20 ou > 100, PAS menor que a PAD vizinha ou PAD maior que a PAS vizinha.
+- Relatório: médias total, diárias, de manhã e de noite; referência de anormalidade ≥ 130 e/ou ≥ 80 mmHg; ressalva de que a avaliação é do médico assistente. O app não tira conclusão.
+
 ## ✅ Funcionalidades Implementadas
 
 ### 1. Perfis, Idade e Experiência de Uso Diário
