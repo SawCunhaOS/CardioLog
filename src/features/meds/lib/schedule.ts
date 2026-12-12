@@ -1,5 +1,7 @@
 import type { I18n } from '@/shared/i18n';
-import type { Med } from '@/shared/lib/meds';
+import { localISO } from '@/shared/lib/clinical';
+import { adherence, type Med } from '@/shared/lib/meds';
+import { periodStart, type Profile } from '@/shared/lib/readings';
 
 /** "Losartana, 50 mg, 1 comprimido" */
 export const medLabel = (m: Med) => [m.name, m.strength, m.dose].filter(Boolean).join(', ');
@@ -9,4 +11,13 @@ export function medSchedule(m: Med, { t, f }: Pick<I18n, 't' | 'f'>): string {
   const M = t.meds;
   const when = m.freq === 'sos' ? M.sos : `${m.freq === 'weekdays' ? m.days.map(f.weekday).join(', ') : M.freqs.daily} · ${m.times.map(f.time).join(', ')}`;
   return [when, m.start && M.from(f.date(m.start)), m.end && M.until(f.date(m.end)), !m.active && M.paused].filter(Boolean).join(' · ');
+}
+
+/** Adherence over the period, counted from the first logged dose (before it nothing was being recorded); null without data. */
+export function periodAdherence(p: Profile, periodo: string, now: Date) {
+  const logs = p.medLogs ?? [];
+  if (!p.meds?.length || !logs.length) return null;
+  const first = logs[0].date, min = periodStart(periodo, now)?.slice(0, 10), iso = localISO(now);
+  const a = adherence(p.meds, logs, min && min > first ? min : first, iso.slice(0, 10), iso.slice(11, 16));
+  return a.pct === null ? null : { ...a, pct: a.pct };
 }

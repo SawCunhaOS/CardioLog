@@ -273,8 +273,11 @@ dialog[open]::backdrop { animation: fade var(--dur-short) var(--ease-out); }
   /* keep the state change, drop the travel: fades only, presses don't move */
   .stamp--new, dialog[open],   .btn:active, .keys input:active + label { transform: none; }
 }
+.print-only { display: none; }
 @media print {
-  .bar, .tray, .filters, #exportar, .td-actions-cell, .notice { display: none !important; }
+  .bar, .tray, .filters, #exportar, .td-actions-cell, .td-actions, .notice:not(.notice--ro), .no-print, footer { display: none !important; }
+  .print-only { display: block; }
+  tr, .section-head { break-inside: avoid; }
 }
 .loading { padding-block: var(--space-2xl); color: var(--color-muted); }
 

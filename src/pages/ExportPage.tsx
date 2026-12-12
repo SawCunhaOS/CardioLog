@@ -18,7 +18,7 @@ export function ExportPage() {
           <Link to={{ pathname: '/historico', search }}>{t.exports.adjust}</Link>
         </p>
       </div>
-      <ExportPanel rows={rows} period={period} />
+      <ExportPanel rows={rows} period={period} periodo={filters.periodo} />
     </section>
   );
 }

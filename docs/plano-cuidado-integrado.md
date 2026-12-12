@@ -161,17 +161,22 @@ escolher com o médico. O app não deduz a categoria.
   cadeia continuar conferindo.
 - Testado no navegador: nota alterada direto no IndexedDB aparece como "Não confere".
 
-### F8. Página Relatório Médico unificada 🔴
+### F8. Relatório unificado ✅ (com desvios)
 
-- Nova rota `/relatorio`, sem gráficos, com seções separadas: 1. Pressão, 2. Glicemia, 3. Peso e IMC,
-  4. Medicamentos e adesão. Cada seção traz KPIs, nota de referência e tabela.
-- Filtros: Hoje, 7, 30, 90 dias, último ano, todo o período e datas personalizadas. "Hoje", "90" e
-  "personalizado" são novos e também servem ao Histórico.
-- Cabeçalho: app, período, idade, altura, regras ativas e, se a F7 entrar, o pacote `#xxxxxxxx`.
-- PDF pelo mesmo modelo de seções (conflito 6), Compartilhar (Web Share API) e Imprimir (`@media print`).
-- Link `#/relatorio?d=...` somente leitura, com `bundleHash`. A caixa "incluir medicamentos" vem desmarcada.
+- O Histórico já reunia as quatro seções (pressão, adesão, glicemia, peso e IMC); em vez de uma página duplicada,
+  ele é o relatório. Quem abre o link vê essa página em `#/relatorio`, somente leitura e sem gráficos (§7.2).
   `#/compartilhado?d=` continua abrindo.
-- Rodapé legal da §7.2, nos três idiomas, sem citar ICP-Brasil se a F7 não entrar.
+- Link: leva pressão (com os filtros), glicemia e peso do período, altura e regras do perfil. Medicamentos e doses
+  só com a caixa "Incluir medicamentos e doses no link" marcada (desmarcada por padrão, LGPD). Sem ids e sem
+  assinaturas (64 caracteres por registro não cabem numa URL).
+- `bundleHash`: SHA-256 do conteúdo do link, mostrado como "Pacote #xxxxxxxx" na mensagem de quem copia e no aviso
+  de quem abre, para os dois conferirem que olham o mesmo pacote.
+- PDF (jsPDF, decisão 4): título "relatório de acompanhamento", altura, seções Pressão arterial, Glicemia,
+  Peso e IMC, Medicamentos e adesão; funciona sem medições de pressão. Rodapé legal da §7.2 nos três idiomas.
+- Períodos "Hoje" e "Últimos 90 dias" no Histórico e na Exportação; "Último ano" corrigido (era "Últimos 1 ano").
+- Imprimir: botão no Histórico e `@media print` sem cabeçalho, filtros, botões e exportação, com o rodapé legal.
+- Ficaram de fora: datas personalizadas (os períodos fixos cobrem o uso; entra se pedirem) e glicemia/peso no CSV
+  (colunas diferentes numa planilha só ficam confusas; estão no PDF e no backup).
 
 ### F9. Documentação e validação
 

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router';
 import { useStore } from '@/app/store';
 import { TopBar } from '@/app/TopBar';
-import { SHARE_ROUTE } from '@/features/exports/lib/share';
+import { REPORT_ROUTE, SHARE_ROUTE } from '@/features/exports/lib/share';
 import { ProfilesDialog } from '@/features/profiles/ProfilesDialog';
 import { RemindersDialog } from '@/features/reminders/RemindersDialog';
 import { MedsPanel } from '@/features/meds/MedsPanel';
@@ -22,7 +22,7 @@ export function Layout() {
   const close = () => { if (dialog === 'welcome') markWelcomed(); setDialog(null); };
 
   // a shared link only ever shows its read-only view
-  if (store.readOnly && pathname !== SHARE_ROUTE) return <Navigate to={SHARE_ROUTE} replace />;
+  if (store.readOnly && pathname !== SHARE_ROUTE && pathname !== REPORT_ROUTE) return <Navigate to={REPORT_ROUTE} replace />;
 
   return (
     <>

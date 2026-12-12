@@ -183,8 +183,9 @@ export const ptBR = {
   bpmClass: { below: 'Abaixo', normal: 'Normal', above: 'Acima' },
   refLine: { sys: 'PAS', dia: 'PAD', target: 'Meta', max: 'máx.', min: 'Mín.', maxShort: 'Máx.' },
   history: {
+    print: 'Imprimir',
     title: 'Histórico',
-    period: (p: string) => (p === 'all' ? 'Todo o período' : +p >= 365 ? `Últimos ${+p / 365} ${+p === 365 ? 'ano' : 'anos'}` : `Últimos ${p} dias`),
+    period: (p: string) => (p === 'all' ? 'Todo o período' : p === '1' ? 'Hoje' : p === '365' ? 'Último ano' : +p >= 365 ? `Últimos ${+p / 365} ${+p === 365 ? 'ano' : 'anos'}` : `Últimos ${p} dias`),
     previous: (p: string) => (+p >= 365 ? `${+p / 365} ${+p === 365 ? 'ano anterior' : 'anos anteriores'}` : `${p} dias anteriores`),
     filters: {
       period: 'Período', shift: 'Turno', feeling: 'Sentimento', band: 'Faixa de pressão', search: 'Buscar nas observações',
@@ -226,6 +227,7 @@ export const ptBR = {
     pdf: 'Baixar relatório PDF', csv: 'Planilha CSV',
     share: 'Compartilhar', shareBody: 'Um resumo para WhatsApp ou um link que abre só para leitura.',
     whatsapp: 'Resumo para WhatsApp', link: 'Copiar link de leitura',
+    linkMeds: 'Incluir medicamentos e doses no link', bundle: (h: string) => `Pacote #${h}.`,
     backup: 'Backup', backupBody: 'Tudo do perfil ativo, incluindo a data de nascimento.',
     json: 'Baixar backup JSON', restore: 'Restaurar backup', drive: 'Google Drive',
     none: 'Não há medições no filtro atual para exportar.',
@@ -365,7 +367,9 @@ export const ptBR = {
     inRef: (pct: number) => `Dentro da referência: ${pct}% das medições`,
     byYear: 'Médias por ano', byMonth: 'Médias por mês', period: 'Período',
     noFullList: 'A lista completa de medições não foi incluída neste PDF. Ela está na planilha CSV.',
-    title: 'Cuidado Todo Dia: relatório de pressão arterial',
+    title: 'Cuidado Todo Dia: relatório de acompanhamento',
+    bp: 'Pressão arterial', medsSection: 'Medicamentos e adesão',
+    periodOnly: (period: string) => `Período: ${period.toLowerCase()}.`, height: (cm: number) => `Altura: ${cm} cm.`,
     who: (name: string, age: string, birth: string) => `${name}, ${age} (nascimento ${birth}).`,
     whoNoBirth: (name: string) => `${name}, data de nascimento não informada.`,
     generated: (dt: string) => `Gerado em ${dt}.`,
@@ -376,7 +380,7 @@ export const ptBR = {
     feelings: 'Sentimentos e pressão média',
     paChart: 'Pressão arterial (linhas tracejadas: referências da idade)', bpmChart: 'Batimentos (linhas tracejadas: faixa de repouso)',
     readings: 'Medições', bpmAge: 'BPM p/ idade', armPos: 'Braço / posição', notes: 'Sentimentos e notas',
-    footer: 'Registro pessoal baseado em diretrizes públicas (SBC 2025, CONITEC/MS, AHA, NIH/NCBI). Não substitui acompanhamento ou avaliação médica.',
+    footer: 'Registros feitos pela própria pessoa, verificados localmente com SHA-256, para apoio ao acompanhamento clínico. Referências: SBC 2025, SBD, SISVAN/MS, CONITEC/MS, AHA, NIH/NCBI. Este relatório não substitui avaliação nem diagnóstico médico, e não é certificação digital ICP-Brasil.',
   },
   csv: {
     irregular: 'Batimento irregular',

@@ -184,8 +184,9 @@ export const en: Messages = {
   bpmClass: { below: 'Below', normal: 'Normal', above: 'Above' },
   refLine: { sys: 'SBP', dia: 'DBP', target: 'Target', max: 'max.', min: 'Min.', maxShort: 'Max.' },
   history: {
+    print: 'Print',
     title: 'History',
-    period: (p) => (p === 'all' ? 'All time' : +p >= 365 ? `Last ${+p / 365} ${+p === 365 ? 'year' : 'years'}` : `Last ${p} days`),
+    period: (p) => (p === 'all' ? 'All time' : p === '1' ? 'Today' : p === '365' ? 'Last year' : +p >= 365 ? `Last ${+p / 365} ${+p === 365 ? 'year' : 'years'}` : `Last ${p} days`),
     previous: (p: string) => (+p >= 365 ? `previous ${+p / 365} ${+p === 365 ? 'year' : 'years'}` : `previous ${p} days`),
     filters: {
       period: 'Period', shift: 'Time of day', feeling: 'Feeling', band: 'Pressure range', search: 'Search notes',
@@ -227,6 +228,7 @@ export const en: Messages = {
     pdf: 'Download PDF report', csv: 'CSV spreadsheet',
     share: 'Share', shareBody: 'A summary for WhatsApp or a link that opens read-only.',
     whatsapp: 'WhatsApp summary', link: 'Copy read-only link',
+    linkMeds: 'Include medicines and doses in the link', bundle: (h: string) => `Package #${h}.`,
     backup: 'Backup', backupBody: 'Everything in the active profile, birth date included.',
     json: 'Download JSON backup', restore: 'Restore backup', drive: 'Google Drive',
     none: 'There are no readings in the current filter to export.',
@@ -366,7 +368,9 @@ export const en: Messages = {
     inRef: (pct: number) => `Within reference: ${pct}% of readings`,
     byYear: 'Averages by year', byMonth: 'Averages by month', period: 'Period',
     noFullList: 'The full list of readings is not in this PDF. It is in the CSV spreadsheet.',
-    title: 'Cuidado Todo Dia: blood pressure report',
+    title: 'Cuidado Todo Dia: follow-up report',
+    bp: 'Blood pressure', medsSection: 'Medicines and adherence',
+    periodOnly: (period: string) => `Period: ${period.toLowerCase()}.`, height: (cm: number) => `Height: ${cm} cm.`,
     who: (name, age, birth) => `${name}, ${age} (born ${birth}).`,
     whoNoBirth: (name) => `${name}, birth date not set.`,
     generated: (dt) => `Generated on ${dt}.`,
@@ -377,7 +381,7 @@ export const en: Messages = {
     feelings: 'Feelings and average pressure',
     paChart: 'Blood pressure (dashed lines: age references)', bpmChart: 'Heart rate (dashed lines: resting range)',
     readings: 'Readings', bpmAge: 'BPM for age', armPos: 'Arm / position', notes: 'Feelings and notes',
-    footer: 'Personal log based on public guidelines (SBC 2025, CONITEC/MS, AHA, NIH/NCBI). It does not replace medical follow-up or evaluation.',
+    footer: 'Entries made by the person themselves, checked locally with SHA-256, to support clinical follow-up. References: SBC 2025, SBD, SISVAN/MS, CONITEC/MS, AHA, NIH/NCBI. This report does not replace medical evaluation or diagnosis and is not a certified digital signature.',
   },
   csv: {
     irregular: 'Irregular heartbeat',

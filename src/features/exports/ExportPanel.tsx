@@ -7,16 +7,17 @@ import { backupBlob, parseBackup } from './lib/backup';
 import { csvBlob } from './lib/csv';
 import { backupName, csvName, download, pdfName } from './lib/files';
 import { PDF_FULL_LIMIT, pdfBlob } from './lib/pdf';
-import { shareURL } from './lib/share';
+import { shareSize, shareURL } from './lib/share';
+import { periodStart } from '@/shared/lib/readings';
 import { waURL, whatsText } from './lib/whatsapp';
 import { DriveDialog } from './DriveDialog';
 
-/** A URL carries the readings compressed; past this it gets too long for browsers and messengers. */
+/** A URL carries the entries compressed; past this it gets too long for browsers and messengers. */
 const LINK_LIMIT = 1500;
 
 /** Every export starts from the same filtered set; the backup is the whole active profile. */
-export function ExportPanel({ rows, period }: { rows: Reading[]; period: string }) {
-  const { profile, readOnly, restoreProfile } = useStore();
+export function ExportPanel({ rows, period, periodo }: { rows: Reading[]; period: string; periodo: string }) {
+  const { profile, readOnly, restoreProfile, now } = useStore();
   const i18n = useI18n(), { t } = i18n, E = t.exports;
   const [msg, setMsg] = useState('');
   const [progress, setProgress] = useState<number | null>(null);
@@ -25,22 +26,27 @@ export function ExportPanel({ rows, period }: { rows: Reading[]; period: string 
   const busy = progress !== null;
   const long = rows.length > PDF_FULL_LIMIT;
   const [drive, setDrive] = useState(false);
+  const [withMeds, setWithMeds] = useState(false);
   const guard = () => { if (!rows.length) { setMsg(E.none); return false; } setMsg(''); return true; };
+  // the report and the link also carry glucose and weight, so they work without blood pressure readings
+  const min = periodStart(periodo, now) ?? '';
+  const anyData = rows.length > 0 || (profile.glucose ?? []).some((g) => g.dt >= min) || (profile.anthro ?? []).some((a) => a.dt >= min);
+  const guardAny = () => { if (!anyData) { setMsg(E.none); return false; } setMsg(''); return true; };
 
   async function pdf() {
-    if (!guard()) return;
+    if (!guardAny()) return;
     abort.current = new AbortController();
     setProgress(0);
-    try { download(pdfName(profile), await pdfBlob(profile, rows, period, i18n, { full: !long || full, onProgress: setProgress, signal: abort.current.signal })); }
+    try { download(pdfName(profile), await pdfBlob(profile, rows, period, i18n, { full: !long || full, onProgress: setProgress, signal: abort.current.signal, periodo })); }
     catch (e) { setMsg(e instanceof DOMException && e.name === 'AbortError' ? E.pdfCancelled : E.pdfError); }
     finally { setProgress(null); abort.current = null; }
   }
   async function link() {
-    if (!guard()) return;
-    if (rows.length > LINK_LIMIT) { setMsg(E.linkTooBig(LINK_LIMIT)); return; }
-    const url = shareURL(profile, rows);
-    try { await navigator.clipboard.writeText(url); setMsg(E.linkCopied(rows.length)); }
-    catch { window.prompt(E.linkPrompt, url); }
+    if (!guardAny()) return;
+    if (shareSize(profile, rows, periodo, withMeds, now) > LINK_LIMIT) { setMsg(E.linkTooBig(LINK_LIMIT)); return; }
+    const { url, bundle } = await shareURL(profile, rows, periodo, withMeds, now);
+    try { await navigator.clipboard.writeText(url); setMsg(`${E.linkCopied(rows.length)} ${E.bundle(bundle)}`); }
+    catch { window.prompt(`${E.linkPrompt} ${E.bundle(bundle)}`, url); }
   }
   async function restore(file: File | undefined) {
     if (!file) return;
@@ -79,6 +85,12 @@ export function ExportPanel({ rows, period }: { rows: Reading[]; period: string 
             )}
             <button className="btn" type="button" onClick={() => void link()}>{E.link}</button>
           </div>
+          {!!profile.meds?.length && (
+            <label className="check small">
+              <input type="checkbox" checked={withMeds} onChange={(e) => setWithMeds(e.target.checked)} />
+              {E.linkMeds}
+            </label>
+          )}
         </div>
         {!readOnly && (
           <div>
@@ -95,7 +107,7 @@ export function ExportPanel({ rows, period }: { rows: Reading[]; period: string 
       </div>
       <p className="help" aria-live="polite">{msg}</p>
       <Dialog open={drive} onClose={() => setDrive(false)} labelledBy="dlgDriveTitle">
-        <DriveDialog rows={rows} period={period} onClose={() => setDrive(false)} />
+        <DriveDialog rows={rows} period={period} periodo={periodo} onClose={() => setDrive(false)} />
       </Dialog>
     </div>
   );

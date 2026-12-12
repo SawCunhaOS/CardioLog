@@ -12,9 +12,7 @@ import { GlucoseHistory } from '@/features/glucose/GlucoseHistory';
 import { AnthroHistory } from '@/features/anthro/AnthroHistory';
 import { DEFAULT_FILTERS } from '@/shared/lib/readings';
 import { useI18n } from '@/shared/i18n';
-import { adherence } from '@/shared/lib/meds';
-import { localISO } from '@/shared/lib/clinical';
-import { periodStart } from '@/shared/lib/readings';
+import { periodAdherence } from '@/features/meds/lib/schedule';
 
 /** Analysis: filters, averages, charts, per-shift and per-feeling tables, and every reading. */
 export function HistoryPage() {
@@ -29,13 +27,14 @@ export function HistoryPage() {
       <section aria-labelledby="pageTitle">
         <div className="section-head">
           <h1 id="pageTitle">{t.history.title}</h1>
-          <p>{t.history.period(filters.periodo)}</p>
+          <p>{t.history.period(filters.periodo)} <button className="btn btn--text no-print" type="button" onClick={() => window.print()}>{t.history.print}</button></p>
         </div>
         <HistoryFilters filters={filters} onChange={setFilters} />
         <StatsRow rows={rows} previous={previous} periodo={filters.periodo} />
         {(!age || age.years >= 18) && <p className="help">{t.ref.homeNote}</p>}
         <IrregularNote rows={rows} />
-        <HistoryCharts rows={rows} />
+        {/* the shared report has no charts (spec §7.2): numbers and tables only */}
+        {!readOnly && <HistoryCharts rows={rows} />}
         <SummaryTables rows={rows} />
       </section>
       <ReadingsTable rows={rows} onClearFilters={() => setFilters(DEFAULT_FILTERS)} checks={checks} />
@@ -43,10 +42,11 @@ export function HistoryPage() {
       <GlucoseHistory periodo={filters.periodo} checks={checks} />
       <AnthroHistory periodo={filters.periodo} checks={checks} />
       <IntegritySection checks={checks} />
+      <p className="print-only small">{t.report.footer}</p>
       {readOnly && (
         <section aria-labelledby="expTitle">
           <div className="section-head"><h2 id="expTitle">{t.exports.title}</h2></div>
-          <ExportPanel rows={rows} period={t.history.period(filters.periodo)} />
+          <ExportPanel rows={rows} period={t.history.period(filters.periodo)} periodo={filters.periodo} />
         </section>
       )}
     </>
@@ -64,11 +64,8 @@ function IrregularNote({ rows }: { rows: Reading[] }) {
 function AdherenceNote({ periodo }: { periodo: string }) {
   const { profile, now } = useStore();
   const { t } = useI18n();
-  const logs = profile.medLogs ?? [];
-  if (!profile.meds?.length || !logs.length) return null;
-  const today = localISO(now).slice(0, 10), first = logs[0].date, min = periodStart(periodo, now)?.slice(0, 10);
-  const a = adherence(profile.meds, logs, min && min > first ? min : first, today, localISO(now).slice(11, 16));
-  return a.pct === null ? null : (
+  const a = periodAdherence(profile, periodo, now);
+  return !a ? null : (
     <section aria-labelledby="adhTitle">
       <div className="section-head"><h2 id="adhTitle">{t.doses.adherenceTitle}</h2></div>
       <p>{t.doses.adherence(a.pct, a.taken, a.expected)}</p>

@@ -1,9 +1,11 @@
-import { medLabel, medSchedule } from '@/features/meds/lib/schedule';
+import { medLabel, medSchedule, periodAdherence } from '@/features/meds/lib/schedule';
 import { ageOf, classifyBPM, classifyPA, fcMax, localISO, schemeFor, targetZone, turnoOf } from '@/shared/lib/clinical';
+import { bmiOf, classifyBmi, classifyWhtr, whtrOf } from '@/shared/lib/anthro';
+import { classifyGlucose, shareInRange, targetGroup } from '@/shared/lib/glucose';
 import { Chart, chartConfig, type ChartKind } from '@/shared/lib/chart';
 import { ageText, schemeText, type I18n } from '@/shared/i18n';
 import { detailLabels } from '@/shared/i18n/labels';
-import { bucketAverages, inReferenceShare, byFeeling, byTurno, chartUnit, dash, seriesText, stats, type Profile, type Reading } from '@/shared/lib/readings';
+import { bucketAverages, inReferenceShare, byFeeling, byTurno, chartUnit, dash, periodStart, seriesText, stats, type Profile, type Reading } from '@/shared/lib/readings';
 
 /* ponytail: colours are fixed RGB for print (jsPDF can't read CSS tokens) */
 type RGB = [number, number, number];
@@ -51,7 +53,7 @@ export async function pdfWriter() {
 /** Above this many readings the full list in the PDF is opt-in (the CSV always carries every reading). */
 export const PDF_FULL_LIMIT = 2000;
 const CHUNK = 500;
-export interface PdfOptions { full?: boolean; onProgress?: (pct: number) => void; signal?: AbortSignal }
+export interface PdfOptions { full?: boolean; onProgress?: (pct: number) => void; signal?: AbortSignal; /** period key for glucose, weight and adherence */ periodo?: string }
 
 /** Lets the page paint and respond between batches; throws when the user cancelled. */
 async function breathe(signal?: AbortSignal) {
@@ -64,7 +66,7 @@ async function breathe(signal?: AbortSignal) {
  * Built in batches so ten years of readings never freeze the page; long periods add yearly and monthly averages.
  */
 export async function pdfBlob(p: Profile, rs: Reading[], period: string, i18n: I18n, opt: PdfOptions = {}): Promise<Blob> {
-  const { full = rs.length <= PDF_FULL_LIMIT, onProgress, signal } = opt;
+  const { full = rs.length <= PDF_FULL_LIMIT, onProgress, signal, periodo = 'all' } = opt;
   onProgress?.(0);
   const { t, f } = i18n, R = t.report;
   const w = await pdfWriter(), { doc, text, table, room, heading } = w;
@@ -72,7 +74,8 @@ export async function pdfBlob(p: Profile, rs: Reading[], period: string, i18n: I
 
   text(R.title, 16, PDF_RGB.ink, 'bold');
   text(`${age ? R.who(p.name, ageText(t, age), f.date(p.birth)) : R.whoNoBirth(p.name)} ${R.generated(f.dateTime(localISO(new Date())))}`, 9.5, PDF_RGB.muted);
-  text(R.filter(period, s.n, f.dateTime(rs[0].dt), f.dateTime(rs[rs.length - 1].dt)), 9.5, PDF_RGB.muted);
+  text(rs.length ? R.filter(period, s.n, f.dateTime(rs[0].dt), f.dateTime(rs[rs.length - 1].dt)) : R.periodOnly(period), 9.5, PDF_RGB.muted);
+  if (p.heightCm) text(R.height(p.heightCm), 9.5, PDF_RGB.muted);
   w.y += 2;
 
   heading(R.reference);
@@ -82,10 +85,8 @@ export async function pdfBlob(p: Profile, rs: Reading[], period: string, i18n: I
   text(ref.concat(st.notes, !age || age.years >= 18 ? [t.ref.homeNote] : []).join('\n'), 9.5);
   w.y += 2;
 
-  if (p.meds?.length) {
-    heading(t.meds.report);
-    table([t.meds.name, t.meds.times, t.meds.instructions], p.meds.map((m) => [medLabel(m), medSchedule(m, i18n), m.instructions.map((k) => t.meds.instr[k]).join(', ') || '–']));
-  }
+  if (rs.length) {
+  room(30); text(R.bp, 14, PDF_RGB.ink, 'bold');
   heading(R.averages);
   table([R.sys, R.dia, t.history.cols.bpm, R.map, R.minMaxSys, R.minMaxDia, R.clsAvg],
     [[s.sys!, s.dia!, dash(s.bpm), s.pam!, `${s.sysMin} / ${s.sysMax}`, `${s.diaMin} / ${s.diaMax}`, t.classes[classifyPA(sc, s.sys!, s.dia!).key]]]);
@@ -137,9 +138,48 @@ export async function pdfBlob(p: Profile, rs: Reading[], period: string, i18n: I
       await breathe(signal);
     }
   }
+  }
+  otherSections(w, p, periodo, i18n);
   room(16);
   text(R.footer, 8.5, PDF_RGB.muted);
   const blob = doc.output('blob');
   onProgress?.(100);
   return blob;
+}
+
+/** Glucose, weight and medicines of the period, each in its own section, as in the History page. */
+function otherSections(w: Awaited<ReturnType<typeof pdfWriter>>, p: Profile, periodo: string, i18n: I18n) {
+  const { t, f } = i18n, R = t.report, now = new Date(), min = periodStart(periodo, now) ?? '';
+  const years = ageOf(p.birth)?.years ?? null;
+  const section = (title: string) => { w.room(40); w.text(title, 14, PDF_RGB.ink, 'bold'); };
+
+  const gs = (p.glucose ?? []).filter((g) => g.dt >= min);
+  if (gs.length) {
+    const G = t.glucose, group = targetGroup(years, p.elderlyCare), pct = shareInRange(gs);
+    section(G.history);
+    if (pct !== null) w.text(G.inRange(pct, gs.length), 9.5);
+    w.text(p.diabetesMode === 'treatment' ? G.source : `${G.monitoringNote} ${G.capillaryNote}`, 8.5, PDF_RGB.muted);
+    w.table([G.cols.dt, G.cols.value, G.cols.moment, G.cols.cls, G.cols.notes], [...gs].reverse().map((g) => {
+      const c = classifyGlucose(g.value, g.moment, p.diabetesMode, group);
+      return [f.dateTime(g.dt), `${g.value} mg/dL`, G.momentsShort[g.moment], c.sev !== null ? G.cls[c.key] : '–', [...g.tags.map((x) => G.tagLabels[x]), g.note].filter(Boolean).join(' · ')];
+    }));
+  }
+
+  const as = (p.anthro ?? []).filter((a) => a.dt >= min);
+  if (as.length) {
+    const A = t.anthro;
+    section(A.history);
+    w.text(`${years !== null && years < 20 ? A.under20 : `${A.scheme[years !== null && years >= 60 ? 'elderly' : 'adult']}. ${A.note}`} ${A.source}`, 8.5, PDF_RGB.muted);
+    w.table([A.cols.dt, A.cols.weight, A.cols.bmi, A.cols.cls, A.cols.waist], [...as].reverse().map((a) => {
+      const bmi = bmiOf(a.weightKg, a.heightCm), c = classifyBmi(bmi, years), r = a.waistCm ? whtrOf(a.waistCm, a.heightCm) : null;
+      return [f.date(a.dt), `${f.number(a.weightKg)} kg`, f.number(bmi), c ? A.cls[c.key] : '–', r !== null ? `${f.number(r)} (${A.whtrCls[classifyWhtr(r).key]})` : '–'];
+    }));
+  }
+
+  if (p.meds?.length) {
+    section(R.medsSection);
+    w.table([t.meds.name, t.meds.times, t.meds.instructions], p.meds.map((m) => [medLabel(m), medSchedule(m, i18n), m.instructions.map((k) => t.meds.instr[k]).join(', ') || '–']));
+    const a = periodAdherence(p, periodo, now);
+    if (a) { w.text(t.doses.adherence(a.pct, a.taken, a.expected), 9.5); w.text(t.doses.adherenceNote, 8.5, PDF_RGB.muted); }
+  }
 }

@@ -5,7 +5,7 @@ import { useI18n } from '@/shared/i18n';
 import { DEFAULT_FILTERS, type Filters } from '@/shared/lib/readings';
 import { Icon } from '@/shared/ui/Icon';
 
-const PERIODS = ['7', '15', '30', '365', '730', '1825', '3650', 'all'];
+const PERIODS = ['1', '7', '15', '30', '90', '365', '730', '1825', '3650', 'all'];
 
 /**
  * Period, shift, feeling, pressure band (from the age scheme) and text search; all combinable.

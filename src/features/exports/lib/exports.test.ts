@@ -1,7 +1,8 @@
 import { compressToEncodedURIComponent } from 'lz-string';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { parseBackup } from './backup';
-import { parseShare } from './share';
+import { cleanProfile } from '@/shared/lib/readings';
+import { parseShare, shareURL } from './share';
 
 describe('backup JSON', () => {
   it('recusa arquivo inválido e limpa campos estranhos', () => {
@@ -29,6 +30,29 @@ describe('link somente leitura', () => {
     expect(p?.records).toHaveLength(40);
     expect(parseShare('#/historico')).toBeNull();
     expect(parseShare('#/compartilhado?d=lixo')).toBeNull();
+  });
+
+  it('o link do relatório leva glicemia e peso do período; medicamentos só quando marcado', async () => {
+    const now = new Date('2026-12-12T12:00:00');
+    vi.stubGlobal('location', { origin: 'https://x', pathname: '/' });
+    const p = cleanProfile({
+      id: 'p', name: 'Mãe', birth: '1950-02-02', heightCm: 160, records: [{ dt: '2026-12-10T08:00', sys: 128, dia: 82 }],
+      glucose: [{ dt: '2026-12-11T07:00', value: 98, moment: 'fasting' }, { dt: '2025-01-01T07:00', value: 140, moment: 'fasting' }],
+      anthro: [{ dt: '2026-12-01T08:00', weightKg: 70, heightCm: 160 }],
+      meds: [{ id: 'm1', name: 'Losartana', times: ['08:00'] }],
+      medLogs: [{ medId: 'm1', medName: 'Losartana', date: '2026-12-11', time: '08:00', status: 'taken', at: '2026-12-11T08:02' }],
+    })!;
+    const open = async (meds: boolean) => {
+      const { url, bundle } = await shareURL(p, p.records, '30', meds, now);
+      expect(bundle).toMatch(/^[0-9a-f]{8}$/);
+      return parseShare(url.slice(url.indexOf('#')))!;
+    };
+    const s = await open(false);
+    expect([s.records.length, s.glucose?.length, s.anthro?.length, s.heightCm, s.meds]).toEqual([1, 1, 1, 160, undefined]);
+    expect(s.records[0].hash).toBeUndefined();
+    const m = await open(true);
+    expect([m.meds?.[0].name, m.medLogs?.length]).toEqual(['Losartana', 1]);
+    vi.unstubAllGlobals();
   });
 });
 
