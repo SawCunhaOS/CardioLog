@@ -280,6 +280,17 @@ export const es: Messages = {
     notification: (name: string, dose: string) => `Hora del remedio: ${name}${dose ? `, ${dose}` : ''}.`,
     report: 'Medicamentos informados por el paciente', reportNone: 'Ningún medicamento registrado en la app.',
   },
+  calendar: {
+    title: 'Avisos en la agenda del celular',
+    body: 'Descarga un archivo de agenda con los horarios de medición y de los remedios. Ábrelo en el celular para que los avisos suenen aunque la app esté cerrada.',
+    privacy: 'La agenda puede sincronizarse con tu cuenta (Google, Apple, Microsoft). Por eso, el nombre del remedio solo va si marcas la casilla de abajo.',
+    showNames: 'Mostrar el nombre de los remedios en la agenda',
+    download: 'Descargar archivo de agenda (.ics)', done: 'Archivo listo. Ábrelo para importarlo en la agenda.',
+    measure: (shift: string) => `Medir la presión (${shift.toLowerCase()})`,
+    mrpa: (shift: string) => `MRPA: 3 mediciones (${shift.toLowerCase()})`,
+    med: (name: string) => `Remedio: ${name}`, medGeneric: 'Hora del remedio',
+    medBody: 'Tómalo como está en tu receta.',
+  },
   report: {
     inRef: (pct: number) => `Dentro de la referencia: ${pct}% de las mediciones`,
     byYear: 'Promedios por año', byMonth: 'Promedios por mes', period: 'Período',

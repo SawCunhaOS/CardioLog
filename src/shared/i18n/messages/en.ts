@@ -280,6 +280,17 @@ export const en: Messages = {
     notification: (name: string, dose: string) => `Time for your medicine: ${name}${dose ? `, ${dose}` : ''}.`,
     report: 'Medicines reported by the patient', reportNone: 'No medicines entered in the app.',
   },
+  calendar: {
+    title: 'Reminders in your phone calendar',
+    body: 'Download a calendar file with your measuring and medicine times. Open it on your phone so the alerts ring even with the app closed.',
+    privacy: 'Your calendar may sync with your account (Google, Apple, Microsoft). So medicine names are only included if you tick the box below.',
+    showNames: 'Show medicine names in the calendar',
+    download: 'Download calendar file (.ics)', done: 'File ready. Open it to import into your calendar.',
+    measure: (shift: string) => `Measure blood pressure (${shift.toLowerCase()})`,
+    mrpa: (shift: string) => `Home monitoring: 3 readings (${shift.toLowerCase()})`,
+    med: (name: string) => `Medicine: ${name}`, medGeneric: 'Medicine time',
+    medBody: 'Take it as written on your prescription.',
+  },
   report: {
     inRef: (pct: number) => `Within reference: ${pct}% of readings`,
     byYear: 'Averages by year', byMonth: 'Averages by month', period: 'Period',
