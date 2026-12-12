@@ -10,5 +10,6 @@ export function Dialog({ open, onClose, labelledBy, children, dismissible = true
     if (open && !d.open) d.showModal();
     if (!open && d.open) d.close();
   }, [open]);
-  return <dialog ref={ref} aria-labelledby={labelledBy} onClose={onClose} onCancel={dismissible ? undefined : (e) => e.preventDefault()}>{open && children}</dialog>;
+  // the title only exists while open, so the reference does too
+  return <dialog ref={ref} aria-labelledby={open ? labelledBy : undefined} onClose={onClose} onCancel={dismissible ? undefined : (e) => e.preventDefault()}>{open && children}</dialog>;
 }
