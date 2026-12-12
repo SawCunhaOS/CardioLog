@@ -2,10 +2,9 @@ import { useState } from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router';
 import { useStore } from '@/app/store';
 import { TopBar } from '@/app/TopBar';
-import { REPORT_ROUTE, SHARE_ROUTE } from '@/features/exports/lib/share';
+import { REPORT_ROUTE } from '@/features/exports/lib/share';
 import { ProfilesDialog } from '@/features/profiles/ProfilesDialog';
 import { RemindersDialog } from '@/features/reminders/RemindersDialog';
-import { MedsPanel } from '@/features/meds/MedsPanel';
 import { CalendarExport } from '@/features/reminders/CalendarExport';
 import { useReminderNotifications } from '@/features/reminders/useReminderNotifications';
 import { WelcomeDialog, markWelcomed, shouldWelcome } from '@/features/welcome/WelcomeDialog';
@@ -17,12 +16,12 @@ export function Layout() {
   const store = useStore();
   const { t } = useI18n();
   const { pathname } = useLocation();
-  const [dialog, setDialog] = useState<'profiles' | 'reminders' | 'welcome' | null>(() => (shouldWelcome(store.readOnly, store.profile.records.length) ? 'welcome' : null));
+  const [dialog, setDialog] = useState<'profiles' | 'reminders' | 'welcome' | null>(() => (shouldWelcome(store.readOnly) ? 'welcome' : null));
   useReminderNotifications();
   const close = () => { if (dialog === 'welcome') markWelcomed(); setDialog(null); };
 
   // a shared link only ever shows its read-only view
-  if (store.readOnly && pathname !== SHARE_ROUTE && pathname !== REPORT_ROUTE) return <Navigate to={REPORT_ROUTE} replace />;
+  if (store.readOnly && pathname !== REPORT_ROUTE) return <Navigate to={REPORT_ROUTE} replace />;
 
   return (
     <>
@@ -45,7 +44,6 @@ export function Layout() {
       </Dialog>
       <Dialog open={dialog === 'reminders'} onClose={close} labelledBy="dlgRemTitle">
         <RemindersDialog reminders={store.state.reminders} onSave={(r) => { store.setReminders(r); close(); }} onClose={close} />
-        <MedsPanel />
         <CalendarExport />
       </Dialog>
       <Dialog open={dialog === 'welcome'} onClose={close} labelledBy="dlgWelcomeTitle">

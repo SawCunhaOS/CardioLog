@@ -5,7 +5,20 @@ import { useI18n } from '@/shared/i18n';
 import { DEFAULT_FILTERS, type Filters } from '@/shared/lib/readings';
 import { Icon } from '@/shared/ui/Icon';
 
-const PERIODS = ['1', '7', '15', '30', '90', '365', '730', '1825', '3650', 'all'];
+export const PERIODS = ['1', '7', '15', '30', '90', '365', '730', '1825', '3650', 'all'];
+
+/** Period only: the filter shared by glucose, weight, medicines and the report. */
+export function PeriodSelect({ value, onChange, id = 'flPeriod' }: { value: string; onChange: (p: string) => void; id?: string }) {
+  const { t } = useI18n();
+  return (
+    <div className="field period-select">
+      <label htmlFor={id}>{t.history.filters.period}</label>
+      <select id={id} value={value} onChange={(e) => onChange(e.target.value)}>
+        {PERIODS.map((p) => <option key={p} value={p}>{p === 'all' ? t.history.filters.everything : t.history.period(p)}</option>)}
+      </select>
+    </div>
+  );
+}
 
 /**
  * Period, shift, feeling, pressure band (from the age scheme) and text search; all combinable.

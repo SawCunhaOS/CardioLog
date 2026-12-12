@@ -6,12 +6,12 @@ import { Badge } from '@/shared/ui/Badge';
 import { IntegrityBadge, useAnnul, type Checks } from '@/features/integrity/integrity';
 
 /** Glucose readings of the chosen period, newest first, with the reference that applies to this profile. */
-export function GlucoseHistory({ periodo, checks }: { periodo: string; checks: Checks }) {
+export function GlucoseHistory({ periodo, checks, actions = true }: { periodo: string; checks: Checks; actions?: boolean }) {
   const { profile, age, now, readOnly } = useStore();
   const annul = useAnnul();
+  const act = actions && !readOnly;
   const { t, f } = useI18n(), G = t.glucose;
   const all = profile.glucose ?? [];
-  if (!all.length) return null;
   const min = periodStart(periodo, now);
   const rows = all.filter((g) => !min || g.dt >= min);
   const group = targetGroup(age?.years ?? null, profile.elderlyCare), pct = shareInRange(rows);
@@ -24,7 +24,7 @@ export function GlucoseHistory({ periodo, checks }: { periodo: string; checks: C
           <p className="help">{profile.diabetesMode === 'treatment' ? G.source : `${G.monitoringNote} ${G.capillaryNote}`}</p>
           <div className="table-wrap">
             <table>
-              <thead><tr><th>{G.cols.dt}</th><th>{G.cols.value}</th><th>{G.cols.moment}</th><th>{G.cols.cls}</th><th>{G.cols.notes}</th>{!readOnly && <th><span className="visually-hidden">{t.records.cols.actions}</span></th>}</tr></thead>
+              <thead><tr><th>{G.cols.dt}</th><th>{G.cols.value}</th><th>{G.cols.moment}</th><th>{G.cols.cls}</th><th>{G.cols.notes}</th>{act && <th><span className="visually-hidden">{t.records.cols.actions}</span></th>}</tr></thead>
               <tbody>
                 {[...rows].reverse().slice(0, 200).map((g) => {
                   const c = classifyGlucose(g.value, g.moment, profile.diabetesMode, group);
@@ -35,7 +35,7 @@ export function GlucoseHistory({ periodo, checks }: { periodo: string; checks: C
                       <td>{G.momentsShort[g.moment]}</td>
                       <td>{c.sev !== null && <Badge sev={c.sev}>{G.cls[c.key]}</Badge>}{c.range && <><br /><small className="muted">{G.target(c.range[0], c.range[1])}</small></>}</td>
                       <td className="cell-note">{[...g.tags.map((x) => G.tagLabels[x]), g.note].filter(Boolean).join(' · ')}</td>
-                      {!readOnly && <td className="td-actions"><button className="btn btn--text" type="button" onClick={() => annul('glucose', g.id)}>{t.integrity.annul}</button></td>}
+                      {act && <td className="td-actions"><button className="btn btn--text" type="button" onClick={() => annul('glucose', g.id)}>{t.integrity.annul}</button></td>}
                     </tr>
                   );
                 })}

@@ -41,15 +41,7 @@ export function validRecord(r: unknown): r is Raw & { dt: string } {
     && Number.isFinite(Number(r.sys)) && Number.isFinite(Number(r.dia));
 }
 
-/** Values saved by the first, Portuguese-only version, mapped to today's keys. */
-const LEGACY: Record<string, string> = {
-  Esquerdo: 'left', Direito: 'right', Sentado: 'sitting', Deitado: 'lying', 'Em pé': 'standing',
-  'Não se aplica': 'na', Antes: 'before', 'Após': 'after',
-  Calmo: 'calm', 'Irritado / Estressado': 'irritated', Ansioso: 'anxious', Cansado: 'tired',
-  'Dor de cabeça': 'headache', Tontura: 'dizzy', 'Feliz / Bem': 'happy', Agitado: 'agitated',
-};
-const key = (x: unknown) => LEGACY[text(x)] ?? text(x);
-const oneOf = <T extends string>(list: readonly T[], x: unknown): T | '' => (list as readonly string[]).includes(key(x)) ? (key(x) as T) : '';
+const oneOf = <T extends string>(list: readonly T[], x: unknown): T | '' => (list as readonly string[]).includes(text(x)) ? (text(x) as T) : '';
 
 /** Same limits as the form: 50–300 / 30–200 mmHg, diastolic below systolic, 25–250 BPM or none. */
 export function validMeasure(m: unknown): m is Raw {

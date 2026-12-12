@@ -12,7 +12,7 @@ window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); offe
 window.addEventListener('appinstalled', () => { offer = null; notify(); });
 const subscribe = (l: () => void) => { listeners.add(l); return () => listeners.delete(l); };
 
-const KEY = 'cardiolog:install-dismissed';
+const KEY = 'cuidado:install-dismissed';
 const installed = () => matchMedia('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
 /** iPhone and iPad (iPadOS reports itself as a Mac with touch): no install event, only "Add to Home Screen". */
 const isIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);

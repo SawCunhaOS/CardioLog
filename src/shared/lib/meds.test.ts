@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { cleanMeds, dosesOn } from './meds';
+import { cleanMedLogs, cleanMeds, dosesOn, nextDose } from './meds';
 
 describe('medicamentos', () => {
-  it('lê o formato antigo (nome, dose, horários) como uso diário ativo', () => {
+  it('só nome, dose e horários viram uso diário ativo', () => {
     const [m] = cleanMeds([{ name: ' Losartana ', dose: '50 mg', times: ['20:00', '08:00', '25:00', 'x'] }]);
     expect(m).toMatchObject({ name: 'Losartana', dose: '50 mg', times: ['08:00', '20:00'], freq: 'daily', active: true, days: [] });
     expect(cleanMeds([{ name: '' }, 'lixo'])).toEqual([]);
@@ -68,5 +68,21 @@ describe('adesão no dia de hoje', async () => {
     const [d] = cleanMeds([{ id: 'd', name: 'D', times: ['08:00', '20:00'] }]);
     expect(adherence([d], [], '2026-12-14', '2026-12-14', '10:00').expected).toBe(1);
     expect(adherence([d], [], '2026-12-14', '2026-12-14').expected).toBe(2);
+  });
+});
+
+describe('próxima dose', () => {
+  const [m] = cleanMeds([{ id: 'a', name: 'Losartana', times: ['08:00', '20:00'] }]);
+  it('pega o próximo horário sem registro e conta os minutos', () => {
+    const n = nextDose([m], [], new Date(2026, 11, 12, 17, 45))!;
+    expect([n.time, n.days, n.minutes, n.missed]).toEqual(['20:00', 0, 135, 1]);
+  });
+  it('dose já registrada é pulada; depois da última do dia, vai para amanhã', () => {
+    const logs = cleanMedLogs([{ medId: 'a', medName: 'Losartana', date: '2026-12-12', time: '20:00', status: 'taken', at: '2026-12-12T20:01' }]);
+    const n = nextDose([m], logs, new Date(2026, 11, 12, 19, 0))!;
+    expect([n.date, n.time, n.days, n.minutes]).toEqual(['2026-12-13', '08:00', 1, 780]);
+  });
+  it('sem remédio com horário, nada', () => {
+    expect(nextDose(cleanMeds([{ name: 'Dipirona', freq: 'sos' }]), [], new Date(2026, 11, 12, 9, 0))).toBeNull();
   });
 });

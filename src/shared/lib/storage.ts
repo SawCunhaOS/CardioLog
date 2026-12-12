@@ -6,7 +6,7 @@ export interface AppState { profiles: Profile[]; activeId: string; reminders: Re
 const NEAR_FULL = 4_000_000;
 export interface Snapshot { state: AppState; storageOk: boolean; nearFull: boolean }
 
-const KEY = 'cardiolog:v1';
+const KEY = 'cuidado:state';
 const HHMM = /^\d\d:\d\d$/;
 
 export function newState(profileName: string): AppState {
@@ -42,14 +42,12 @@ function put(value: unknown): Promise<void> {
   });
 }
 
-function legacy(): unknown {
+/** The fallback engine's copy, when IndexedDB is unavailable. */
+function fromLocal(): unknown {
   try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { return null; }
 }
 
-/**
- * Reads the saved state before the first render. The first time, the localStorage copy is moved into
- * IndexedDB and removed only after the write is committed: if anything fails, localStorage stays in use.
- */
+/** Reads the saved state before the first render; nothing saved yet means a fresh start. */
 export async function boot(): Promise<Boot> {
   try {
     db = await openDb();
@@ -58,13 +56,10 @@ export async function boot(): Promise<Boot> {
       r.onsuccess = () => resolve(r.result);
       r.onerror = () => reject(r.error ?? new Error('indexedDB read'));
     });
-    if (saved !== undefined) return { raw: saved, engine: 'indexeddb' };
-    const old = legacy();
-    if (old) { await put(old); localStorage.removeItem(KEY); }
-    return { raw: old, engine: 'indexeddb' };
+    return { raw: saved ?? null, engine: 'indexeddb' };
   } catch {
     db = null;
-    return { raw: legacy(), engine: 'localstorage' };
+    return { raw: fromLocal(), engine: 'localstorage' };
   }
 }
 

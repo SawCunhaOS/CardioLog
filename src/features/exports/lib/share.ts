@@ -2,8 +2,7 @@ import { compressToEncodedURIComponent, decompressFromEncodedURIComponent } from
 import { sha256 } from '@/shared/lib/integrity';
 import { cleanProfile, isObject, periodStart, type Profile, type Reading } from '@/shared/lib/readings';
 
-/* Read-only link: the period's data travel compressed in the URL. Old links used /compartilhado; both open. */
-export const SHARE_ROUTE = '/compartilhado';
+/* Read-only link: the period's data travel compressed in the URL and open on the report page. */
 export const REPORT_ROUTE = '/relatorio';
 
 /** Without ids and signatures: the link is a copy for reading, and 64-character hashes would not fit in a URL. */
@@ -31,11 +30,11 @@ export async function shareURL(p: Profile, rs: Reading[], periodo: string, withM
   return { url: `${location.origin}${location.pathname}#${REPORT_ROUTE}?d=${compressToEncodedURIComponent(json)}`, bundle: (await sha256(json)).slice(0, 8) };
 }
 
-/** The JSON a share hash carries, or null; works for both routes. */
+/** The JSON a share hash carries, or null. */
 export function shareJSON(hash: string): string | null {
   const [path, query = ''] = hash.replace(/^#/, '').split('?');
   // not URLSearchParams: it would turn the '+' of the LZ-String alphabet into spaces
-  const d = path === SHARE_ROUTE || path === REPORT_ROUTE ? query.match(/(?:^|&)d=([^&]+)/)?.[1] : null;
+  const d = path === REPORT_ROUTE ? query.match(/(?:^|&)d=([^&]+)/)?.[1] : null;
   return d ? decompressFromEncodedURIComponent(d) || null : null;
 }
 

@@ -1,6 +1,6 @@
 # Cuidado Todo Dia
 
-*Meu cuidado, minha vida.* (antes chamado CardioLog)
+*Meu cuidado, minha vida.*
 
 > Aplicativo web gratuito, em português, inglês e espanhol, para registrar pressão arterial, batimentos e bem-estar. Sem cadastro e sem servidor: os dados ficam no navegador do aparelho. Instalável no Android e no iPhone e funciona sem internet. Ferramenta de registro pessoal; não substitui avaliação médica.
 

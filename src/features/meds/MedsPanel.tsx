@@ -1,4 +1,4 @@
-import { useState, type SubmitEvent } from 'react';
+import { useEffect, useState, type SubmitEvent } from 'react';
 import { useStore } from '@/app/store';
 import { field } from '@/shared/lib/form';
 import { useI18n } from '@/shared/i18n';
@@ -6,21 +6,25 @@ import { MED_FORMS, MED_INSTRUCTIONS, MED_PURPOSES, cleanMeds, type Med } from '
 import { uid } from '@/shared/lib/readings';
 import { DateField, TimeField } from '@/shared/ui/DateField';
 import { medLabel, medSchedule } from './lib/schedule';
+import { Icon } from '@/shared/ui/Icon';
 
 const SLOTS = [0, 1, 2, 3];
 const DAYS = [1, 2, 3, 4, 5, 6, 0];
 
-/** The active profile's medicines, typed from the prescription; saved at once. */
+/** The active profile's medicines, typed from the prescription: a list, and a form that opens to add or edit one. */
 export function MedsPanel() {
   const { profile, patchProfile } = useStore();
   const i18n = useI18n(), { t, f } = i18n, M = t.meds;
   const meds = profile.meds ?? [];
   const [error, setError] = useState<{ id: string; msg: string } | null>(null);
   const [editing, setEditing] = useState<Med | null>(null);
+  const [open, setOpen] = useState(false);
   const [formKey, setFormKey] = useState(0);
   const [freq, setFreq] = useState<Med['freq']>('daily');
   const save = (next: unknown[]) => patchProfile(profile.id, { meds: cleanMeds(next) });
-  const reset = (m: Med | null) => { setEditing(m); setFreq(m?.freq ?? 'daily'); setError(null); setFormKey((k) => k + 1); };
+  const reset = (m: Med | null, show = false) => { setEditing(m); setOpen(show); setFreq(m?.freq ?? 'daily'); setError(null); setFormKey((k) => k + 1); };
+  // the form takes focus as it opens, at its first field
+  useEffect(() => { if (open) document.getElementById('medName')?.focus(); }, [open, formKey]);
 
   function submit(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -41,24 +45,28 @@ export function MedsPanel() {
 
   const e = editing;
   return (
-    <section className="stack stack--ruled" aria-labelledby="medsTitle">
-      <h3 id="medsTitle">{M.title(profile.name)}</h3>
-      <p className="small">{M.warning}</p>
+    <div className="meds-page">
       {meds.length ? (
-        <ul className="meds">
+        <ul className="meds meds--manage">
           {meds.map((m) => (
-            <li key={m.id}>
+            <li key={m.id} data-paused={!m.active || undefined}>
+              <span className="kind__icon"><Icon name="pill" size={20} /></span>
               <span><strong>{medLabel(m)}</strong><br /><span className="small muted">{medSchedule(m, i18n)}</span></span>
               <span className="td-actions">
-                <button className="btn btn--text" type="button" onClick={() => { reset(m); document.getElementById('medName')?.focus(); }}>{M.edit}</button>
-                <button className="btn btn--text" type="button" onClick={() => save(meds.filter((x) => x.id !== m.id))}>{M.del}</button>
+                <button className="btn btn--text" type="button" onClick={() => reset(m, true)}>{M.edit}</button>
+                <button className="btn btn--text" type="button" onClick={() => confirm(M.confirmDel(medLabel(m))) && save(meds.filter((x) => x.id !== m.id))}>{M.del}</button>
               </span>
             </li>
           ))}
         </ul>
-      ) : <p className="small muted">{M.empty}</p>}
+      ) : <p className="empty">{M.empty}</p>}
+      {!open && <button className="btn btn--primary meds-page__add" type="button" onClick={() => reset(null, true)}><Icon name="plus" />{M.addNew}</button>}
       <datalist id="medNames">{[...new Set(meds.map((m) => m.name))].map((n) => <option key={n} value={n} />)}</datalist>
-      <form className="stack" key={formKey} onSubmit={submit} noValidate>
+      {open && (
+      <form className="stack tray meds-form" key={formKey} onSubmit={submit} noValidate aria-labelledby="medFormTitle">
+        <h2 id="medFormTitle">{e ? M.editTitle(e.name) : M.addNew}</h2>
+        <fieldset className="meds-form__group">
+        <legend>{M.groupWhat}</legend>
         <div className="form-grid">
           <div className="field span-2">
             <label htmlFor="medName">{M.name}</label>
@@ -79,6 +87,9 @@ export function MedsPanel() {
             <input type="text" id="medDose" name="medDose" maxLength={30} placeholder={M.dosePlaceholder} defaultValue={e?.dose} />
           </div>
         </div>
+        </fieldset>
+        <fieldset className="meds-form__group">
+        <legend>{M.groupWhen}</legend>
         <fieldset>
           <legend className="small">{M.freq}</legend>
           <div className="keys">
@@ -120,6 +131,9 @@ export function MedsPanel() {
           <div className="field span-2"><label htmlFor="medStart">{M.start}</label><DateField id="medStart" name="medStart" defaultValue={e?.start} /></div>
           <div className="field span-2"><label htmlFor="medEnd">{M.end}</label><DateField id="medEnd" name="medEnd" defaultValue={e?.end} /></div>
         </div>
+        </fieldset>
+        <fieldset className="meds-form__group">
+        <legend>{M.groupHow}</legend>
         <fieldset>
           <legend className="small">{M.instructions}</legend>
           <div className="keys keys--chips">
@@ -140,12 +154,14 @@ export function MedsPanel() {
           </div>
           <label className="check span-2"><input type="checkbox" name="medActive" defaultChecked={e ? e.active : true} /> {M.active}</label>
         </div>
+        </fieldset>
         <p className={error ? 'help help--error' : 'help'} aria-live="polite">{error?.msg}</p>
         <div className="form-actions">
-          <button className="btn" type="submit">{e ? M.saveEdit : M.add}</button>
-          {e && <button className="btn btn--text" type="button" onClick={() => reset(null)}>{M.cancelEdit}</button>}
+          <button className="btn btn--primary" type="submit">{e ? M.saveEdit : M.add}</button>
+          <button className="btn btn--text" type="button" onClick={() => reset(null)}>{e ? M.cancelEdit : t.measure.cancel}</button>
         </div>
       </form>
-    </section>
+      )}
+    </div>
   );
 }

@@ -23,7 +23,7 @@ export interface Med {
 const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/, DATE = /^\d{4}-\d\d-\d\d$/;
 const pick = <T extends string>(v: unknown, opts: readonly T[]) => (opts as readonly string[]).includes(text(v)) ? (text(v) as T) : undefined;
 
-/** Medicines from untrusted data (also the first version: name, dose, times). A name is required; at most 30. */
+/** Medicines from untrusted data (backup, link). A name is required; at most 30. */
 export function cleanMeds(x: unknown): Med[] {
   if (!Array.isArray(x)) return [];
   return x.filter(isObject).map((m): Med => {
@@ -97,4 +97,27 @@ export function adherence(meds: Med[], logs: MedLog[], from: string, to: string,
     }
   }
   return { expected, taken, skipped, extra: logs.filter((l) => l.status === 'extra' && l.date >= from && l.date <= to).length, pct: expected ? Math.round((100 * taken) / expected) : null };
+}
+
+const ymd = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+/**
+ * The next dose not yet logged (today from now on, then the next 7 days), with the minutes until it, and how many
+ * of today's earlier doses still have no record. Null when nothing is scheduled.
+ */
+export function nextDose(meds: Med[], logs: MedLog[], now: Date) {
+  const done = new Set(logs.map((l) => l.id)), hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+  const today = ymd(now);
+  const missed = meds.flatMap((m) => dosesOn(m, today).filter((t) => t < hhmm && !done.has(logId(m.id, today, t)))).length;
+  for (let k = 0; k <= 7; k++) {
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + k), date = ymd(d);
+    const due = meds.flatMap((m) => dosesOn(m, date).filter((t) => (k > 0 || t >= hhmm) && !done.has(logId(m.id, date, t))).map((time) => ({ med: m, time })))
+      .sort((a, b) => a.time.localeCompare(b.time))[0];
+    if (due) {
+      const [h, mi] = due.time.split(':').map(Number);
+      const minutes = Math.round((+new Date(d.getFullYear(), d.getMonth(), d.getDate(), h, mi) - +new Date(now.getFullYear(), now.getMonth(), now.getDate(), now.getHours(), now.getMinutes())) / 60000);
+      return { ...due, date, days: k, minutes, missed };
+    }
+  }
+  return missed ? { med: null, time: '', date: '', days: 0, minutes: 0, missed } : null;
 }

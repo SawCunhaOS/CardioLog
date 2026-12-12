@@ -7,15 +7,16 @@ import { dash, seriesText, type Reading } from '@/shared/lib/readings';
 import { Badge } from '@/shared/ui/Badge';
 import { IntegrityBadge, useAnnul, type Checks } from '@/features/integrity/integrity';
 
-interface Props { rows: Reading[]; onClearFilters: () => void; checks: Checks }
+interface Props { rows: Reading[]; onClearFilters: () => void; checks: Checks; actions?: boolean }
 
 /** Ten years are ~11,000 rows; the page shows the newest in pages of this size. */
 const PAGE = 200;
 
 /** Filtered readings, newest first; editing opens the form on the Today page (?editar=id). */
-export function ReadingsTable({ rows, onClearFilters, checks }: Props) {
+export function ReadingsTable({ rows, onClearFilters, checks, actions = true }: Props) {
   const { profile, scheme, readOnly } = useStore();
   const annul = useAnnul();
+  const act = actions && !readOnly;
   const { t, f } = useI18n();
   const total = profile.records.length, c = t.records.cols;
   const [limit, setLimit] = useState(PAGE);
@@ -27,7 +28,7 @@ export function ReadingsTable({ rows, onClearFilters, checks }: Props) {
         {total > 0 && <p>{t.records.count(rows.length, total)}</p>}
       </div>
       {!total ? (
-        <p className="empty"><strong>{t.records.empty}</strong>{!readOnly && t.records.emptyHint}</p>
+        <p className="empty"><strong>{t.records.empty}</strong>{act && t.records.emptyHint}</p>
       ) : !rows.length ? (
         <p className="empty"><strong>{t.records.filtered}</strong><button className="btn btn--text" type="button" onClick={onClearFilters}>{t.history.filters.clear}</button></p>
       ) : (
@@ -36,7 +37,7 @@ export function ReadingsTable({ rows, onClearFilters, checks }: Props) {
             <thead>
               <tr>
                 <th>{c.dt}</th><th>{c.pa}</th><th>{c.cls}</th><th>{c.bpm}</th><th>{c.details}</th><th>{c.notes}</th>
-                {!readOnly && <th><span className="visually-hidden">{c.actions}</span></th>}
+                {act && <th><span className="visually-hidden">{c.actions}</span></th>}
               </tr>
             </thead>
             <tbody>
@@ -51,7 +52,7 @@ export function ReadingsTable({ rows, onClearFilters, checks }: Props) {
                     <td data-l={c.bpm}><span className="mono">{dash(r.bpm)}</span>{bp && <> <Badge sev={bp.sev}>{t.bpmClass[bp.key]}</Badge></>}{r.irregular && <><br /><span className="small">{t.irregular.short}</span></>}</td>
                     <td className="small" data-l={t.records.detailsShort}>{details}</td>
                     <td className="cell-note" data-l={t.records.notesShort}>{[d.feelings, r.note].filter(Boolean).join('. ') || '–'}</td>
-                    {!readOnly && (
+                    {act && (
                       <td className="td-actions-cell">
                         <div className="td-actions">
                           <button className="btn btn--text" type="button" onClick={() => annul('bp', r.id)}>{t.integrity.annul}</button>

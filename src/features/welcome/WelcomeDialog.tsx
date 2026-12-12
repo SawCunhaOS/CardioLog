@@ -4,11 +4,11 @@ import { ageOf } from '@/shared/lib/clinical';
 import { useI18n } from '@/shared/i18n';
 import { DateField } from '@/shared/ui/DateField';
 
-const KEY = 'cardiolog:welcome';
+const KEY = 'cuidado:welcome';
 
 /** First visit: shown once, to a browser with no readings yet; never on a read-only shared link. */
-export function shouldWelcome(readOnly: boolean, readings: number): boolean {
-  if (readOnly || readings) return false;
+export function shouldWelcome(readOnly: boolean): boolean {
+  if (readOnly) return false;
   try { return !localStorage.getItem(KEY); } catch { return false; }
 }
 export function markWelcomed() { try { localStorage.setItem(KEY, '1'); } catch { /* preference only */ } }

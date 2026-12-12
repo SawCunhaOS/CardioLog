@@ -10,7 +10,7 @@ export type Lang = keyof typeof LANGS;
 /** What non-React code (PDF, CSV, WhatsApp) needs to speak the user's language. */
 export interface I18n { lang: Lang; t: Messages; f: Format }
 
-const KEY = 'cardiolog:lang';
+const KEY = 'cuidado:lang';
 const isLang = (x: string | null): x is Lang => !!x && x in LANGS;
 
 /** Saved choice, else the browser's language (pt → pt-BR, es → es), else English. */

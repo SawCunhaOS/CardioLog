@@ -6,7 +6,7 @@ import { Dialog } from '@/shared/ui/Dialog';
 import { backupBlob, parseBackup } from './lib/backup';
 import { csvBlob } from './lib/csv';
 import { backupName, csvName, download, pdfName } from './lib/files';
-import { PDF_FULL_LIMIT, pdfBlob } from './lib/pdf';
+import { reportBlob } from './lib/pdf';
 import { shareSize, shareURL } from './lib/share';
 import { periodStart } from '@/shared/lib/readings';
 import { waURL, whatsText } from './lib/whatsapp';
@@ -21,10 +21,8 @@ export function ExportPanel({ rows, period, periodo }: { rows: Reading[]; period
   const i18n = useI18n(), { t } = i18n, E = t.exports;
   const [msg, setMsg] = useState('');
   const [progress, setProgress] = useState<number | null>(null);
-  const [full, setFull] = useState(false);
   const abort = useRef<AbortController | null>(null);
   const busy = progress !== null;
-  const long = rows.length > PDF_FULL_LIMIT;
   const [drive, setDrive] = useState(false);
   const [withMeds, setWithMeds] = useState(false);
   const guard = () => { if (!rows.length) { setMsg(E.none); return false; } setMsg(''); return true; };
@@ -37,7 +35,7 @@ export function ExportPanel({ rows, period, periodo }: { rows: Reading[]; period
     if (!guardAny()) return;
     abort.current = new AbortController();
     setProgress(0);
-    try { download(pdfName(profile), await pdfBlob(profile, rows, period, i18n, { full: !long || full, onProgress: setProgress, signal: abort.current.signal, periodo })); }
+    try { download(pdfName(profile), await reportBlob(profile, rows, periodo, i18n, { onProgress: setProgress, signal: abort.current.signal })); }
     catch (e) { setMsg(e instanceof DOMException && e.name === 'AbortError' ? E.pdfCancelled : E.pdfError); }
     finally { setProgress(null); abort.current = null; }
   }
@@ -60,12 +58,6 @@ export function ExportPanel({ rows, period, periodo }: { rows: Reading[]; period
         <div>
           <h2>{E.doctor}</h2>
           <p className="small muted">{E.doctorBody}</p>
-          {long && (
-            <label className="check small">
-              <input type="checkbox" checked={full} onChange={(e) => setFull(e.target.checked)} disabled={busy} />
-              {E.includeAll(rows.length)}
-            </label>
-          )}
           {busy && <progress className="progress" max={100} value={progress} aria-label={E.pdfProgress(progress)} />}
           <div className="row">
             <button className="btn" type="button" onClick={() => void pdf()} disabled={busy} aria-busy={busy}>{busy ? E.pdfProgress(progress) : E.pdf}</button>
@@ -107,7 +99,7 @@ export function ExportPanel({ rows, period, periodo }: { rows: Reading[]; period
       </div>
       <p className="help" aria-live="polite">{msg}</p>
       <Dialog open={drive} onClose={() => setDrive(false)} labelledBy="dlgDriveTitle">
-        <DriveDialog rows={rows} period={period} periodo={periodo} onClose={() => setDrive(false)} />
+        <DriveDialog rows={rows} periodo={periodo} onClose={() => setDrive(false)} />
       </Dialog>
     </div>
   );

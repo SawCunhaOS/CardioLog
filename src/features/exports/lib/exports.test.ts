@@ -7,29 +7,31 @@ import { parseShare, shareURL } from './share';
 describe('backup JSON', () => {
   it('recusa arquivo inválido e limpa campos estranhos', () => {
     expect(() => parseBackup('{"x":1}', 'Restaurado')).toThrow();
-    const p = parseBackup(JSON.stringify({ profile: { name: 'Mãe', birth: '1950-02-02', records: [{ dt: '2026-12-01T08:00', sys: 120, dia: 80, feelings: ['Calmo', '<script>'] }, { dt: 'x' }] } }), 'Restaurado');
+    const p = parseBackup(JSON.stringify({ profile: { name: 'Mãe', birth: '1950-02-02', records: [{ dt: '2026-12-01T08:00', sys: 120, dia: 80, feelings: ['calm', '<script>'] }, { dt: 'x' }] } }), 'Restaurado');
     expect(p.records).toHaveLength(1);
     expect(p.records[0].feelings).toEqual(['calm']);
     expect(p.birth).toBe('1950-02-02');
   });
 
-  it('aceita backups da época em que o app se chamava CardioLog', () => {
-    const old = { app: 'CardioLog', version: 1, profile: { name: 'Pai', birth: '', records: [{ dt: '2026-01-01T08:00', sys: 130, dia: 85 }] } };
-    expect(parseBackup(JSON.stringify(old), 'Restaurado').records).toHaveLength(1);
+  it('mantém o id do perfil, para a verificação de integridade continuar conferindo', () => {
+    const p = parseBackup(JSON.stringify({ app: 'Cuidado Todo Dia', profile: { id: 'perfil-1', name: 'Pai', birth: '', records: [] } }), 'Restaurado');
+    expect(p.id).toBe('perfil-1');
+    expect(() => parseBackup(JSON.stringify({ name: 'Pai', records: [] }), 'Restaurado')).toThrow();
   });
 });
 
 describe('link somente leitura', () => {
-  it('lê o perfil da rota compartilhada, inclusive com "+" no código', () => {
+  it('lê o perfil do link do relatório, inclusive com "+" no código', () => {
     // enough readings that the LZ alphabet produces '+'
     const r = Array.from({ length: 40 }, (_, i) => ({ dt: `2026-12-${String((i % 28) + 1).padStart(2, '0')}T08:00`, sys: 110 + i, dia: 70, feelings: ['calm'] }));
     const d = compressToEncodedURIComponent(JSON.stringify({ n: 'Pai', b: '1950-01-01', r }));
     expect(d).toMatch(/\+/);
-    const p = parseShare(`#/compartilhado?d=${d}`);
+    const p = parseShare(`#/relatorio?d=${d}`);
     expect(p?.name).toBe('Pai');
     expect(p?.records).toHaveLength(40);
     expect(parseShare('#/historico')).toBeNull();
-    expect(parseShare('#/compartilhado?d=lixo')).toBeNull();
+    expect(parseShare('#/relatorio?d=lixo')).toBeNull();
+    expect(parseShare(`#/compartilhado?d=${d}`)).toBeNull();
   });
 
   it('o link do relatório leva glicemia e peso do período; medicamentos só quando marcado', async () => {

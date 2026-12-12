@@ -54,7 +54,7 @@ export function StoreProvider({ boot, children }: { boot: Boot; children: ReactN
   const scheme = schemeFor(age);
 
 
-  // signs new (and older, unsigned) entries in the background; one pass at a time so the chain never forks
+  // signs new entries in the background; one pass at a time so the chain never forks
   const signing = useRef(false);
   const [signPass, setSignPass] = useState(0);
   useEffect(() => {
@@ -75,7 +75,7 @@ export function StoreProvider({ boot, children }: { boot: Boot; children: ReactN
       const next: Mode = currentMode() === 'dark' ? 'light' : 'dark';
       // set synchronously so charts read the new tokens on the next render
       document.documentElement.dataset.mode = next;
-      try { localStorage.setItem('cardiolog:mode', next); } catch { /* preference only */ }
+      try { localStorage.setItem('cuidado:mode', next); } catch { /* preference only */ }
       setMode(next);
     },
 

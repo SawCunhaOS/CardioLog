@@ -31,7 +31,6 @@
   "@context": "https://schema.org",
   "@type": "WebApplication",
   "name": "Cuidado Todo Dia",
-  "alternateName": "CardioLog",
   "slogan": "Meu cuidado, minha vida",
   "url": "https://cuidadotododia.sawcunhaos.com.br/",
   "image": "https://cuidadotododia.sawcunhaos.com.br/og-image.png",
@@ -46,7 +45,7 @@
 <script>
   // apply the saved or system colour mode before first paint
   (function () {
-    var m = null; try { m = localStorage.getItem('cardiolog:mode'); } catch (e) {}
+    var m = null; try { m = localStorage.getItem('cuidado:mode'); } catch (e) {}
     if (!m && window.matchMedia('(prefers-color-scheme: dark)').matches) m = 'dark';
     if (m) document.documentElement.dataset.mode = m;
   })();

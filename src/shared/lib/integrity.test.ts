@@ -18,7 +18,7 @@ describe('verificação de integridade (SHA-256 em cadeia)', () => {
     expect(b.prevHash).toBe(a.hash);
     expect([...(await verify('glucose', rs, 'p')).values()]).toEqual(['valid', 'valid']);
   });
-  it('ids fora da ordem das datas, todos assinados juntos (migração), conferem', async () => {
+  it('ids fora da ordem das datas, todos assinados juntos (backup restaurado), conferem', async () => {
     const rs = await signAll([g('z', '2026-12-01T07:00', 98), g('a', '2026-12-02T07:00', 110), g('m', '2026-12-03T07:00', 99)], '2026-12-12T10:00:00');
     expect([...(await verify('glucose', rs, 'p')).values()]).toEqual(['valid', 'valid', 'valid']);
   });

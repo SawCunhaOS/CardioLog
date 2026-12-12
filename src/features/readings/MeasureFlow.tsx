@@ -3,15 +3,13 @@ import { useStore } from '@/app/store';
 import { useI18n } from '@/shared/i18n';
 import type { Reading } from '@/shared/lib/readings';
 import { ReadingForm, type MeasureCount } from './ReadingForm';
-import { GlucoseForm } from '@/features/glucose/GlucoseForm';
-import { AnthroForm } from '@/features/anthro/AnthroForm';
 
-type Step = 'start' | 'guide' | 'kind' | 'form' | 'glucose' | 'anthro';
+type Step = 'guide' | 'kind' | 'form';
 interface Prefs { skipGuide: boolean; count: MeasureCount }
-interface Props { message: string; onSave: (r: Reading) => void; onCancel: () => void }
+interface Props { onSave: (r: Reading) => void; onCancel: () => void }
 
 /* device preference, not profile data: kept apart from the readings */
-const KEY = 'cardiolog:measure';
+const KEY = 'cuidado:measure';
 function loadPrefs(): Prefs {
   try {
     const p: unknown = JSON.parse(localStorage.getItem(KEY) || '{}');
@@ -22,47 +20,25 @@ function loadPrefs(): Prefs {
 function savePrefs(p: Prefs) { try { localStorage.setItem(KEY, JSON.stringify(p)); } catch { /* preference only */ } }
 
 /**
- * "Log a reading" as a short guided flow: how to measure (SBC 2025, Fig. 3.1), one or three readings, then the form.
+ * Blood pressure as a short guided flow: how to measure (SBC 2025, Fig. 3.1), one or three readings, then the form.
+ * Opens on the guide, or straight on the choice when the person asked to skip it.
  */
-export function MeasureFlow({ message, onSave, onCancel }: Props) {
+export function MeasureFlow({ onSave, onCancel }: Props) {
   const { profile } = useStore();
   const { t } = useI18n();
   const [prefs, setPrefs] = useState(loadPrefs);
-  const [step, setStep] = useState<Step>('start');
+  const [step, setStep] = useState<Step>(() => (prefs.skipGuide ? 'kind' : 'guide'));
   const [count, setCount] = useState<MeasureCount>(prefs.count);
-  const [own, setOwn] = useState<{ msg: string; alert: boolean } | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
-  const first = useRef(true);
 
-  // each step moves focus to its title, so screen readers hear where they are
-  useEffect(() => {
-    if (first.current) { first.current = false; return; }
-    (heading.current ?? document.getElementById('formTitle'))?.focus();
-  }, [step]);
+  // each step (the first included: the flow opens on demand) moves focus to its title, for screen readers
+  useEffect(() => { (heading.current ?? document.getElementById('formTitle'))?.focus(); }, [step]);
 
   const update = (p: Partial<Prefs>) => { const next = { ...prefs, ...p }; setPrefs(next); savePrefs(next); };
-  const begin = () => setStep(prefs.skipGuide ? 'kind' : 'guide');
   const M = t.measure;
 
   return (
-    <section className="tray measure" id="measure">
-      {step === 'start' && (
-        <>
-          <h2 id="measureTitle" ref={heading} tabIndex={-1}>{M.start}</h2>
-          <p className="muted">{M.intro}</p>
-          <div className="form-actions">
-            <button className="btn btn--primary measure__go" id="measureStart" type="button" onClick={begin}>{M.startBp}</button>
-            <button className="btn btn--text" type="button" onClick={() => setStep('guide')}>{M.howTo}</button>
-          </div>
-          <div className="form-actions measure__more">
-            <button className="btn" type="button" onClick={() => { setOwn(null); setStep('glucose'); }}>{t.glucose.start}</button>
-            <button className="btn" type="button" onClick={() => { setOwn(null); setStep('anthro'); }}>{t.anthro.start}</button>
-          </div>
-          {own?.alert && <p className="notice notice--alert" role="alert">{t.glucose.hypoAlert}</p>}
-          <p className="help" aria-live="polite">{own ? own.msg : message}</p>
-        </>
-      )}
-
+    <div className="measure">
       {step === 'guide' && (
         <>
           <h2 ref={heading} tabIndex={-1}>{M.guideTitle}</h2>
@@ -77,7 +53,7 @@ export function MeasureFlow({ message, onSave, onCancel }: Props) {
           </label>
           <div className="form-actions">
             <button className="btn btn--primary" type="button" onClick={() => setStep('kind')}>{M.next}</button>
-            <button className="btn btn--text" type="button" onClick={() => setStep('start')}>{M.cancel}</button>
+            <button className="btn btn--text" type="button" onClick={onCancel}>{M.cancel}</button>
           </div>
         </>
       )}
@@ -100,23 +76,16 @@ export function MeasureFlow({ message, onSave, onCancel }: Props) {
           </fieldset>
           <div className="form-actions">
             <button className="btn btn--primary" type="submit">{M.next}</button>
-            <button className="btn btn--text" type="button" onClick={() => setStep(prefs.skipGuide ? 'start' : 'guide')}>{M.back}</button>
+            <button className="btn btn--text" type="button" onClick={() => setStep('guide')}>{prefs.skipGuide ? M.howTo : M.back}</button>
+            <button className="btn btn--text" type="button" onClick={onCancel}>{M.cancel}</button>
           </div>
         </form>
       )}
 
-      {step === 'glucose' && (
-        <GlucoseForm onDone={(msg, alert) => { setOwn({ msg, alert }); setStep('start'); }} onCancel={() => setStep('start')} />
-      )}
-      {step === 'anthro' && (
-        <AnthroForm onDone={(msg) => { setOwn({ msg, alert: false }); setStep('start'); }} onCancel={() => setStep('start')} />
-      )}
-
       {step === 'form' && (
         <ReadingForm count={count}
-          onSave={(r) => { setStep('start'); onSave(r); }}
-          onCancel={() => { setStep('start'); onCancel(); }} />
+          onSave={onSave} onCancel={onCancel} />
       )}
-    </section>
+    </div>
   );
 }

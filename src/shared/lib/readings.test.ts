@@ -18,9 +18,9 @@ describe('filtros combináveis', () => {
   });
 });
 
-describe('dados da primeira versão (em português)', () => {
-  it('converte valores antigos para chaves neutras', () => {
-    const x = r('2026-12-01T08:00', 120, { arm: 'Esquerdo', pos: 'Em pé', med: 'Após', feelings: ['Calmo', 'Dor de cabeça', '<script>'] });
+describe('valores de entrada', () => {
+  it('aceita só chaves conhecidas', () => {
+    const x = r('2026-12-01T08:00', 120, { arm: 'left', pos: 'standing', med: 'after', feelings: ['calm', 'headache', '<script>'] });
     expect(x).toMatchObject({ arm: 'left', pos: 'standing', med: 'after', feelings: ['calm', 'headache'] });
   });
   it('descarta valores desconhecidos', () => {
@@ -43,7 +43,7 @@ describe('série de medições (SBC 2025, Quadro 3.1)', () => {
     expect(x.series).toBeUndefined();
     expect(x.sys).toBe(120);
   });
-  it('registro antigo, sem série, continua igual', () => {
+  it('medição única, sem série, fica como foi digitada', () => {
     expect(r('2026-12-01T08:00', 120).series).toBeUndefined();
   });
   it('aponta diferença acima de 10 mmHg entre as leituras usadas', async () => {
