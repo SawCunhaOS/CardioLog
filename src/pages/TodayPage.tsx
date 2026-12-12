@@ -7,6 +7,7 @@ import { MeasureFlow } from '@/features/readings/MeasureFlow';
 import { DayOrganiser } from '@/features/today/DayOrganiser';
 import { ReferenceCard } from '@/features/today/ReferenceCard';
 import { MrpaCard } from '@/features/mrpa/MrpaCard';
+import { TodayDoses } from '@/features/meds/TodayDoses';
 import { useI18n } from '@/shared/i18n';
 
 /** Daily use: register a reading, see the three shifts of the day and the reference for the age. */
@@ -37,6 +38,7 @@ export function TodayPage() {
           onSave={(r) => finish(saveReading(r))} onCancel={() => finish('')} />
         <div className="today__side">
           <DayOrganiser />
+          <TodayDoses />
           <ReferenceCard />
           <MrpaCard />
         </div>

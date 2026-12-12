@@ -333,6 +333,16 @@ export const es: Messages = {
     notification: (name: string, dose: string) => `Hora del remedio: ${name}${dose ? `, ${dose}` : ''}.`,
     report: 'Medicamentos informados por el paciente', reportNone: 'Ningún medicamento registrado en la app.',
   },
+  doses: {
+    title: 'Dosis de hoy', adherenceTitle: 'Adherencia a los medicamentos', none: 'Ninguna dosis prevista para hoy.',
+    taken: 'La tomé', skipped: 'No la tomé', extra: 'Registrar dosis', undo: 'Deshacer',
+    takenAt: (t: string) => `Tomada a las ${t}`, skippedLabel: 'Omitida', extraAt: (t: string) => `Dosis extra a las ${t}`,
+    reason: 'Motivo', reasons: { forgot: 'Se me olvidó', ranOut: 'Se acabó el remedio', sideEffect: 'Efecto secundario', doctor: 'Indicación médica' },
+    confirmSkip: 'Confirmar', sos: 'Si es necesario',
+    warning: '¿Olvidaste una dosis? No dupliques la siguiente sin indicación del médico o del farmacéutico.',
+    adherence: (pct: number, taken: number, expected: number) => `Adherencia en el período: ${pct}% (${taken} de ${expected} dosis previstas registradas como tomadas)`,
+    adherenceNote: 'Cuenta las dosis previstas según los horarios guardados hoy; las dosis sin registro cuentan como no tomadas.',
+  },
   calendar: {
     title: 'Avisos en la agenda del celular',
     body: 'Descarga un archivo de agenda con los horarios de medición y de los remedios. Ábrelo en el celular para que los avisos suenen aunque la app esté cerrada.',

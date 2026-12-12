@@ -33,3 +33,40 @@ describe('medicamentos', () => {
     expect(dosesOn(off, '2026-12-12')).toEqual([]);
   });
 });
+
+describe('adesão', async () => {
+  const { adherence, cleanMedLogs, logId } = await import('./meds');
+  const [d, w] = cleanMeds([{ id: 'd', name: 'D', times: ['08:00', '20:00'] }, { id: 'w', name: 'W', freq: 'weekdays', days: [1], times: ['09:00'] }]);
+  it('valida os registros de dose', () => {
+    const logs = cleanMedLogs([
+      { medId: 'd', date: '2026-12-14', time: '08:00', status: 'taken', at: '2026-12-14T08:05' },
+      { medId: 'd', date: '2026-12-14', time: '', status: 'taken', at: '2026-12-14T08:05' },
+      { medId: 'd', date: '2026-12-14', time: '20:00', status: 'skipped', reason: 'forgot', at: '2026-12-14T23:00' },
+      { medId: 's', date: '2026-12-14', time: '', status: 'extra', at: '2026-12-14T15:00' },
+    ]);
+    expect(logs).toHaveLength(3);
+    expect(logs[0].id).toBe(logId('d', '2026-12-14', '08:00'));
+    expect(logs.map((l) => l.status)).toEqual(['taken', 'extra', 'skipped']);
+    expect(logs[2].reason).toBe('forgot');
+  });
+  it('taxa = tomadas / previstas no período', () => {
+    const logs = cleanMedLogs([
+      { medId: 'd', date: '2026-12-14', time: '08:00', status: 'taken', at: '2026-12-14T08:05' },
+      { medId: 'd', date: '2026-12-14', time: '20:00', status: 'skipped', at: '2026-12-14T23:00' },
+      { medId: 'w', date: '2026-12-14', time: '09:00', status: 'taken', at: '2026-12-14T09:01' },
+      { medId: 'd', date: '2026-12-15', time: '08:00', status: 'taken', at: '2026-12-15T08:00' },
+    ]);
+    // 14 (segunda): 3 previstas; 15 (terça): 2 previstas
+    expect(adherence([d, w], logs, '2026-12-14', '2026-12-15')).toEqual({ expected: 5, taken: 3, skipped: 1, extra: 0, pct: 60 });
+    expect(adherence([], logs, '2026-12-14', '2026-12-15').pct).toBeNull();
+  });
+});
+
+describe('adesão no dia de hoje', async () => {
+  const { adherence } = await import('./meds');
+  it('doses que ainda não chegaram não contam', () => {
+    const [d] = cleanMeds([{ id: 'd', name: 'D', times: ['08:00', '20:00'] }]);
+    expect(adherence([d], [], '2026-12-14', '2026-12-14', '10:00').expected).toBe(1);
+    expect(adherence([d], [], '2026-12-14', '2026-12-14').expected).toBe(2);
+  });
+});

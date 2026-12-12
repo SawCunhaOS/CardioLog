@@ -332,6 +332,16 @@ export const ptBR = {
     notification: (name: string, dose: string) => `Hora do remédio: ${name}${dose ? `, ${dose}` : ''}.`,
     report: 'Medicamentos informados pelo paciente', reportNone: 'Nenhum medicamento informado no app.',
   },
+  doses: {
+    title: 'Doses de hoje', adherenceTitle: 'Adesão aos medicamentos', none: 'Nenhuma dose prevista para hoje.',
+    taken: 'Tomei', skipped: 'Pulei', extra: 'Registrar dose', undo: 'Desfazer',
+    takenAt: (t: string) => `Tomado às ${t}`, skippedLabel: 'Pulada', extraAt: (t: string) => `Dose extra às ${t}`,
+    reason: 'Motivo', reasons: { forgot: 'Esqueci', ranOut: 'Acabou o remédio', sideEffect: 'Efeito colateral', doctor: 'Orientação médica' },
+    confirmSkip: 'Confirmar', sos: 'Se necessário',
+    warning: 'Esqueceu uma dose? Não dobre a próxima sem orientação do médico ou do farmacêutico.',
+    adherence: (pct: number, taken: number, expected: number) => `Adesão no período: ${pct}% (${taken} de ${expected} doses previstas registradas como tomadas)`,
+    adherenceNote: 'Conta as doses previstas pelos horários cadastrados hoje; doses sem registro contam como não tomadas.',
+  },
   calendar: {
     title: 'Avisos na agenda do celular',
     body: 'Baixe um arquivo de agenda com os horários de medição e dos remédios. Abra o arquivo no celular para os avisos tocarem mesmo com o app fechado.',

@@ -333,6 +333,16 @@ export const en: Messages = {
     notification: (name: string, dose: string) => `Time for your medicine: ${name}${dose ? `, ${dose}` : ''}.`,
     report: 'Medicines reported by the patient', reportNone: 'No medicines entered in the app.',
   },
+  doses: {
+    title: "Today's doses", adherenceTitle: 'Medicine adherence', none: 'No doses due today.',
+    taken: 'Taken', skipped: 'Skipped', extra: 'Log a dose', undo: 'Undo',
+    takenAt: (t: string) => `Taken at ${t}`, skippedLabel: 'Skipped', extraAt: (t: string) => `Extra dose at ${t}`,
+    reason: 'Reason', reasons: { forgot: 'Forgot', ranOut: 'Ran out', sideEffect: 'Side effect', doctor: "Doctor's advice" },
+    confirmSkip: 'Confirm', sos: 'When needed',
+    warning: 'Missed a dose? Do not double the next one without advice from your doctor or pharmacist.',
+    adherence: (pct: number, taken: number, expected: number) => `Adherence in this period: ${pct}% (${taken} of ${expected} due doses logged as taken)`,
+    adherenceNote: 'Counts the doses due by the times saved today; doses with no entry count as not taken.',
+  },
   calendar: {
     title: 'Reminders in your phone calendar',
     body: 'Download a calendar file with your measuring and medicine times. Open it on your phone so the alerts ring even with the app closed.',

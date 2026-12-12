@@ -134,14 +134,14 @@ escolher com o médico. O app não deduz a categoria.
 - Links do Google Agenda (modelo de evento, sem login nem API), um por horário, com o mesmo título genérico por padrão.
 - PDFs: medicamento, horários e como tomar.
 
-### F6. Adesão: "Doses de hoje" 🟠
+### F6. Adesão: "Doses de hoje" ✅
 
-- Painel na tela Hoje: doses previstas do dia, em ordem, com **Tomei** (hora real), **Pulei** (motivo: esqueci,
-  acabou, efeito colateral, orientação médica) e **Dose extra / SOS**.
-- `medLogs` com id `<med>_<data>_<hora>`.
-- Taxa de adesão = tomadas / previstas no período. Vai no relatório como dado, sem interpretação.
-- Aviso fixo: *"Esqueceu uma dose? Não dobre a próxima sem orientação do médico ou do farmacêutico."*
-- Teste: doses previstas por tipo de frequência, taxa, dia sem previsão.
+- `Profile.medLogs` (`MedLog`: tomada, pulada com motivo opcional, dose extra), id `<med>_<data>_<hora>`.
+- Painel "Doses de hoje" na tela Hoje: doses do dia em ordem, **Tomei** (hora real), **Pulei** (motivo), **Desfazer**,
+  e **Registrar dose** para os de uso "se necessário". Aviso fixo de não dobrar a dose.
+- `adherence()` (puro, testado): tomadas / previstas no período, contando a partir do primeiro registro e, no dia de
+  hoje, só as doses cujo horário já passou. As doses previstas vêm dos horários atuais (limitação anotada no código).
+- Histórico: "Adesão aos medicamentos" no período, só como dado, com a nota de como a conta é feita.
 
 ### F7. Integridade SHA-256 e anulação 🟠 (depende da decisão 4)
 

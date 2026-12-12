@@ -1,4 +1,4 @@
-import { cleanMeds, type Med } from './meds';
+import { cleanMedLogs, cleanMeds, type Med, type MedLog } from './meds';
 import { cleanGlucose, type Glucose } from './glucose';
 import { cleanAnthro, type Anthro } from './anthro';
 import { ARMS, FEELINGS, MEDS, POSITIONS, TURNO_KEYS, classifyPA, localISO, turnoOf, type Feeling, type Scheme } from './clinical';
@@ -21,7 +21,7 @@ export type ElderlyCare = 'healthy' | 'compromised' | 'veryCompromised';
 /** `mrpa`: an MRPA record in progress or done (day 0 and its length); see mrpa.ts. `meds`: medicines and dose times. */
 export interface Profile { id: string; name: string; birth: string; records: Reading[]; mrpa?: { start: string; days: 4 | 5 | 6 }; meds?: Med[];
   heightCm?: number; diabetesMode?: DiabetesMode; elderlyCare?: ElderlyCare;
-  glucose?: Glucose[]; anthro?: Anthro[] }
+  glucose?: Glucose[]; anthro?: Anthro[]; medLogs?: MedLog[] }
 export interface Filters { periodo: string; turno: string; sentimento: string; faixa: string; busca: string }
 
 export const DEFAULT_FILTERS: Filters = { periodo: '30', turno: '', sentimento: '', faixa: '', busca: '' };
@@ -96,7 +96,7 @@ export function cleanProfile(p: unknown, fallbackName = 'Perfil'): Profile | nul
   const birth = text(p.birth), m = isObject(p.mrpa) ? p.mrpa : null;
   const mrpa = m && /^\d{4}-\d\d-\d\d$/.test(text(m.start)) && [4, 5, 6].includes(Number(m.days))
     ? { start: text(m.start), days: Number(m.days) as 4 | 5 | 6 } : null;
-  const meds = cleanMeds(p.meds), h = Number(p.heightCm);
+  const meds = cleanMeds(p.meds), medLogs = cleanMedLogs(p.medLogs), h = Number(p.heightCm);
   const mode: DiabetesMode | null = p.diabetesMode === 'monitoring' || p.diabetesMode === 'treatment' ? p.diabetesMode : null;
   const extra = {
     ...(Number.isInteger(h) && h >= 50 && h <= 250 ? { heightCm: h } : {}),
@@ -112,6 +112,7 @@ export function cleanProfile(p: unknown, fallbackName = 'Perfil'): Profile | nul
     ...extra,
     ...list('glucose', p.glucose, cleanGlucose),
     ...list('anthro', p.anthro, cleanAnthro),
+    ...(medLogs.length ? { medLogs } : {}),
   };
 }
 
