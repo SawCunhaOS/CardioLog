@@ -27,3 +27,28 @@ describe('dados da primeira versão (em português)', () => {
     expect(r('2026-12-01T08:00', 120, { arm: 'x', pos: 1 })).toMatchObject({ arm: '', pos: '' });
   });
 });
+
+describe('série de medições (SBC 2025, Quadro 3.1)', () => {
+  const m = (sys: number, dia: number, bpm: number | null = null) => ({ sys, dia, bpm });
+  it('usa a média das duas últimas de três e guarda a série', () => {
+    const x = r('2026-12-01T08:00', 0, { dia: 0, series: [m(150, 95, 80), m(131, 84, 72), m(128, 81, 71)] });
+    expect(x).toMatchObject({ sys: 130, dia: 83, bpm: 72 });
+    expect(x.series).toHaveLength(3);
+  });
+  it('a série manda na média, mesmo que o arquivo traga outra', () => {
+    expect(r('2026-12-01T08:00', 200, { series: [m(120, 80), m(124, 82)] })).toMatchObject({ sys: 122, dia: 81, bpm: null });
+  });
+  it('descarta leituras inválidas e séries com menos de duas', () => {
+    const x = r('2026-12-01T08:00', 120, { series: [m(120, 80), m(80, 120), { sys: 'x' }] });
+    expect(x.series).toBeUndefined();
+    expect(x.sys).toBe(120);
+  });
+  it('registro antigo, sem série, continua igual', () => {
+    expect(r('2026-12-01T08:00', 120).series).toBeUndefined();
+  });
+  it('aponta diferença acima de 10 mmHg entre as leituras usadas', async () => {
+    const { seriesSpread } = await import('./readings');
+    expect(seriesSpread([m(160, 90), m(130, 80), m(142, 82)])).toBe(true);
+    expect(seriesSpread([m(160, 90), m(130, 80), m(134, 82)])).toBe(false);
+  });
+});

@@ -2,10 +2,11 @@ import { useStore } from '@/app/store';
 import { TURNO_KEYS, localISO, turnDay, turnoOf } from '@/shared/lib/clinical';
 import { useI18n } from '@/shared/i18n';
 
-/** One-column layouts put the form below the day; this jumps to it, like editing does. */
+/** One-column layouts put the reading flow below the day; this jumps to it and opens it. */
 function goToForm() {
-  document.getElementById('formTitle')?.scrollIntoView({ block: 'start' });
-  document.getElementById('fSys')?.focus({ preventScroll: true });
+  document.getElementById('measure')?.scrollIntoView({ block: 'start' });
+  const start = document.getElementById('measureStart');
+  if (start) start.click(); else document.getElementById('fSys')?.focus({ preventScroll: true });
 }
 
 /** The signature: the day as a pill organiser, one compartment per shift, each with a stamped label. */

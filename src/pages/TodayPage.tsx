@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router';
 import { useStore } from '@/app/store';
 import { InstallBanner } from '@/features/install/InstallBanner';
 import { BirthBanner } from '@/features/profiles/BirthBanner';
-import { ReadingForm } from '@/features/readings/ReadingForm';
+import { MeasureFlow } from '@/features/readings/MeasureFlow';
 import { DayOrganiser } from '@/features/today/DayOrganiser';
 import { ReferenceCard } from '@/features/today/ReferenceCard';
 import { useI18n } from '@/shared/i18n';
@@ -32,7 +32,7 @@ export function TodayPage() {
       <InstallBanner />
       <BirthBanner />
       <div className="today">
-        <ReadingForm key={`${editId ?? 'novo'}-${formKey}`} editing={editing} message={message}
+        <MeasureFlow key={`${editId ?? 'novo'}-${formKey}`} editing={editing} message={message}
           onSave={(r) => finish(saveReading(r))} onCancel={() => finish('')} />
         <div className="today__side">
           <DayOrganiser />

@@ -2,7 +2,7 @@ import { ageOf, classifyBPM, classifyPA, fcMax, localISO, schemeFor, targetZone,
 import { Chart, chartConfig, type ChartKind } from '@/shared/lib/chart';
 import { ageText, schemeText, type I18n } from '@/shared/i18n';
 import { detailLabels } from '@/shared/i18n/labels';
-import { byFeeling, byTurno, dash, stats, type Profile, type Reading } from '@/shared/lib/readings';
+import { byFeeling, byTurno, dash, seriesText, stats, type Profile, type Reading } from '@/shared/lib/readings';
 
 /* ponytail: colours are fixed RGB for print (jsPDF can't read CSS tokens) */
 type RGB = [number, number, number];
@@ -75,7 +75,7 @@ export async function pdfBlob(p: Profile, rs: Reading[], period: string, i18n: I
   table([rc.dt, cols.shift, rc.pa, rc.cls, rc.bpm, R.bpmAge, R.armPos, t.form.medication, R.notes],
     rs.slice().reverse().map((r) => {
       const d = detailLabels(t, r), bpm = classifyBPM(sc, r.bpm);
-      return [f.dateTime(r.dt), t.turnos[turnoOf(r.dt)], `${r.sys}/${r.dia}`, t.classes[classifyPA(sc, r.sys, r.dia).key], dash(r.bpm),
+      return [f.dateTime(r.dt), t.turnos[turnoOf(r.dt)], r.series ? `${r.sys}/${r.dia}\n(${t.records.avgOf(r.series.length, seriesText(r))})` : `${r.sys}/${r.dia}`, t.classes[classifyPA(sc, r.sys, r.dia).key], dash(r.bpm),
         bpm ? t.bpmClass[bpm.key] : '–', [d.arm, d.pos].filter(Boolean).join(' / '), d.med, [d.feelings, r.note].filter(Boolean).join('. ')];
     }));
   room(16);

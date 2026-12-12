@@ -1,9 +1,13 @@
 import { ARMS, FEELINGS, MEDS, POSITIONS, TURNO_KEYS, classifyPA, localISO, turnoOf, type Feeling, type Scheme } from './clinical';
 
-export interface Reading {
-  id: string; dt: string; sys: number; dia: number; bpm: number | null;
+/** One cuff reading. */
+export interface Measure { sys: number; dia: number; bpm: number | null }
+export interface Reading extends Measure {
+  id: string; dt: string;
   /** language-neutral keys (see clinical.ts); labels come from i18n */
   arm: string; pos: string; med: string; feelings: Feeling[]; note: string;
+  /** a series of 2–3 readings one minute apart; sys/dia/bpm then hold its average (seriesAverage) */
+  series?: Measure[];
 }
 export interface Profile { id: string; name: string; birth: string; records: Reading[] }
 export interface Filters { periodo: string; turno: string; sentimento: string; faixa: string; busca: string }
@@ -31,12 +35,39 @@ const LEGACY: Record<string, string> = {
 const key = (x: unknown) => LEGACY[text(x)] ?? text(x);
 const oneOf = <T extends string>(list: readonly T[], x: unknown): T | '' => (list as readonly string[]).includes(key(x)) ? (key(x) as T) : '';
 
+/** Same limits as the form: 50–300 / 30–200 mmHg, diastolic below systolic, 25–250 BPM or none. */
+export function validMeasure(m: unknown): m is Raw {
+  if (!isObject(m)) return false;
+  const s = Number(m.sys), d = Number(m.dia), b = m.bpm == null || m.bpm === '' ? null : Number(m.bpm);
+  return Number.isInteger(s) && s >= 50 && s <= 300 && Number.isInteger(d) && d >= 30 && d <= 200 && d < s
+    && (b === null || (Number.isInteger(b) && b >= 25 && b <= 250));
+}
+const toMeasure = (m: Raw): Measure => ({ sys: Number(m.sys), dia: Number(m.dia), bpm: m.bpm ? Number(m.bpm) : null });
+
+/**
+ * SBC 2025, Quadro 3.1: three readings one minute apart, using the mean of the last two.
+ * A series of two (older data) averages both.
+ */
+export const seriesUsed = (ms: Measure[]) => (ms.length >= 3 ? ms.slice(-2) : ms);
+export function seriesAverage(ms: Measure[]): Measure {
+  const used = seriesUsed(ms), bpms = used.map((m) => m.bpm).filter((b): b is number => !!b);
+  return { sys: avg(used.map((m) => m.sys))!, dia: avg(used.map((m) => m.dia))!, bpm: avg(bpms) };
+}
+/** SBC 2025, Quadro 3.1: a gap above 10 mmHg between the readings used asks for another reading. */
+export function seriesSpread(ms: Measure[]): boolean {
+  const used = seriesUsed(ms), span = (k: 'sys' | 'dia') => Math.max(...used.map((m) => m[k])) - Math.min(...used.map((m) => m[k]));
+  return used.length > 1 && (span('sys') > 10 || span('dia') > 10);
+}
+
 export function cleanRecord(r: Raw & { dt: string }): Reading {
+  const series = Array.isArray(r.series) ? r.series.filter(validMeasure).map(toMeasure).slice(0, 3) : [];
+  const base: Measure = series.length >= 2 ? seriesAverage(series) : toMeasure(r);
   return {
-    id: text(r.id) || uid(), dt: r.dt.slice(0, 16), sys: Number(r.sys), dia: Number(r.dia), bpm: r.bpm ? Number(r.bpm) : null,
+    id: text(r.id) || uid(), dt: r.dt.slice(0, 16), ...base,
     arm: oneOf(ARMS, r.arm), pos: oneOf(POSITIONS, r.pos), med: oneOf(MEDS, r.med),
     feelings: Array.isArray(r.feelings) ? r.feelings.map((f) => oneOf(FEELINGS, f)).filter((f): f is Feeling => f !== '') : [],
     note: text(r.note).slice(0, 500),
+    ...(series.length >= 2 ? { series } : {}),
   };
 }
 
@@ -66,7 +97,7 @@ export function filterReadings(records: Reading[], f: Filters, sc: Scheme, now =
     .sort((a, b) => a.dt.localeCompare(b.dt));
 }
 
-const avg = (a: number[]) => (a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length) : null);
+function avg(a: number[]) { return a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length) : null; }
 export interface Stats { n: number; sys: number | null; dia: number | null; bpm: number | null; pam: number | null; sysMin: number | null; sysMax: number | null; diaMin: number | null; diaMax: number | null }
 
 export function stats(rs: Reading[]): Stats {
@@ -83,3 +114,5 @@ export const byFeeling = (rs: Reading[]) =>
     .filter((x) => x.n).sort((a, b) => b.sys! - a.sys!);
 
 export const dash = (x: number | null | undefined) => (x == null ? '–' : x);
+/** The individual readings of a series, '128/84 · 124/82 · 126/80'; empty for a single reading. */
+export const seriesText = (r: Reading) => (r.series ?? []).map((m) => `${m.sys}/${m.dia}`).join(' · ');

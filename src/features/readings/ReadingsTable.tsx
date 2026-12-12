@@ -3,7 +3,7 @@ import { useStore } from '@/app/store';
 import { classifyBPM, classifyPA, turnoOf } from '@/shared/lib/clinical';
 import { useI18n } from '@/shared/i18n';
 import { detailLabels } from '@/shared/i18n/labels';
-import { dash, type Reading } from '@/shared/lib/readings';
+import { dash, seriesText, type Reading } from '@/shared/lib/readings';
 import { Badge } from '@/shared/ui/Badge';
 
 interface Props { rows: Reading[]; onClearFilters: () => void }
@@ -40,7 +40,7 @@ export function ReadingsTable({ rows, onClearFilters }: Props) {
                 return (
                   <tr key={r.id}>
                     <td className="mono">{f.dateTime(r.dt)}<br /><span className="muted small">{t.turnos[turnoOf(r.dt)]}</span></td>
-                    <td className="mono" data-l={c.pa}>{r.sys}/{r.dia}</td>
+                    <td className="mono" data-l={c.pa}>{r.sys}/{r.dia}{r.series && <><br /><span className="muted small">{t.records.avgOf(r.series.length, seriesText(r))}</span></>}</td>
                     <td data-l={c.cls}><Badge sev={pa.sev}>{t.classes[pa.key]}</Badge></td>
                     <td data-l={c.bpm}><span className="mono">{dash(r.bpm)}</span>{bp && <> <Badge sev={bp.sev}>{t.bpmClass[bp.key]}</Badge></>}</td>
                     <td className="small" data-l={t.records.detailsShort}>{details}</td>

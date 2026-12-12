@@ -85,7 +85,7 @@ O `.label-card` (bloco interno com status, `–/–` e selos), o layout, os espa
 
 ### 0.3 Botão "Registrar medição", com orientação e escolha entre 1 e 3 medidas
 
-**Base:** SBC 2025, Fig. 3.1 (técnica; "3 medidas com intervalo de 1 minuto"). Incorpora a antiga fase 1, a série com média.
+**Base:** SBC 2025, Fig. 3.1 e Quadro 3.1: "realizar três medidas, com intervalo de 1 minuto e utilizar a média das duas últimas medidas. Se houver diferença > 10 mmHg, realizar medidas adicionais." Incorpora a antiga fase 1, a série com média.
 
 **Fluxo:**
 1. Na tela Hoje, o formulário sempre aberto vira um **botão grande "Registrar medição"** (o botão "ir para o formulário" do organizador abre o mesmo fluxo).
@@ -102,7 +102,7 @@ O `.label-card` (bloco interno com status, `–/–` e selos), o layout, os espa
 
 **Implementação:**
 - O fluxo usa o `Dialog` nativo que já existe, com foco, Esc e fundo vindos da plataforma. No celular, o diálogo ocupa a tela inteira.
-- `readings.ts`: `Reading.series?: { sys: number; dia: number; bpm: number | null }[]` (2 ou 3 itens). `cleanRecord` valida cada item com os limites do formulário e recalcula `sys`, `dia` e `bpm` como média arredondada. A série é a fonte da verdade, o que impede que um backup adulterado mude a média.
+- `readings.ts`: `Reading.series?: { sys: number; dia: number; bpm: number | null }[]` (2 ou 3 itens). `cleanRecord` valida cada item com os limites do formulário e recalcula `sys`, `dia` e `bpm` como a **média das duas últimas** (com 2 leituras, a média das duas). A série é a fonte da verdade, o que impede que um backup adulterado mude a média. Se a diferença entre as duas usadas passar de 10 mmHg, aparece a orientação de fazer uma medida a mais.
 - Preferências (pular orientação, tipo padrão) ficam em `cardiolog:measure`, separadas dos dados do perfil.
 - `ReadingsTable.tsx`: o indicador "média de 3" mostra as leituras individuais nos detalhes. CSV e PDF ganham a coluna "Leituras".
 - Testes: média e arredondamento, série inválida descartada, registro antigo sem `series`, validação de cada linha (`dia < sys`).
