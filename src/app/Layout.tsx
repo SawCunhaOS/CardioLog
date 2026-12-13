@@ -41,7 +41,10 @@ export function Layout() {
           <div className="site-foot__meta">
             <span>{t.footer.version(__APP_VERSION__)}</span>
             {!store.readOnly && <span>{t.footer.engine(store.engine)}</span>}
-            {!store.readOnly && <button className="btn btn--text" type="button" onClick={() => setDialog('welcome')}>{t.welcome.reopen}</button>}
+            <span className="site-foot__links">
+              <a className="btn btn--text" href="https://github.com/SawCunhaOS/CuidadoTodoDia" target="_blank" rel="noopener noreferrer">{t.footer.code}</a>
+              {!store.readOnly && <button className="btn btn--text" type="button" onClick={() => setDialog('welcome')}>{t.welcome.reopen}</button>}
+            </span>
           </div>
         </div>
       </footer>
