@@ -31,7 +31,7 @@ No primeiro acesso, a tela de boas-vindas explica o app e já pede o perfil. Só
 - **Integridade:** cada registro recebe um código SHA-256 encadeado ao anterior, por tipo. A verificação mostra se algo foi alterado ou apagado fora do app. Não é assinatura digital (ICP-Brasil) e não impede uma falsificação deliberada.
 - **Registros não se editam nem se apagam:** são anulados com motivo, saem das médias e continuam na cadeia de integridade.
 - **Backup:** arquivo JSON com o perfil inteiro, que pode ser restaurado em outro aparelho mantendo a integridade.
-- **Link somente leitura:** os registros do período vão comprimidos na própria URL, com um código de pacote (primeiros 8 caracteres do SHA-256). Os medicamentos só vão se a pessoa marcar a opção.
+- **Link somente leitura:** os registros do período vão comprimidos na própria URL, com um código de pacote (primeiros 8 caracteres do SHA-256). Os medicamentos só vão se a pessoa marcar a opção. Com senha (opcional, mínimo de 8 caracteres), o conteúdo vai cifrado (AES-GCM, chave PBKDF2-SHA-256 com 600 mil iterações) e o site pede a senha antes de abrir; a senha deve ir por outro canal.
 - **Google Drive:** opcional, com o escopo `drive.file` (o app só vê os arquivos que ele mesmo criou).
 - **Privacidade (LGPD):** dados de saúde são sensíveis. Como tudo fica no aparelho, quem decide o que compartilhar é a própria pessoa.
 

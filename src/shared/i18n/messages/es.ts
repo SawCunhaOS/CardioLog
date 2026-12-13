@@ -30,6 +30,7 @@ export const es: Messages = {
     body: 'Estos datos vienen de un enlace compartido y no se guardan en este navegador.',
     open: 'Abrir mi Cuidado Todo Dia',
   },
+  unlock: { title: 'Enlace protegido con contraseña', body: 'Escriba la contraseña que le enviaron para ver los datos. No se guardan en este navegador.', label: 'Contraseña', open: 'Abrir', opening: 'Abriendo…', wrong: 'Contraseña incorrecta o enlace dañado.' },
   install: {
     title: 'Instalar Cuidado Todo Dia',
     body: 'Instala Cuidado Todo Dia en el móvil: se abre como una app, sin la barra del navegador, y funciona sin internet.',
@@ -253,6 +254,7 @@ export const es: Messages = {
     share: 'Compartir', shareBody: 'Un resumen para WhatsApp o un enlace que se abre solo para lectura.',
     whatsapp: 'Resumen para WhatsApp', link: 'Copiar enlace de lectura',
     linkMeds: 'Incluir medicamentos y dosis en el enlace', bundle: (h: string) => `Paquete #${h}.`,
+    linkPassword: 'Contraseña del enlace (opcional)', linkPasswordHelp: 'Con contraseña, quien abra el enlace debe escribirla. Envíe la contraseña por otro medio, nunca en el mismo mensaje.', linkPasswordShort: (n: number) => `La contraseña necesita al menos ${n} caracteres.`, linkLocked: 'Enlace protegido con contraseña: envíe la contraseña por separado.',
     backup: 'Copia de seguridad', backupBody: 'Todo el perfil activo, incluida la fecha de nacimiento.',
     json: 'Descargar copia JSON', restore: 'Restaurar copia', drive: 'Google Drive',
     none: 'No hay mediciones en el filtro actual para exportar.',
