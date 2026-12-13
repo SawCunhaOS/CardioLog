@@ -37,14 +37,16 @@ export function Layout() {
             <p className="site-foot__mark"><img src="./icon.svg" alt="" width="32" height="32" /><span>Cuidado Todo Dia<small className="wordmark__slogan">{t.slogan}</small></span></p>
             <p className="site-foot__disclaimer">{t.footer.disclaimer}</p>
           </div>
-          <p className="site-foot__sources">{t.footer.sources}</p>
+          <div className="site-foot__side">
+            <p className="site-foot__sources">{t.footer.sources}</p>
+            {!store.readOnly && <InstallFooterButton />}
+          </div>
           <div className="site-foot__meta">
             <span>{t.footer.version(__APP_VERSION__)}</span>
             {!store.readOnly && <span>{t.footer.engine(store.engine)}</span>}
             <span className="site-foot__links">
               <a className="btn btn--text" href="https://github.com/SawCunhaOS/CuidadoTodoDia" target="_blank" rel="noopener noreferrer">{t.footer.code}</a>
               {!store.readOnly && <button className="btn btn--text" type="button" onClick={() => setDialog('welcome')}>{t.welcome.reopen}</button>}
-              {!store.readOnly && <InstallFooterButton />}
             </span>
           </div>
         </div>

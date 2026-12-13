@@ -184,7 +184,8 @@ dialog ol { margin: 0; padding-left: 1.2em; display: grid; gap: var(--space-2xs)
 .site-foot__meta { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-lg); margin-top: var(--space-xs); padding-top: var(--space-xs); border-top: 1px solid var(--color-rule); font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
 .site-foot__links { display: flex; flex-wrap: wrap; gap: 0 var(--space-sm); margin-left: auto; margin-right: calc(-1 * var(--space-xs)); }
 .site-foot__links .btn--text { font-size: var(--text-sm); }
-.site-foot__install { flex-basis: 100%; max-width: 60ch; padding-bottom: var(--space-xs); color: var(--color-ink-2); }
+.site-foot__install { display: grid; justify-items: start; gap: var(--space-xs); margin-top: var(--space-md); }
+.site-foot__install p { max-width: 62ch; color: var(--color-ink); }
 @media (max-width: 48rem) {
   .site-foot__in { grid-template-columns: minmax(0, 1fr); }
   .site-foot__meta { padding-top: var(--space-sm); gap: var(--space-2xs) var(--space-lg); }

@@ -1,5 +1,6 @@
 import { useState, useSyncExternalStore } from 'react';
 import { useI18n } from '@/shared/i18n';
+import { Icon } from '@/shared/ui/Icon';
 
 /** Chrome/Edge/Samsung on Android (and desktop Chromium) offer installation through this event. */
 interface BeforeInstallPromptEvent extends Event { prompt: () => Promise<void>; userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }> }
@@ -50,10 +51,10 @@ export function InstallFooterButton() {
   const ios = isIOS();
   if (installed() || (!prompt && !ios)) return null;
   return (
-    <>
-      <button className="btn btn--text" type="button" aria-expanded={ios ? steps : undefined}
-        onClick={() => (prompt ? void runOffer(prompt) : setSteps(!steps))}>{I.button}</button>
-      {steps && <p className="site-foot__install small">{I.ios}</p>}
-    </>
+    <div className="site-foot__install">
+      <button className="btn btn--primary" type="button" aria-expanded={ios ? steps : undefined}
+        onClick={() => (prompt ? void runOffer(prompt) : setSteps(!steps))}><Icon name="download" />{I.button}</button>
+      {steps && <p>{I.ios}</p>}
+    </div>
   );
 }
