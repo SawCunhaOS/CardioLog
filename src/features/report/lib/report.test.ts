@@ -33,6 +33,13 @@ describe('buildReport', () => {
     expect(r.sections[1].empty).toBeUndefined();
   });
 
+  it('lista a dose extra pelo horário em que foi tomada (sem horário agendado)', () => {
+    const q: Profile = { ...p, meds: [{ id: 'd', name: 'Dipirona', strength: '500 mg', dose: '1', freq: 'sos', times: [], days: [], instructions: [], active: true }],
+      medLogs: [{ id: 'x', medId: 'd', medName: 'Dipirona', date: '2026-12-11', time: '', status: 'extra', at: '2026-12-11T16:20' }] };
+    const rows = buildReport(q, q.records, '30', i18n, now).sections[3].tables.at(-1)!.rows;
+    expect(rows[0][1]).toBe('16:20');
+  });
+
   it('corta a lista longa nos dois (página e PDF) e é rápido com 10 anos', () => {
     const rs = [];
     for (let d = new Date('2016-12-13T08:00'); d <= now; d.setHours(d.getHours() + 8)) rs.push(reading(localISO(d)));
