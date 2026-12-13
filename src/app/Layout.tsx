@@ -31,13 +31,18 @@ export function Layout() {
         {store.storageOk && store.nearFull && <p className="notice" role="status">{t.storageNearFull}</p>}
         <Outlet />
       </main>
-      <footer>
-        <div className="container">
-          <p>{t.footer.disclaimer}</p>
-          <p>{t.footer.sources}</p>
-          {!store.readOnly && <p className="small">{t.footer.engine(store.engine)}</p>}
-          <p className="small">{t.footer.version(__APP_VERSION__)}</p>
-          {!store.readOnly && <p><button className="btn btn--text" type="button" onClick={() => setDialog('welcome')}>{t.welcome.reopen}</button></p>}
+      <footer className="site-foot">
+        <div className="container site-foot__in">
+          <div className="site-foot__about">
+            <p className="site-foot__mark"><img src="./icon.svg" alt="" width="32" height="32" /><span>Cuidado Todo Dia<small className="wordmark__slogan">{t.slogan}</small></span></p>
+            <p className="site-foot__disclaimer">{t.footer.disclaimer}</p>
+          </div>
+          <p className="site-foot__sources">{t.footer.sources}</p>
+          <div className="site-foot__meta">
+            <span>{t.footer.version(__APP_VERSION__)}</span>
+            {!store.readOnly && <span>{t.footer.engine(store.engine)}</span>}
+            {!store.readOnly && <button className="btn btn--text" type="button" onClick={() => setDialog('welcome')}>{t.welcome.reopen}</button>}
+          </div>
         </div>
       </footer>
       <Dialog open={dialog === 'profiles'} onClose={close} labelledBy="dlgProfilesTitle">
