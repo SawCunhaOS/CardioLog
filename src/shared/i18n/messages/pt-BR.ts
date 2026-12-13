@@ -299,9 +299,13 @@ export const ptBR = {
   },
   reminders: {
     title: 'Lembretes', hint: 'Os avisos aparecem enquanto o Cuidado Todo Dia estiver aberto em uma aba ou instalado no aparelho.',
-    unsupported: 'Este navegador não oferece notificações.', enabled: 'Notificações ativadas.',
+    unsupported: 'Este navegador não oferece notificações', enabled: 'Notificações ativadas',
+    off: 'Notificações desligadas', offHint: 'Ative para receber o aviso na hora de medir e de tomar o remédio.',
+    blockedTitle: 'Notificações bloqueadas', useCalendar: 'Use a agenda do celular, logo abaixo, para receber os avisos.',
     blocked: 'O navegador bloqueou as notificações. Libere nas configurações do site.',
-    enable: 'Ativar notificações', cancel: 'Cancelar', save: 'Salvar horários',
+    enable: 'Ativar', done: 'Concluído', times: 'Lembrete de medição por turno',
+    autosave: 'Cada horário é salvo assim que você termina de digitar.',
+    saved: (shift: string, t: string) => `Lembrete da ${shift.toLowerCase()} salvo para ${t}.`,
     notification: (shift: string, t: string) => `Hora da medição da ${shift.toLowerCase()} (${t}).`,
   },
   glucose: {

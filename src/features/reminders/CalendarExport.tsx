@@ -6,6 +6,7 @@ import { useI18n } from '@/shared/i18n';
 import { download } from '@/features/exports/lib/files';
 import { googleLink, icsText, type IcsEvent } from './lib/ics';
 import { medLabel } from '@/features/meds/lib/schedule';
+import { Icon } from '@/shared/ui/Icon';
 
 /**
  * Measuring and medicine times as a calendar file, so the phone rings with the app closed.
@@ -43,24 +44,26 @@ export function CalendarExport() {
   }
 
   return (
-    <section className="stack stack--ruled" aria-labelledby="calTitle">
-      <h3 id="calTitle">{C.title}</h3>
-      <p className="small">{C.body}</p>
-      <p className="small muted">{C.privacy}</p>
-      {!!profile.meds?.length && (
-        <label className="check"><input type="checkbox" checked={names} onChange={(e) => setNames(e.target.checked)} /> {C.showNames}</label>
-      )}
-      <div><button className="btn" type="button" onClick={build}>{C.download}</button></div>
-      <p className="help" aria-live="polite">{done ? C.done : ''}</p>
-      <details>
-        <summary className="small">{C.google}</summary>
-        <p className="small muted">{C.googleHint}</p>
-        <ul className="small">
-          {events().map((e) => (
-            <li key={e.uid}><a href={googleLink(e)} target="_blank" rel="noopener noreferrer">{e.title} · {f.time(e.time)}</a></li>
-          ))}
-        </ul>
-      </details>
-    </section>
+    <details className="rem-calendar">
+      <summary>{C.title}<Icon name="arrow" /></summary>
+      <div className="stack">
+        <p className="small">{C.body}</p>
+        <p className="small muted">{C.privacy}</p>
+        {!!profile.meds?.length && (
+          <label className="check"><input type="checkbox" checked={names} onChange={(e) => setNames(e.target.checked)} /> {C.showNames}</label>
+        )}
+        <div><button className="btn" type="button" onClick={build}>{C.download}</button></div>
+        <p className="help" aria-live="polite">{done ? C.done : ''}</p>
+        <details>
+          <summary className="small">{C.google}</summary>
+          <p className="small muted">{C.googleHint}</p>
+          <ul className="small">
+            {events().map((e) => (
+              <li key={e.uid}><a href={googleLink(e)} target="_blank" rel="noopener noreferrer">{e.title} · {f.time(e.time)}</a></li>
+            ))}
+          </ul>
+        </details>
+      </div>
+    </details>
   );
 }

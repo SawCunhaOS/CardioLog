@@ -5,7 +5,7 @@ import { TopBar } from '@/app/TopBar';
 import { REPORT_ROUTE } from '@/features/exports/lib/share';
 import { ProfilesDialog } from '@/features/profiles/ProfilesDialog';
 import { RemindersDialog } from '@/features/reminders/RemindersDialog';
-import { CalendarExport } from '@/features/reminders/CalendarExport';
+import { InstallFooterButton } from '@/features/install/InstallBanner';
 import { useReminderNotifications } from '@/features/reminders/useReminderNotifications';
 import { WelcomeDialog, markWelcomed, shouldWelcome } from '@/features/welcome/WelcomeDialog';
 import { Dialog } from '@/shared/ui/Dialog';
@@ -37,7 +37,10 @@ export function Layout() {
             <p className="site-foot__mark"><img src="./icon.svg" alt="" width="32" height="32" /><span>Cuidado Todo Dia<small className="wordmark__slogan">{t.slogan}</small></span></p>
             <p className="site-foot__disclaimer">{t.footer.disclaimer}</p>
           </div>
-          <p className="site-foot__sources">{t.footer.sources}</p>
+          <div className="site-foot__side">
+            <p className="site-foot__sources">{t.footer.sources}</p>
+            {!store.readOnly && <InstallFooterButton />}
+          </div>
           <div className="site-foot__meta">
             <span>{t.footer.version(__APP_VERSION__)}</span>
             {!store.readOnly && <span>{t.footer.engine(store.engine)}</span>}
@@ -52,8 +55,7 @@ export function Layout() {
         <ProfilesDialog profiles={store.state.profiles} onChange={store.patchProfile} onCreate={store.createProfile} onDelete={store.deleteProfile} onClose={close} />
       </Dialog>
       <Dialog open={dialog === 'reminders'} onClose={close} labelledBy="dlgRemTitle">
-        <RemindersDialog reminders={store.state.reminders} onSave={(r) => { store.setReminders(r); close(); }} onClose={close} />
-        <CalendarExport />
+        <RemindersDialog reminders={store.state.reminders} onChange={store.setReminders} onClose={close} />
       </Dialog>
       <Dialog open={dialog === 'welcome'} onClose={close} labelledBy="dlgWelcomeTitle" dismissible={false}>
         <WelcomeDialog onClose={close} />

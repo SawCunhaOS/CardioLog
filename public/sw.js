@@ -20,3 +20,12 @@ self.addEventListener('fetch', (e) => {
     return res;
   })));
 });
+
+// A tap on a reminder opens the app (or focuses it if already open).
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+    const open = list.find((c) => new URL(c.url).origin === self.location.origin);
+    return open ? open.focus() : self.clients.openWindow('./');
+  }));
+});
