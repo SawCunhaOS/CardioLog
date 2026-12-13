@@ -20,6 +20,7 @@ export const es: Messages = {
   },
   footer: {
     engine: (e: string) => `Almacenamiento: ${e === 'indexeddb' ? 'IndexedDB' : 'localStorage (límite de unos 5 MB)'}.`,
+    version: (v: string) => `Versión ${v}`,
     disclaimer: 'Herramienta de registro personal. No sustituye el seguimiento ni la evaluación médica.',
     sources: 'Referencias: Directriz Brasileña de Hipertensión Arterial (SBC 2025), CONITEC/Ministerio de Salud de Brasil, American Heart Association y NIH/NCBI. Los datos se quedan solo en este navegador.',
   },
