@@ -5,6 +5,7 @@ import { TopBar } from '@/app/TopBar';
 import { REPORT_ROUTE } from '@/features/exports/lib/share';
 import { ProfilesDialog } from '@/features/profiles/ProfilesDialog';
 import { RemindersDialog } from '@/features/reminders/RemindersDialog';
+import { InstallFooterButton } from '@/features/install/InstallBanner';
 import { useReminderNotifications } from '@/features/reminders/useReminderNotifications';
 import { WelcomeDialog, markWelcomed, shouldWelcome } from '@/features/welcome/WelcomeDialog';
 import { Dialog } from '@/shared/ui/Dialog';
@@ -43,6 +44,7 @@ export function Layout() {
             <span className="site-foot__links">
               <a className="btn btn--text" href="https://github.com/SawCunhaOS/CuidadoTodoDia" target="_blank" rel="noopener noreferrer">{t.footer.code}</a>
               {!store.readOnly && <button className="btn btn--text" type="button" onClick={() => setDialog('welcome')}>{t.welcome.reopen}</button>}
+              {!store.readOnly && <InstallFooterButton />}
             </span>
           </div>
         </div>
