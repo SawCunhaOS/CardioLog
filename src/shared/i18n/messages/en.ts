@@ -299,9 +299,13 @@ export const en: Messages = {
   },
   reminders: {
     title: 'Reminders', hint: 'Notifications appear while Cuidado Todo Dia is open in a tab or installed on the device.',
-    unsupported: 'This browser does not support notifications.', enabled: 'Notifications enabled.',
+    unsupported: 'This browser does not support notifications', enabled: 'Notifications on',
+    off: 'Notifications off', offHint: 'Turn them on to get an alert when it is time to measure or take your medicine.',
+    blockedTitle: 'Notifications blocked', useCalendar: 'Use your phone calendar, below, to get the alerts.',
     blocked: 'The browser blocked notifications. Allow them in the site settings.',
-    enable: 'Enable notifications', cancel: 'Cancel', save: 'Save times',
+    enable: 'Turn on', done: 'Done', times: 'Measuring reminder for each shift',
+    autosave: 'Each time is saved as soon as you finish typing.',
+    saved: (shift, t) => `${shift} reminder saved for ${t}.`,
     notification: (shift, t) => `Time for your ${shift.toLowerCase()} reading (${t}).`,
   },
   glucose: {

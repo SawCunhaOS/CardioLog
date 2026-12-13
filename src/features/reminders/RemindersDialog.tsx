@@ -1,45 +1,53 @@
-import { useState, type SubmitEvent } from 'react';
+import { useState } from 'react';
 import { TURNO_KEYS, type Turno } from '@/shared/lib/clinical';
-import { field } from '@/shared/lib/form';
 import { useI18n } from '@/shared/i18n';
 import { TimeField } from '@/shared/ui/DateField';
+import { Icon } from '@/shared/ui/Icon';
+import { CalendarExport } from './CalendarExport';
 
-interface Props { reminders: Record<Turno, string>; onSave: (r: Record<Turno, string>) => void; onClose: () => void }
+interface Props { reminders: Record<Turno, string>; onChange: (r: Record<Turno, string>) => void; onClose: () => void }
 
-export function RemindersDialog({ reminders, onSave, onClose }: Props) {
-  const { t } = useI18n();
-  const supported = 'Notification' in window;
-  const [help, setHelp] = useState(!supported ? t.reminders.unsupported : Notification.permission === 'granted' ? t.reminders.enabled : '');
-  function submit(e: SubmitEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const fd = new FormData(e.currentTarget), next = { ...reminders };
-    for (const k of TURNO_KEYS) { const v = field(fd, k); if (/^\d\d:\d\d$/.test(v)) next[k] = v; }
-    onSave(next);
+type Perm = NotificationPermission | 'unsupported';
+
+/** Permission first (nothing rings without it), then the three shift times, saved as typed; the calendar file folds below. */
+export function RemindersDialog({ reminders, onChange, onClose }: Props) {
+  const { t, f } = useI18n(), R = t.reminders;
+  const [perm, setPerm] = useState<Perm>(() => ('Notification' in window ? Notification.permission : 'unsupported'));
+  const [saved, setSaved] = useState('');
+
+  function setTime(k: Turno, v: string) {
+    if (!/^\d\d:\d\d$/.test(v) || v === reminders[k]) return;
+    onChange({ ...reminders, [k]: v });
+    setSaved(R.saved(t.turnos[k], f.time(v)));
   }
-  async function ask() {
-    const r = await Notification.requestPermission();
-    setHelp(r === 'granted' ? t.reminders.enabled : t.reminders.blocked);
-  }
+
   return (
-    <>
-      <h2 id="dlgRemTitle">{t.reminders.title}</h2>
-      <form className="stack" onSubmit={submit} noValidate>
-        <div className="form-grid">
-          {TURNO_KEYS.map((k) => (
-            <div className="field" key={k}>
-              <label htmlFor={`rem-${k}`}>{t.turnos[k]}</label>
-              <TimeField id={`rem-${k}`} name={k} defaultValue={reminders[k]} />
-            </div>
-          ))}
-        </div>
-        <p className="small muted">{t.reminders.hint}</p>
-        <p className="help" aria-live="polite">{help}</p>
-        <div className="dialog-actions">
-          {supported && <button className="btn" type="button" onClick={() => void ask()}>{t.reminders.enable}</button>}
-          <button className="btn" type="button" onClick={onClose}>{t.reminders.cancel}</button>
-          <button className="btn btn--primary" type="submit">{t.reminders.save}</button>
-        </div>
-      </form>
-    </>
+    <div className="stack">
+      <h2 id="dlgRemTitle">{R.title}</h2>
+      <div className="rem-status" data-on={perm === 'granted'} role="status">
+        <Icon name="bell" />
+        <p>
+          <strong>{perm === 'granted' ? R.enabled : perm === 'unsupported' ? R.unsupported : perm === 'denied' ? R.blockedTitle : R.off}</strong>
+          <span className="small">{perm === 'granted' ? R.hint : perm === 'unsupported' ? R.useCalendar : perm === 'denied' ? R.blocked : R.offHint}</span>
+        </p>
+        {perm === 'default' && (
+          <button className="btn btn--primary" type="button" onClick={() => void Notification.requestPermission().then(setPerm)}>{R.enable}</button>
+        )}
+      </div>
+      <fieldset className="rem-times">
+        <legend>{R.times}</legend>
+        {TURNO_KEYS.map((k) => (
+          <div className="rem-time" key={k}>
+            <label htmlFor={`rem-${k}`}>{t.turnos[k]}<span className="small muted">{t.turnoRange[k]}</span></label>
+            <TimeField id={`rem-${k}`} defaultValue={reminders[k]} onChange={(v) => setTime(k, v)} />
+          </div>
+        ))}
+        <p className="help" aria-live="polite">{saved || R.autosave}</p>
+      </fieldset>
+      <CalendarExport />
+      <div className="dialog-actions">
+        <button className={perm === 'default' ? 'btn' : 'btn btn--primary'} type="button" onClick={onClose}>{R.done}</button>
+      </div>
+    </div>
   );
 }

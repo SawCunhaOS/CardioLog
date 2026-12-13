@@ -299,9 +299,13 @@ export const es: Messages = {
   },
   reminders: {
     title: 'Recordatorios', hint: 'Los avisos aparecen mientras Cuidado Todo Dia esté abierto en una pestaña o instalado en el dispositivo.',
-    unsupported: 'Este navegador no admite notificaciones.', enabled: 'Notificaciones activadas.',
+    unsupported: 'Este navegador no admite notificaciones', enabled: 'Notificaciones activadas',
+    off: 'Notificaciones desactivadas', offHint: 'Actívalas para recibir el aviso a la hora de medir y de tomar el remedio.',
+    blockedTitle: 'Notificaciones bloqueadas', useCalendar: 'Usa la agenda del celular, abajo, para recibir los avisos.',
     blocked: 'El navegador bloqueó las notificaciones. Permítelas en la configuración del sitio.',
-    enable: 'Activar notificaciones', cancel: 'Cancelar', save: 'Guardar horarios',
+    enable: 'Activar', done: 'Listo', times: 'Recordatorio de medición por turno',
+    autosave: 'Cada horario se guarda en cuanto terminas de escribir.',
+    saved: (shift, t) => `Recordatorio de la ${shift.toLowerCase()} guardado para las ${t}.`,
     notification: (shift, t) => `Hora de la medición de la ${shift.toLowerCase()} (${t}).`,
   },
   glucose: {

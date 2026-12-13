@@ -459,3 +459,22 @@ dialog[open]::backdrop { animation: fade var(--dur-short) var(--ease-out); }
   .meds--manage li { grid-template-columns: auto minmax(0, 1fr); }
   .meds--manage .td-actions { grid-column: 2; justify-content: flex-start; }
 }
+
+/* reminders dialog: permission, the three shift times, the calendar file folded below */
+.rem-status { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--space-sm); align-items: center; padding: var(--space-sm) var(--space-md); border-radius: var(--radius-input); background: var(--color-surface); box-shadow: 0 0 0 1px var(--color-rule); }
+.rem-status[data-on="true"] { background: var(--color-accent-soft); box-shadow: none; }
+.rem-status > svg { align-self: start; margin-top: 0.15em; color: var(--color-accent-deep); }
+.rem-status p { display: grid; gap: var(--space-3xs); }
+.rem-status .small { color: var(--color-ink-2); }
+.rem-times { display: grid; gap: var(--space-xs); }
+.rem-time { display: grid; grid-template-columns: minmax(0, 1fr) 8.5rem; gap: var(--space-sm); align-items: center; padding-bottom: var(--space-xs); border-bottom: 1px solid var(--color-rule); }
+.rem-time label { display: grid; font-weight: 500; }
+.rem-times .help { margin: 0; }
+.rem-calendar { border-top: 1px solid var(--color-rule); }
+.rem-calendar > summary { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); min-height: 48px; cursor: pointer; font-weight: 500; list-style: none; }
+.rem-calendar > summary::-webkit-details-marker { display: none; }
+.rem-calendar > summary svg { transition: rotate var(--dur-short) var(--ease-out); }
+.rem-calendar[open] > summary svg { rotate: 90deg; }
+.rem-calendar > .stack { padding-bottom: var(--space-xs); }
+dialog .rem-calendar + .dialog-actions { margin-top: 0; }
+@media (max-width: 30rem) { .rem-status { grid-template-columns: auto minmax(0, 1fr); } .rem-status > .btn { grid-column: 1 / -1; } }
