@@ -1,6 +1,7 @@
 name: Levar a versão para a develop
 
 # Everything merged into a release/ branch also goes into develop, so the next major never loses a change.
+# It pushes with the RELEASE_DEPLOY_KEY deploy key, the one actor the ruleset lets through (an org repo cannot list GitHub Actions).
 # A conflict stops here: resolve it in a PR from the release branch into develop.
 # ponytail: once develop bumps package.json to the next major, that line conflicts with each release bump;
 # resolve it in the PR, or teach this job to keep develop's version.
@@ -9,7 +10,7 @@ on:
     branches: ['release/**']
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: sync-develop
@@ -24,6 +25,7 @@ jobs:
         with:
           ref: develop
           fetch-depth: 0
+          ssh-key: ${{ secrets.RELEASE_DEPLOY_KEY }}
       - run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
