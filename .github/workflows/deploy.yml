@@ -1,7 +1,10 @@
 name: Publicar no GitHub Pages
 
-# The site publishes from the version branches (release/1.1.0, ...); develop holds the next major (2.0.0, 3.0.0) and does not publish.
-# ponytail: the last pushed release branch wins the site; one Pages site per repo, use tags if versions ever need to coexist.
+# Publishes from the version branches (release/1.0.0, release/1.1.0, ...) when package.json carries a version
+# that has no tag yet: bumping the version is what publishes. Then it tags vX.Y.Z and opens the GitHub Release.
+# develop holds the next major (2.0.0, 3.0.0) and does not publish.
+# Run workflow by hand on a release branch to republish it (a rollback, for instance).
+# ponytail: one Pages site per repo, so the last published version is the one online.
 on:
   push:
     branches: ['release/**']
@@ -9,8 +12,6 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 # one deploy at a time; never cancel a deploy already publishing
 concurrency:
@@ -18,7 +19,27 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      publish: ${{ steps.v.outputs.publish }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: v
+        run: |
+          v=$(node -p "require('./package.json').version")
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] || ! git ls-remote --exit-code --tags origin "refs/tags/v$v" > /dev/null; then
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::v$v already published; bump package.json to publish this branch."
+          fi
+
   build:
+    needs: version
+    if: needs.version.outputs.publish == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -42,9 +63,25 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5
+
+  release:
+    needs: [version, deploy]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      V: ${{ needs.version.outputs.version }}
+    steps:
+      # a republish (Run workflow) keeps the existing tag and release
+      - run: gh release view "v$V" > /dev/null 2>&1 || gh release create "v$V" --target "$GITHUB_SHA" --title "Versão $V" --generate-notes
