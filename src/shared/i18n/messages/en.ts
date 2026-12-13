@@ -20,6 +20,7 @@ export const en: Messages = {
   },
   footer: {
     engine: (e: string) => `Storage: ${e === 'indexeddb' ? 'IndexedDB' : 'localStorage (about 5 MB limit)'}.`,
+    version: (v: string) => `Version ${v}`,
     disclaimer: 'Personal logging tool. It does not replace medical follow-up or evaluation.',
     sources: 'References: Brazilian Hypertension Guideline (SBC 2025), CONITEC/Brazilian Ministry of Health, American Heart Association and NIH/NCBI. Your data stays in this browser only.',
   },
