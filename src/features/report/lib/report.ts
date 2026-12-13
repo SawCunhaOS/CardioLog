@@ -89,7 +89,7 @@ export function buildReport(p: Profile, bp: Reading[], periodo: string, i18n: I1
   if (meds.length) mSec.tables.push(table([t.meds.name, t.meds.times, t.meds.instructions],
     meds.map((m) => [medLabel(m), medSchedule(m, i18n), m.instructions.map((k) => t.meds.instr[k]).join(', ') || '–']), R.medsList));
   if (logs.length) mSec.tables.push(table([H.medCols.dt, H.medCols.time, H.medCols.med, H.medCols.status],
-    [...logs].reverse().map((l) => [f.date(l.date), f.time(l.time), l.medName, H.medStatus[l.status] + (l.reason ? ` · ${t.doses.reasons[l.reason]}` : '')]), R.dosesList));
+    [...logs].reverse().map((l) => [f.date(l.date), f.time(l.time || l.at.slice(11, 16)), l.medName, H.medStatus[l.status] + (l.reason ? ` · ${t.doses.reasons[l.reason]}` : '')]), R.dosesList));
   else if (meds.length) mSec.notes.push(R.emptyDoses);
 
   return { title: R.page, meta, sections: [bpSec, gSec, aSec, mSec], footer: R.footer, cutNote: R.noFullList };
