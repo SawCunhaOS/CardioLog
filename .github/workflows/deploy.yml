@@ -21,6 +21,7 @@ concurrency:
 
 jobs:
   version:
+    if: github.event.deleted != true
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.v.outputs.version }}
@@ -86,6 +87,10 @@ jobs:
     steps:
       # a republish (Run workflow) keeps the existing tag and release
       - run: gh release view "v$V" > /dev/null 2>&1 || gh release create "v$V" --target "$GITHUB_SHA" --title "Versão $V" --generate-notes
-      # the tag now holds the version; the ruleset lets GitHub Actions delete release/**
+      # the tag now holds the version; the deploy key is the one actor the ruleset lets delete release/**
       - if: github.event_name == 'push' && startsWith(github.ref, 'refs/heads/release/')
-        run: gh api -X DELETE "repos/$GH_REPO/git/refs/heads/$GITHUB_REF_NAME"
+        uses: actions/checkout@v7
+        with:
+          ssh-key: ${{ secrets.RELEASE_DEPLOY_KEY }}
+      - if: github.event_name == 'push' && startsWith(github.ref, 'refs/heads/release/')
+        run: git push origin --delete "$GITHUB_REF_NAME"
