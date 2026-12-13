@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useStore } from '@/app/store';
 import { download, pdfName } from '@/features/exports/lib/files';
 import { reportPdf } from '@/features/exports/lib/pdf';
-import { shareJSON, shareSize, shareURL } from '@/features/exports/lib/share';
+import { PASSWORD_MIN, shareJSON, shareSize, shareURL } from '@/features/exports/lib/share';
 import { PeriodSelect } from '@/features/history/HistoryFilters';
 import { useFilteredRows, useFilters } from '@/features/history/useFilters';
 import { useIntegrity } from '@/features/integrity/integrity';
@@ -32,6 +32,7 @@ export function ReportPage() {
   const [progress, setProgress] = useState<number | null>(null);
   const busy = progress !== null;
   const [withMeds, setWithMeds] = useState(false);
+  const [pw, setPw] = useState('');
   const [shareable] = useState(canShareFiles);
 
   useEffect(() => { const json = readOnly ? shareJSON(location.hash) : null; if (json) void sha256(json).then((h) => setBundle(h.slice(0, 8))); }, [readOnly]);
@@ -66,9 +67,10 @@ export function ReportPage() {
   async function link() {
     if (!anyData) { setMsg(E.none); return; }
     if (shareSize(profile, rows, periodo, withMeds, now) > LINK_LIMIT) { setMsg(E.linkTooBig(LINK_LIMIT)); return; }
-    const { url, bundle: b } = await shareURL(profile, rows, periodo, withMeds, now);
+    if (pw && pw.length < PASSWORD_MIN) { setMsg(E.linkPasswordShort(PASSWORD_MIN)); return; }
+    const { url, bundle: b } = await shareURL(profile, rows, periodo, withMeds, now, pw);
     setBundle(b);
-    try { await navigator.clipboard.writeText(url); setMsg(`${E.linkCopied(rows.length)} ${E.bundle(b)}`); }
+    try { await navigator.clipboard.writeText(url); setMsg(`${E.linkCopied(rows.length)} ${E.bundle(b)}${pw ? ` ${E.linkLocked}` : ''}`); }
     catch { window.prompt(`${E.linkPrompt} ${E.bundle(b)}`, url); }
   }
 
@@ -100,6 +102,13 @@ export function ReportPage() {
           </div>
           {!readOnly && !!profile.meds?.length && (
             <label className="check small"><input type="checkbox" checked={withMeds} onChange={(e) => setWithMeds(e.target.checked)} />{E.linkMeds}</label>
+          )}
+          {!readOnly && (
+            <div className="field">
+              <label htmlFor="reportPw">{E.linkPassword}</label>
+              <input type="password" id="reportPw" value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="new-password" aria-describedby="reportPwHelp" />
+              <p id="reportPwHelp" className="help">{E.linkPasswordHelp}</p>
+            </div>
           )}
           <p className="help" aria-live="polite">{msg}</p>
         </div>

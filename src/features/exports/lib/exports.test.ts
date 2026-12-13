@@ -2,7 +2,7 @@ import { compressToEncodedURIComponent } from 'lz-string';
 import { describe, expect, it, vi } from 'vitest';
 import { parseBackup } from './backup';
 import { cleanProfile } from '@/shared/lib/readings';
-import { parseShare, shareURL } from './share';
+import { isLocked, parseShare, shareURL, unlockShare } from './share';
 
 describe('backup JSON', () => {
   it('recusa arquivo inválido e limpa campos estranhos', () => {
@@ -92,5 +92,21 @@ describe('glicemia e peso no backup', () => {
       anthro: [{ dt: '2026-12-02T07:00', weightKg: 70, heightCm: 168, waistCm: 85 }] } }), 'R');
     expect(p.glucose).toHaveLength(1);
     expect(p.anthro?.[0]).toMatchObject({ weightKg: 70, heightCm: 168, waistCm: 85 });
+  });
+
+  it('link com senha: cifrado, recusa a senha errada e abre com a certa', async () => {
+    vi.stubGlobal('location', { origin: 'https://x', pathname: '/' });
+    const p = cleanProfile({ id: 'p', name: 'Mãe', birth: '1950-02-02', records: [{ dt: '2026-12-10T08:00', sys: 128, dia: 82 }] })!;
+    const { url } = await shareURL(p, p.records, '30', false, new Date('2026-12-12T12:00:00'), 'segredo123');
+    const hash = url.slice(url.indexOf('#'));
+    expect(hash).toMatch(/^#\/relatorio\?e=[\w-]+$/);
+    expect(hash).not.toContain('d=');
+    expect(isLocked(hash)).toBe(true);
+    expect(parseShare(hash)).toBeNull();
+    expect(await unlockShare(hash, 'errada123')).toBe(false);
+    expect(await unlockShare(hash, 'segredo123')).toBe(true);
+    expect(isLocked(hash)).toBe(false);
+    expect(parseShare(hash)?.records[0].sys).toBe(128);
+    vi.unstubAllGlobals();
   });
 });

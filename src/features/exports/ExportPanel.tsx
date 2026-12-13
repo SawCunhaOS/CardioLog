@@ -7,7 +7,7 @@ import { backupBlob, parseBackup } from './lib/backup';
 import { csvBlob } from './lib/csv';
 import { backupName, csvName, download, pdfName } from './lib/files';
 import { reportBlob } from './lib/pdf';
-import { shareSize, shareURL } from './lib/share';
+import { PASSWORD_MIN, shareSize, shareURL } from './lib/share';
 import { periodStart } from '@/shared/lib/readings';
 import { waURL, whatsText } from './lib/whatsapp';
 import { DriveDialog } from './DriveDialog';
@@ -25,6 +25,7 @@ export function ExportPanel({ rows, period, periodo }: { rows: Reading[]; period
   const busy = progress !== null;
   const [drive, setDrive] = useState(false);
   const [withMeds, setWithMeds] = useState(false);
+  const [pw, setPw] = useState('');
   const guard = () => { if (!rows.length) { setMsg(E.none); return false; } setMsg(''); return true; };
   // the report and the link also carry glucose and weight, so they work without blood pressure readings
   const min = periodStart(periodo, now) ?? '';
@@ -42,8 +43,9 @@ export function ExportPanel({ rows, period, periodo }: { rows: Reading[]; period
   async function link() {
     if (!guardAny()) return;
     if (shareSize(profile, rows, periodo, withMeds, now) > LINK_LIMIT) { setMsg(E.linkTooBig(LINK_LIMIT)); return; }
-    const { url, bundle } = await shareURL(profile, rows, periodo, withMeds, now);
-    try { await navigator.clipboard.writeText(url); setMsg(`${E.linkCopied(rows.length)} ${E.bundle(bundle)}`); }
+    if (pw && pw.length < PASSWORD_MIN) { setMsg(E.linkPasswordShort(PASSWORD_MIN)); return; }
+    const { url, bundle } = await shareURL(profile, rows, periodo, withMeds, now, pw);
+    try { await navigator.clipboard.writeText(url); setMsg(`${E.linkCopied(rows.length)} ${E.bundle(bundle)}${pw ? ` ${E.linkLocked}` : ''}`); }
     catch { window.prompt(`${E.linkPrompt} ${E.bundle(bundle)}`, url); }
   }
   async function restore(file: File | undefined) {
@@ -83,6 +85,11 @@ export function ExportPanel({ rows, period, periodo }: { rows: Reading[]; period
               {E.linkMeds}
             </label>
           )}
+          <div className="field">
+            <label htmlFor="exportPw">{E.linkPassword}</label>
+            <input type="password" id="exportPw" value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="new-password" aria-describedby="exportPwHelp" />
+            <p id="exportPwHelp" className="help">{E.linkPasswordHelp}</p>
+          </div>
         </div>
         {!readOnly && (
           <div>

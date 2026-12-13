@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { RouterProvider } from 'react-router/dom';
 import { StoreProvider } from '@/app/store';
+import { ShareGate } from '@/features/exports/ShareGate';
 import { boot } from '@/shared/lib/storage';
 import { I18nProvider, initialLang, loadLang } from '@/shared/i18n';
 import { router } from '@/app/router';
@@ -25,9 +26,11 @@ const lang = loadLang(initialLang()).catch(() => 'pt-BR' as const); // offline f
 void Promise.all([boot(), lang]).then(([b, l]) => createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <I18nProvider lang={l}>
-      <StoreProvider boot={b}>
-        <RouterProvider router={router} />
-      </StoreProvider>
+      <ShareGate>
+        <StoreProvider boot={b}>
+          <RouterProvider router={router} />
+        </StoreProvider>
+      </ShareGate>
     </I18nProvider>
   </StrictMode>,
 ));

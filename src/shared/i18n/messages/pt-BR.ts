@@ -30,6 +30,7 @@ export const ptBR = {
     body: 'Estes dados vieram de um link compartilhado e não são salvos neste navegador.',
     open: 'Abrir meu Cuidado Todo Dia',
   },
+  unlock: { title: 'Link protegido por senha', body: 'Digite a senha que a pessoa mandou para ver os dados. Eles não são salvos neste navegador.', label: 'Senha', open: 'Abrir', opening: 'Abrindo…', wrong: 'Senha incorreta ou link danificado.' },
   install: {
     title: 'Instalar o Cuidado Todo Dia',
     body: 'Instale o Cuidado Todo Dia no celular: ele abre como um app, sem a barra do navegador, e funciona sem internet.',
@@ -253,6 +254,7 @@ export const ptBR = {
     share: 'Compartilhar', shareBody: 'Um resumo para WhatsApp ou um link que abre só para leitura.',
     whatsapp: 'Resumo para WhatsApp', link: 'Copiar link de leitura',
     linkMeds: 'Incluir medicamentos e doses no link', bundle: (h: string) => `Pacote #${h}.`,
+    linkPassword: 'Senha do link (opcional)', linkPasswordHelp: 'Com senha, quem abrir o link precisa digitá-la. Mande a senha por outro canal, nunca na mesma mensagem.', linkPasswordShort: (n: number) => `A senha precisa de pelo menos ${n} caracteres.`, linkLocked: 'Link protegido por senha: mande a senha separada.',
     backup: 'Backup', backupBody: 'Tudo do perfil ativo, incluindo a data de nascimento.',
     json: 'Baixar backup JSON', restore: 'Restaurar backup', drive: 'Google Drive',
     none: 'Não há medições no filtro atual para exportar.',

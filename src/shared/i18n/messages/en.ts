@@ -30,6 +30,7 @@ export const en: Messages = {
     body: 'This data came from a shared link and is not saved in this browser.',
     open: 'Open my Cuidado Todo Dia',
   },
+  unlock: { title: 'Password-protected link', body: 'Type the password you were sent to see the data. It is not saved in this browser.', label: 'Password', open: 'Open', opening: 'Opening…', wrong: 'Wrong password or damaged link.' },
   install: {
     title: 'Install Cuidado Todo Dia',
     body: 'Install Cuidado Todo Dia on your phone: it opens like an app, without the browser bar, and works offline.',
@@ -253,6 +254,7 @@ export const en: Messages = {
     share: 'Share', shareBody: 'A summary for WhatsApp or a link that opens read-only.',
     whatsapp: 'WhatsApp summary', link: 'Copy read-only link',
     linkMeds: 'Include medicines and doses in the link', bundle: (h: string) => `Package #${h}.`,
+    linkPassword: 'Link password (optional)', linkPasswordHelp: 'With a password, whoever opens the link must type it. Send the password another way, never in the same message.', linkPasswordShort: (n: number) => `The password needs at least ${n} characters.`, linkLocked: 'Password-protected link: send the password separately.',
     backup: 'Backup', backupBody: 'Everything in the active profile, birth date included.',
     json: 'Download JSON backup', restore: 'Restore backup', drive: 'Google Drive',
     none: 'There are no readings in the current filter to export.',
