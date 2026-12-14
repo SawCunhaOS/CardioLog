@@ -17,6 +17,8 @@ interface Store {
   selectProfile: (id: string) => void; patchProfile: (id: string, patch: Partial<Profile>) => void;
   createProfile: (p: Profile) => void; deleteProfile: (id: string) => void; restoreProfile: (p: Profile) => string;
   saveReading: (r: Reading) => string;
+  /** marks a glucose or weight entry as just saved, so Today can show where it landed */
+  markSaved: (id: string) => void;
   /** takes an entry out of every list and average, keeping it (and its signature) with the reason */
   annul: (category: Category, id: string, reason: string) => void;
   setReminders: (r: Record<Turno, string>) => void;
@@ -48,6 +50,17 @@ export function StoreProvider({ boot, children }: { boot: Boot; children: ReactN
     const t = setInterval(() => setNow(new Date()), 30_000);
     return () => clearInterval(t);
   }, []);
+
+  // a tapped reminder opens the app on the person it was for: ?perfil= on a fresh start, a message when already open
+  useEffect(() => {
+    if (shared) return;
+    const pick = (id: unknown) => setState((s) => (s.profiles.some((p) => p.id === id) ? { ...s, activeId: id as string } : s));
+    const url = new URL(location.href), id = url.searchParams.get('perfil');
+    if (id) { pick(id); url.searchParams.delete('perfil'); history.replaceState(null, '', url); }
+    const onMsg = (e: MessageEvent) => { if (e.data && typeof e.data === 'object' && 'profile' in e.data) pick((e.data as { profile: unknown }).profile); };
+    navigator.serviceWorker?.addEventListener('message', onMsg);
+    return () => navigator.serviceWorker?.removeEventListener('message', onMsg);
+  }, [shared, setState]);
 
   const profile = state.profiles.find((p) => p.id === state.activeId) ?? state.profiles[0];
   const age = ageOf(profile.birth, now);
@@ -98,6 +111,7 @@ export function StoreProvider({ boot, children }: { boot: Boot; children: ReactN
       return t.exports.restored(p.records.length, p.name);
     },
 
+    markSaved: (id) => { setJustSaved(id); setNow(new Date()); },
     saveReading(r) {
       setRecords(profile.id, (rs) => [...rs, r]);
       setJustSaved(r.id);
