@@ -64,6 +64,34 @@ export function DateField(p: Props) {
   );
 }
 
+/**
+ * Date and time of an entry, "now" by default: one line with a Change button; the two fields stay in the form
+ * (hidden inputs still submit) and open on Change or when one of them is invalid.
+ */
+export function WhenField({ prefix, defaultValue, invalid }: { prefix: string; defaultValue: string; invalid?: string }) {
+  const { t, f } = useI18n();
+  const [edit, setEdit] = useState(false);
+  const open = edit || invalid === `${prefix}Date` || invalid === `${prefix}Time`;
+  return (
+    <div className="when">
+      <div className="when__line" hidden={open}>
+        <span><span className="visually-hidden">{t.fields.when}: </span>{t.fields.now(f.dateTime(defaultValue))}</span>
+        <button className="btn btn--text" type="button" onClick={() => setEdit(true)}>{t.fields.change}</button>
+      </div>
+      <div className="when__fields" hidden={!open}>
+        <div className="field">
+          <label htmlFor={`${prefix}Date`}>{t.form.date}</label>
+          <DateField id={`${prefix}Date`} name="date" required defaultValue={defaultValue.slice(0, 10)} invalid={invalid === `${prefix}Date` || undefined} />
+        </div>
+        <div className="field">
+          <label htmlFor={`${prefix}Time`}>{t.form.time}</label>
+          <TimeField id={`${prefix}Time`} name="time" required defaultValue={defaultValue.slice(11, 16)} invalid={invalid === `${prefix}Time` || undefined} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /** 24h (07:40) in pt-BR and es, 12h (7:40 AM) in English. */
 export function TimeField(p: Props) {
   const { t } = useI18n();

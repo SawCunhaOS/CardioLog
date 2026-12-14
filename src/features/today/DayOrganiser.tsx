@@ -3,7 +3,7 @@ import { TURNO_KEYS, localISO, turnDay, turnoOf } from '@/shared/lib/clinical';
 import { useI18n } from '@/shared/i18n';
 import { Compartment, Label } from './Compartment';
 
-/** The signature: the day as a pill organiser, one compartment per shift, each with a stamped label. */
+/** The signature: the day as a pill organiser, one compartment per shift, each with its reading or its status. */
 export function DayOrganiser() {
   const { profile, state: { reminders }, now, justSaved } = useStore();
   const { t, f } = useI18n();
@@ -20,7 +20,7 @@ export function DayOrganiser() {
               <Label caption={t.today.measured} value={`${done.sys}/${done.dia}`} extra={done.bpm && <span>{done.bpm} BPM</span>}
                 stamp={t.today.done(f.time(done.dt.slice(11, 16)))} fresh={done.id === justSaved} />
             ) : (
-              <Label caption={late ? t.today.none : t.today.next} value="–/–" stamp={late ? t.today.pending : t.today.scheduled(f.time(at))} grey />
+              <Label caption={late ? t.today.none : t.today.next} stamp={late ? t.today.pending : t.today.scheduled(f.time(at))} grey />
             )}
           </Compartment>
         );

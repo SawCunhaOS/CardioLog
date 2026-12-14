@@ -3,7 +3,9 @@ import { TURNO_KEYS, type Turno } from '@/shared/lib/clinical';
 import { useI18n } from '@/shared/i18n';
 import { TimeField } from '@/shared/ui/DateField';
 import { Icon } from '@/shared/ui/Icon';
+import { installed, isIOS } from '@/features/install/InstallBanner';
 import { CalendarExport } from './CalendarExport';
+import { reminderReach } from './lib/reach';
 
 interface Props { reminders: Record<Turno, string>; onChange: (r: Record<Turno, string>) => void; onClose: () => void }
 
@@ -14,6 +16,7 @@ export function RemindersDialog({ reminders, onChange, onClose }: Props) {
   const { t, f } = useI18n(), R = t.reminders;
   const [perm, setPerm] = useState<Perm>(() => ('Notification' in window ? Notification.permission : 'unsupported'));
   const [saved, setSaved] = useState('');
+  const [reach] = useState(() => reminderReach({ notifications: 'Notification' in window, installed: installed(), ios: isIOS() }));
 
   function setTime(k: Turno, v: string) {
     if (!/^\d\d:\d\d$/.test(v) || v === reminders[k]) return;
@@ -27,10 +30,10 @@ export function RemindersDialog({ reminders, onChange, onClose }: Props) {
       <div className="rem-status" data-on={perm === 'granted'} role="status">
         <Icon name="bell" />
         <p>
-          <strong>{perm === 'granted' ? R.enabled : perm === 'unsupported' ? R.unsupported : perm === 'denied' ? R.blockedTitle : R.off}</strong>
-          <span className="small">{perm === 'granted' ? R.hint : perm === 'unsupported' ? R.useCalendar : perm === 'denied' ? R.blocked : R.offHint}</span>
+          <strong>{reach === 'installFirst' ? R.installFirstTitle : perm === 'granted' ? R.enabled : perm === 'unsupported' ? R.unsupported : perm === 'denied' ? R.blockedTitle : R.off}</strong>
+          <span className="small">{reach === 'installFirst' ? R.reach.installFirst : perm === 'granted' ? R.reach[reach] : perm === 'unsupported' ? R.useCalendar : perm === 'denied' ? R.blocked : R.offHint}</span>
         </p>
-        {perm === 'default' && (
+        {perm === 'default' && reach !== 'installFirst' && (
           <button className="btn btn--primary" type="button" onClick={() => void Notification.requestPermission().then(setPerm)}>{R.enable}</button>
         )}
       </div>

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useStore } from '@/app/store';
 import { AnthroForm } from '@/features/anthro/AnthroForm';
@@ -15,6 +15,7 @@ import { DayOrganiser } from '@/features/today/DayOrganiser';
 import { ReferenceCard } from '@/features/today/ReferenceCard';
 import { TodaySection } from '@/features/today/TodaySection';
 import { useI18n } from '@/shared/i18n';
+import { Dialog } from '@/shared/ui/Dialog';
 import { Icon, type IconName } from '@/shared/ui/Icon';
 
 type Kind = 'bp' | 'glucose' | 'weight';
@@ -30,18 +31,18 @@ export function TodayPage() {
   const { t, f } = useI18n(), T = t.today;
   const [open, setOpen] = useState<Kind | null>(null);
   const [msg, setMsg] = useState<{ text: string; alert: boolean } | null>(null);
-  const panel = useRef<HTMLDivElement>(null);
-
-  // the panel's form takes focus as it opens; the button that opened it gets it back on close
-  useEffect(() => { if (open) panel.current?.querySelector<HTMLElement>('h2[tabindex], h2')?.focus(); }, [open]);
+  // something typed or picked in the open form: leaving asks first, so a stray tap never loses a reading
+  const [dirty, setDirty] = useState(false);
+  // the form opens in a dialog that takes focus; the button that opened it gets it back on close
   const close = (text = '', alert = false) => {
     const was = open;
-    setOpen(null); setMsg(text ? { text, alert } : null);
+    setOpen(null); setDirty(false); setMsg(text ? { text, alert } : null);
     if (was) requestAnimationFrame(() => document.getElementById(`reg-${was}`)?.focus());
   };
+  const leave = () => { if (!dirty || window.confirm(T.discard)) close(); };
   const pick = (k: Kind | 'dose') => {
     setMsg(null);
-    if (k !== 'dose') { setOpen(open === k ? null : k); return; }
+    if (k !== 'dose') { setOpen(k); return; }
     setOpen(null);
     if (!profile.meds?.some((m) => m.active)) { void navigate('/medicamentos'); return; }
     const sec = document.getElementById('today-remedios');
@@ -60,24 +61,36 @@ export function TodayPage() {
       <BirthBanner />
 
       <section className="register" aria-labelledby="registerTitle">
-        <h2 id="registerTitle" className="register__title">{T.register}<span className="small muted"> · {T.registerHint}</span></h2>
+        <div className="register__head">
+          <h2 id="registerTitle" className="register__title">{T.register}</h2>
+          <p className="small muted">{T.registerHint}</p>
+        </div>
         <div className="register__kinds">
           {KINDS.map(({ k, icon }) => (
             <button key={k} id={`reg-${k}`} className="register__kind" type="button" onClick={() => pick(k)}
-              aria-expanded={k === 'dose' ? undefined : open === k} aria-controls={k === 'dose' ? undefined : 'registerPanel'}>
+              aria-haspopup={k === 'dose' ? undefined : 'dialog'}>
               <Icon name={icon} size={28} /><span>{T.kinds[k]}</span>
             </button>
           ))}
         </div>
-        {open && (
-          <div className="tray register__panel" id="registerPanel" ref={panel}>
-            {open === 'bp' && <MeasureFlow onSave={(r) => close(saveReading(r))} onCancel={() => close()} />}
-            {open === 'glucose' && <GlucoseForm onDone={(m, hypo) => close(m, hypo)} onCancel={() => close()} />}
-            {open === 'weight' && <AnthroForm onDone={(m) => close(m)} onCancel={() => close()} />}
+        <Dialog open={!!open} onClose={() => { if (open) close(); }} labelledBy="formTitle" className="entry-dialog"
+          onCancel={(e) => { if (dirty && !window.confirm(T.discard)) e.preventDefault(); }}>
+          <div onInput={() => setDirty(true)}>
+            <button className="btn btn--quiet entry-dialog__close" type="button" aria-label={T.close} onClick={leave}><Icon name="close" /></button>
+            {open === 'bp' && <MeasureFlow onSave={(r) => close(saveReading(r))} onCancel={leave} />}
+            {open === 'glucose' && <GlucoseForm onDone={(m, hypo) => close(m, hypo)} onCancel={leave} />}
+            {open === 'weight' && <AnthroForm onDone={(m) => close(m)} onCancel={leave} />}
           </div>
-        )}
+        </Dialog>
         {msg?.alert && <p className="notice notice--alert" role="alert">{t.glucose.hypoAlert}</p>}
-        <p className="help" aria-live="polite">{msg?.text}</p>
+        <div aria-live="polite">
+          {msg && (
+            <p className="saved">
+              <Icon name="check" size={24} /><span>{msg.text}</span>
+              <button className="btn btn--quiet saved__close" type="button" aria-label={T.close} onClick={() => setMsg(null)}><Icon name="close" size={18} /></button>
+            </p>
+          )}
+        </div>
       </section>
 
       <TodaySection type="pressao">
