@@ -5,7 +5,8 @@ import { field } from '@/shared/lib/form';
 import { bmiOf, cleanAnthro } from '@/shared/lib/anthro';
 import { uid } from '@/shared/lib/readings';
 import { useI18n } from '@/shared/i18n';
-import { DateField, TimeField } from '@/shared/ui/DateField';
+import { ForWhom } from '@/features/profiles/ForWhom';
+import { WhenField } from '@/shared/ui/DateField';
 
 interface Props { onDone: (message: string) => void; onCancel: () => void }
 
@@ -13,10 +14,10 @@ const num = (s: string) => (s.trim() ? Number(s.trim().replace(',', '.')) : NaN)
 
 /** Weight, height (filled from the last entry, editable: older adults lose height) and an optional waist. */
 export function AnthroForm({ onDone, onCancel }: Props) {
-  const { profile, patchProfile } = useStore();
+  const { profile, patchProfile, markSaved } = useStore();
   const { t, f } = useI18n(), A = t.anthro;
   const [error, setError] = useState<{ id: string; msg: string } | null>(null);
-  const now = localISO(new Date());
+  const [now] = useState(() => localISO(new Date()));
   const lastHeight = profile.anthro?.at(-1)?.heightCm ?? profile.heightCm;
 
   function submit(e: SubmitEvent<HTMLFormElement>) {
@@ -28,36 +29,40 @@ export function AnthroForm({ onDone, onCancel }: Props) {
       : waistText.trim() && !(waist >= 30 && waist <= 250) ? { id: 'aWaist', msg: A.errWaist }
       : !date || !time ? { id: !date ? 'aDate' : 'aTime', msg: t.form.errDt } : null;
     const a = err ? null : cleanAnthro({ id: uid(), dt: `${date}T${time}`, weightKg: w, heightCm: h, waistCm: waist, note: field(fd, 'note').trim() });
-    if (!a) { setError(err); document.getElementById(err?.id ?? 'aWeight')?.focus(); return; }
+    if (!a) { setError(err); requestAnimationFrame(() => document.getElementById(err?.id ?? 'aWeight')?.focus()); return; }
     setError(null);
     patchProfile(profile.id, { heightCm: a.heightCm, anthro: [...(profile.anthro ?? []), a].sort((x, y) => x.dt.localeCompare(y.dt)) });
+    markSaved(a.id);
     onDone(A.saved(f.number(bmiOf(a.weightKg, a.heightCm))));
   }
 
+  const err = (id: string) => error?.id === id && <p className="field__error" id={`${id}-err`}>{error.msg}</p>;
+  const inv = (id: string) => (error?.id === id ? { 'aria-invalid': true, 'aria-describedby': `${id}-err` } : {});
+
   return (
-    <form onSubmit={submit} noValidate>
-      <h2 id="formTitle" tabIndex={-1}>{A.title}</h2>
+    <form onSubmit={submit} noValidate className="entry"
+      onInput={(ev) => { if (error?.id === (ev.target as HTMLElement).id) setError(null); }}>
+      <div className="entry__head"><h2 id="formTitle" tabIndex={-1}>{A.title}</h2><ForWhom /></div>
       <div className="form-grid">
         <div className="field">
           <label htmlFor="aWeight">{A.weight}</label>
-          <input id="aWeight" name="weight" type="text" inputMode="decimal" autoComplete="off" required aria-invalid={error?.id === 'aWeight' || undefined} />
+          <input id="aWeight" name="weight" type="text" inputMode="decimal" autoComplete="off" required {...inv('aWeight')} />
+          {err('aWeight')}
         </div>
         <div className="field">
           <label htmlFor="aHeight">{A.height}</label>
-          <input id="aHeight" name="height" type="text" inputMode="numeric" autoComplete="off" required defaultValue={lastHeight ?? ''} aria-describedby={lastHeight ? 'aHeightHint' : undefined} aria-invalid={error?.id === 'aHeight' || undefined} />
+          <input id="aHeight" name="height" type="text" inputMode="numeric" autoComplete="off" required defaultValue={lastHeight ?? ''} aria-describedby={error?.id === 'aHeight' ? 'aHeight-err' : lastHeight ? 'aHeightHint' : undefined} aria-invalid={error?.id === 'aHeight' || undefined} />
+          {err('aHeight')}
         </div>
         <div className="field">
           <label htmlFor="aWaist">{A.waist}</label>
-          <input id="aWaist" name="waist" type="text" inputMode="decimal" autoComplete="off" placeholder={A.optional} aria-invalid={error?.id === 'aWaist' || undefined} />
+          <input id="aWaist" name="waist" type="text" inputMode="decimal" autoComplete="off" placeholder={A.optional} {...inv('aWaist')} />
+          {err('aWaist')}
         </div>
         {lastHeight && <p className="help span-3" id="aHeightHint">{A.heightHint}</p>}
-        <div className="field span-2">
-          <label htmlFor="aDate">{t.form.date}</label>
-          <DateField id="aDate" name="date" required defaultValue={now.slice(0, 10)} invalid={error?.id === 'aDate' || undefined} />
-        </div>
-        <div className="field">
-          <label htmlFor="aTime">{t.form.time}</label>
-          <TimeField id="aTime" name="time" required defaultValue={now.slice(11, 16)} invalid={error?.id === 'aTime' || undefined} />
+        <div className="span-3">
+          <WhenField prefix="a" defaultValue={now} invalid={error?.id === 'aDate' || error?.id === 'aTime' ? error.id : undefined} />
+          {(error?.id === 'aDate' || error?.id === 'aTime') && err(error.id)}
         </div>
         <div className="field span-3">
           <label htmlFor="aNote">{t.form.notes}</label>
@@ -69,7 +74,6 @@ export function AnthroForm({ onDone, onCancel }: Props) {
         <button className="btn btn--primary" type="submit">{A.save}</button>
         <button className="btn btn--text" type="button" onClick={onCancel}>{A.cancel}</button>
       </div>
-      <p className={error ? 'help help--error' : 'help'} aria-live="polite">{error?.msg}</p>
     </form>
   );
 }

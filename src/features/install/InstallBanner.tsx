@@ -14,9 +14,9 @@ window.addEventListener('appinstalled', () => { offer = null; notify(); });
 const subscribe = (l: () => void) => { listeners.add(l); return () => listeners.delete(l); };
 
 const KEY = 'cuidado:install-dismissed';
-const installed = () => matchMedia('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
+export const installed = () => matchMedia('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
 /** iPhone and iPad (iPadOS reports itself as a Mac with touch): no install event, only "Add to Home Screen". */
-const isIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+export const isIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 /** Opens the browser's install prompt; true if the person accepted. */
 async function runOffer(prompt: BeforeInstallPromptEvent) {
   await prompt.prompt();
@@ -52,7 +52,7 @@ export function InstallFooterButton() {
   if (installed() || (!prompt && !ios)) return null;
   return (
     <div className="site-foot__install">
-      <button className="btn btn--primary" type="button" aria-expanded={ios ? steps : undefined}
+      <button className="btn" type="button" aria-expanded={ios ? steps : undefined}
         onClick={() => (prompt ? void runOffer(prompt) : setSteps(!steps))}><Icon name="download" />{I.button}</button>
       {steps && <p>{I.ios}</p>}
     </div>

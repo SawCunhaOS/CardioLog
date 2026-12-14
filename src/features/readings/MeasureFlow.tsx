@@ -1,10 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { useStore } from '@/app/store';
+import { ForWhom } from '@/features/profiles/ForWhom';
 import { useI18n } from '@/shared/i18n';
 import type { Reading } from '@/shared/lib/readings';
 import { ReadingForm, type MeasureCount } from './ReadingForm';
 
-type Step = 'guide' | 'kind' | 'form';
 interface Prefs { skipGuide: boolean; count: MeasureCount }
 interface Props { onSave: (r: Reading) => void; onCancel: () => void }
 
@@ -20,72 +20,39 @@ function loadPrefs(): Prefs {
 function savePrefs(p: Prefs) { try { localStorage.setItem(KEY, JSON.stringify(p)); } catch { /* preference only */ } }
 
 /**
- * Blood pressure as a short guided flow: how to measure (SBC 2025, Fig. 3.1), one or three readings, then the form.
- * Opens on the guide, or straight on the choice when the person asked to skip it.
+ * Blood pressure: how to measure (SBC 2025, Fig. 3.1), then the readings. The guide is skipped once the person
+ * asks to; the count (1 or 3) is picked on the form itself and remembered.
  */
 export function MeasureFlow({ onSave, onCancel }: Props) {
   const { profile } = useStore();
-  const { t } = useI18n();
+  const { t } = useI18n(), M = t.measure;
   const [prefs, setPrefs] = useState(loadPrefs);
-  const [step, setStep] = useState<Step>(() => (prefs.skipGuide ? 'kind' : 'guide'));
-  const [count, setCount] = useState<MeasureCount>(prefs.count);
-  const heading = useRef<HTMLHeadingElement>(null);
-
-  // each step (the first included: the flow opens on demand) moves focus to its title, for screen readers
-  useEffect(() => { (heading.current ?? document.getElementById('formTitle'))?.focus(); }, [step]);
-
+  const [guide, setGuide] = useState(!prefs.skipGuide);
   const update = (p: Partial<Prefs>) => { const next = { ...prefs, ...p }; setPrefs(next); savePrefs(next); };
-  const M = t.measure;
+  const go = (fn: () => void) => { fn(); requestAnimationFrame(() => document.getElementById('formTitle')?.focus()); };
 
+  if (!guide) {
+    return <ReadingForm count={prefs.count} onCount={(count) => update({ count })} onGuide={() => go(() => setGuide(true))} onSave={onSave} onCancel={onCancel} />;
+  }
   return (
-    <div className="measure">
-      {step === 'guide' && (
-        <>
-          <h2 ref={heading} tabIndex={-1}>{M.guideTitle}</h2>
-          <ul className="checklist">
-            {M.guide.map((g) => <li key={g}>{g}</li>)}
-            {!profile.records.length && <li><strong>{M.bothArms}</strong></li>}
-          </ul>
-          <p className="help">{M.source}</p>
-          <label className="check">
-            <input type="checkbox" checked={prefs.skipGuide} onChange={(e) => update({ skipGuide: e.target.checked })} />
-            {M.skipGuide}
-          </label>
-          <div className="form-actions">
-            <button className="btn btn--primary" type="button" onClick={() => setStep('kind')}>{M.next}</button>
-            <button className="btn btn--text" type="button" onClick={onCancel}>{M.cancel}</button>
-          </div>
-        </>
-      )}
-
-      {step === 'kind' && (
-        <form onSubmit={(e) => { e.preventDefault(); update({ count }); setStep('form'); }}>
-          <h2 ref={heading} tabIndex={-1}>{M.kindTitle}</h2>
-          <fieldset className="choices">
-            <legend className="visually-hidden">{M.kindTitle}</legend>
-            {([3, 1] as const).map((n) => (
-              <label className="choice" key={n}>
-                <input type="radio" name="count" value={n} checked={count === n} onChange={() => setCount(n)} />
-                <span>
-                  <strong>{n === 3 ? M.three : M.one}</strong>
-                  {n === 3 && <span className="badge">{M.recommended}</span>}
-                  <small>{n === 3 ? M.threeHint : M.oneHint}</small>
-                </span>
-              </label>
-            ))}
-          </fieldset>
-          <div className="form-actions">
-            <button className="btn btn--primary" type="submit">{M.next}</button>
-            <button className="btn btn--text" type="button" onClick={() => setStep('guide')}>{prefs.skipGuide ? M.howTo : M.back}</button>
-            <button className="btn btn--text" type="button" onClick={onCancel}>{M.cancel}</button>
-          </div>
-        </form>
-      )}
-
-      {step === 'form' && (
-        <ReadingForm count={count}
-          onSave={onSave} onCancel={onCancel} />
-      )}
+    <div className="entry">
+      <div className="entry__head">
+        <h2 id="formTitle" tabIndex={-1}>{M.guideTitle}</h2>
+        <ForWhom />
+      </div>
+      <ul className="checklist">
+        {M.guide.map((g) => <li key={g}>{g}</li>)}
+        {!profile.records.length && <li><strong>{M.bothArms}</strong></li>}
+      </ul>
+      <p className="help">{M.source}</p>
+      <label className="check">
+        <input type="checkbox" checked={prefs.skipGuide} onChange={(e) => update({ skipGuide: e.target.checked })} />
+        {M.skipGuide}
+      </label>
+      <div className="form-actions">
+        <button className="btn btn--primary" type="button" onClick={() => go(() => setGuide(false))}>{M.next}</button>
+        <button className="btn btn--text" type="button" onClick={onCancel}>{M.cancel}</button>
+      </div>
     </div>
   );
 }

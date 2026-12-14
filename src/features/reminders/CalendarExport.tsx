@@ -18,6 +18,9 @@ export function CalendarExport() {
   const [names, setNames] = useState(false);
   const [done, setDone] = useState(false);
 
+  // with more than one profile each event says whose it is; the UID already keeps one person's file from replacing another's
+  const many = state.profiles.length > 1, who = (title: string) => (many ? C.forWhom(profile.name, title) : title);
+
   function events(): IcsEvent[] {
     const start = localISO(now).slice(0, 10), id = profile.id, checklist = t.measure.guide.join('\n');
     const rep = profile.mrpa ? mrpaReport(profile.records, profile.mrpa, now) : null;
@@ -25,7 +28,7 @@ export function CalendarExport() {
     const from = mrpa ? Math.max(mrpa.today - 1, 0) : 0, left = mrpa ? mrpa.plan.days - from : 0;
     const evs: IcsEvent[] = TURNO_KEYS.filter((k) => !mrpa || k !== 'tarde').map((k) => ({
       uid: `${id}-${k}@cuidadotododia`, time: state.reminders[k], start: mrpa ? mrpa.days[from].date : start, count: mrpa ? left : undefined,
-      title: mrpa ? C.mrpa(t.turnos[k]) : C.measure(t.turnos[k]), description: checklist,
+      title: who(mrpa ? C.mrpa(t.turnos[k]) : C.measure(t.turnos[k])), description: checklist,
     }));
     for (const m of profile.meds ?? []) {
       const from = m.start && m.start > start ? m.start : start;
@@ -33,7 +36,7 @@ export function CalendarExport() {
       for (const time of m.times) {
         evs.push({ uid: `${id}-${m.id}-${time.replace(':', '')}@cuidadotododia`, time, start: from,
           byDay: m.freq === 'weekdays' ? m.days : undefined, until: m.end,
-          title: names ? C.med(medLabel(m)) : C.medGeneric, description: C.medBody });
+          title: who(names ? C.med(medLabel(m)) : C.medGeneric), description: C.medBody });
       }
     }
     return evs;
@@ -45,10 +48,11 @@ export function CalendarExport() {
 
   return (
     <details className="rem-calendar">
-      <summary>{C.title}<Icon name="arrow" /></summary>
+      <summary>{C.title}<Icon name="chevron" /></summary>
       <div className="stack">
         <p className="small">{C.body}</p>
         <p className="small muted">{C.privacy}</p>
+        {many && <p className="small">{C.perProfile}</p>}
         {!!profile.meds?.length && (
           <label className="check"><input type="checkbox" checked={names} onChange={(e) => setNames(e.target.checked)} /> {C.showNames}</label>
         )}

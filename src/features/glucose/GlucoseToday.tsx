@@ -7,7 +7,7 @@ import { Badge } from '@/shared/ui/Badge';
 
 /** Today's glucose in the same organiser as blood pressure: per shift, the latest reading with its reference. */
 export function GlucoseToday() {
-  const { profile, age, now } = useStore();
+  const { profile, age, now, justSaved } = useStore();
   const { t, f } = useI18n(), G = t.glucose;
   const day = turnDay(localISO(now)), group = targetGroup(age?.years ?? null, profile.elderlyCare);
   const today = (profile.glucose ?? []).filter((g) => turnDay(g.dt) === day);
@@ -20,8 +20,8 @@ export function GlucoseToday() {
           <Compartment key={k} tone={k} title={t.turnos[k]} sub={inTurn.length ? t.today.turnCount(inTurn.length) : t.turnoRange[k]} stub={last && G.momentsShort[last.moment]}>
             {last ? (
               <Label caption={t.today.measured} value={last.value} unit="mg/dL" extra={c && c.sev !== null && <Badge sev={c.sev}>{G.cls[c.key]}</Badge>}
-                stamp={t.today.done(f.time(last.dt.slice(11, 16)))} />
-            ) : <Label caption={t.today.noRecord} value="–" unit="mg/dL" />}
+                stamp={t.today.done(f.time(last.dt.slice(11, 16)))} fresh={last.id === justSaved} />
+            ) : <Label caption={t.today.noRecord} />}
           </Compartment>
         );
       })}

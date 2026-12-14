@@ -21,6 +21,9 @@ const PATHS = {
   share: 'M17 8.5a2.5 2.5 0 1 0 0-5a2.5 2.5 0 0 0 0 5zM7 14.5a2.5 2.5 0 1 0 0-5a2.5 2.5 0 0 0 0 5zM17 20.5a2.5 2.5 0 1 0 0-5a2.5 2.5 0 0 0 0 5zM9.2 10.8l5.6-3.1M9.2 13.2l5.6 3.1',
   plus: 'M12 5v14M5 12h14',
   arrow: 'M5 12h14M13 6l6 6-6 6',
+  check: 'M5 12.5l4.5 4.5L19 7.5',
+  close: 'M6.5 6.5l11 11M17.5 6.5l-11 11',
+  chevron: 'M9.5 6l6 6-6 6',
 } as const;
 
 export type IconName = keyof typeof PATHS;

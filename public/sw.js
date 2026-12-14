@@ -21,11 +21,13 @@ self.addEventListener('fetch', (e) => {
   })));
 });
 
-// A tap on a reminder opens the app (or focuses it if already open).
+// A tap on a reminder opens the app (or focuses it if already open) on the profile it was for.
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();
+  const profile = e.notification.data && e.notification.data.profile;
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
     const open = list.find((c) => new URL(c.url).origin === self.location.origin);
-    return open ? open.focus() : self.clients.openWindow('./');
+    if (open) { if (profile) open.postMessage({ profile }); return open.focus(); }
+    return self.clients.openWindow(profile ? './?perfil=' + encodeURIComponent(profile) : './');
   }));
 });

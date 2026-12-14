@@ -14,7 +14,7 @@ export function TodaySection({ type, children }: { type: RecordType; children: R
         <span className="kind__icon"><Icon name={TYPE_ICON[type]} size={22} /></span>
         <h2 id={id}>{t.today.sections[TYPE_KEY[type]]}</h2>
         <Link className="kind__more" to={{ pathname: '/historico', search: `?tipo=${type}` }}>
-          {t.today.seeHistory}<Icon name="arrow" size={16} />
+          {t.today.seeHistory}
         </Link>
       </div>
       {children}
